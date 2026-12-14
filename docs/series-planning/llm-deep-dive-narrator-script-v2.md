@@ -8,8 +8,9 @@
 2. Embeddings, Transformer blocks and Query/Key/Value — how they work, and how they are trained.
 3. A recurring reminder: the model's only job is to predict the next token — and a next token can be a command that asks the product to call a tool.
 
-**Length:** about 2,250 spoken words, roughly 16 minutes at 140 words per minute, plus visual holds (similar to Part 02).
+**Length:** about 2,830 spoken words (~20 min at 140 wpm) plus ~80 s of marked holds — roughly 21–22 minutes.
 **Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. Each idea gets one caveat at most; production notes never appear inside the voice-over.
+**Pacing:** clarity first; the film may run longer than Part 02. A cue marked `HOLD ~N s` needs that much silence after the sentence so the animation can finish before the next line starts. Every new idea is shown on screen before (or while) it is named, never after.
 
 ---
 
@@ -19,7 +20,7 @@ Last time, we saw how a neural network can learn a task: take in numbers, compar
 
 A large language model is a neural network too. And at its heart, it has one job: look at some text, and predict what comes next. [Visual: "The cat sat on the" — a glowing "?" slot at the end.]
 
-Not a whole answer. Just the next small piece. The model scores every piece it knows, one is chosen, it is added to the text — and the model predicts again. [Visual: "mat" drops into the slot; a new "?" appears; the loop repeats three times, faster each time.]
+Not a whole answer. Just the next small piece. The model scores every piece it knows, one is chosen, it is added to the text — and the model predicts again. [Visual — HOLD ~4 s: "mat" drops into the slot; a new "?" appears; the loop repeats three times, faster each time.]
 
 Explanations, poems, code, travel plans: all of it is built this way, one piece at a time. [Visual: four different replies grow piece by piece in parallel.][2]
 
@@ -45,11 +46,11 @@ So where does the list of pieces come from? Nobody writes it by hand. It is lear
 
 Let's train a tiny one. Our whole training text is four words: "play", "playing", "player" and "played". We start by splitting everything into single characters. [Visual: the four words as rows of letter tiles.]
 
-Now we count every pair of neighbours. "p" next to "l" appears four times. So does "l" next to "a", and "a" next to "y". [Visual: a tally board counts pairs; the top pairs glow.]
+Now we count every pair of neighbours. "p" next to "l" appears four times. So does "l" next to "a", and "a" next to "y". [Visual — HOLD ~3 s: a tally board counts pairs; the top pairs glow.]
 
-We take the most common pair and merge it into one new piece: "p" plus "l" becomes "pl". We write that down as rule number one. [Visual: every "p l" snaps into one "pl" tile; "Rule 1: p + l → pl" appears in a rule book.]
+We take the most common pair and merge it into one new piece: "p" plus "l" becomes "pl". We write that down as rule number one. [Visual — HOLD ~3 s: every "p l" snaps into one "pl" tile; "Rule 1: p + l → pl" appears in a rule book.]
 
-Then we count again, and merge again. "pl" plus "a" becomes "pla". Then "pla" plus "y" becomes "play". [Visual: tiles snap together twice more; rules 2 and 3 are added.]
+Then we count again, and merge again. "pl" plus "a" becomes "pla". Then "pla" plus "y" becomes "play". [Visual — HOLD ~3 s: tiles snap together twice more; rules 2 and 3 are added.]
 
 Keep going, and other frequent pairs merge too — "i" with "n", then "in" with "g", making "ing". [Visual: "ing", "er" and "ed" form at the ends of the words.]
 
@@ -61,19 +62,45 @@ That list is the vocabulary. It contains whole words, word parts, punctuation, s
 
 Two important details. First, once trained, the rules are frozen and saved. When you type a message, the tokenizer simply applies the rules; it does not learn anything new. Second, training the tokenizer is a separate job from training the neural network. The tokenizer is built first, and then it stays the same. [Visual: the rule book locks; an arrow points from it to a separate, larger "model training" stage.][1]
 
-## 4. Embeddings: giving each token a meaning-shaped list of numbers
+## 4. Embeddings: turning a token into a list of numbers
 
-Now our sentence is a row of ID numbers. But an ID is only a label. To calculate with it, the model turns each ID into a list of numbers called an embedding. [Visual: the ID tiles move toward a huge table.]
+Now our sentence is a row of ID numbers. But an ID is only a label. It says nothing about what a word means. To calculate with words, the model needs numbers that capture something about meaning. That list of numbers is called an embedding. [Visual: the ID tiles pause in front of an empty "meaning map".]
 
-Picture a giant table with one row for every token in the vocabulary. The ID simply says which row to read. The row is a long list of numbers — in gpt-oss-20b, two thousand eight hundred and eighty of them for every token. [Visual: ID 412 highlights row 412; its numbers stream out as a bar code of values.][3][4]
+Let's build the idea one step at a time. Suppose we describe every word with just one number: a position on a line. We could put "cat" right next to "dog". [Visual — HOLD ~2 s: a horizontal number line; "cat" and "dog" sit side by side.]
 
-How does the model know what numbers belong in each row? At the very start of training, it doesn't. Every row is filled with small random numbers. "Cat" and "dog" are as unrelated as "cat" and "carburettor". [Visual: tokens scattered randomly in a 2-D "meaning map".]
+But "cat" should also be close to "kitten". And close to "lion". On a single line, there isn't room for all of those at once. Put "kitten" on one side and "lion" on the other, and now "dog" gets pushed away. [Visual — HOLD ~3 s: "kitten" and "lion" squeeze in beside "cat"; "dog" is shoved down the line; a small red ✗.]
 
-Then training begins — we'll see exactly how in a moment — and every row is nudged, millions of times. Tokens that appear in similar situations end up with similar numbers. So "cat" drifts toward "dog", "Monday" toward "Tuesday", and "Taipei" toward "Tokyo". Nobody labels these; the closeness emerges because it helps the model predict text. [Visual: the scattered points slowly gather into clusters — animals, weekdays, cities.][12]
+Give every word two numbers instead, and the line becomes a map. Now one direction can separate animals from machines, and another can separate small from large. "Cat" can sit near "kitten" in one direction and near "lion" in the other, while "dog" stays close too. [Visual — HOLD ~3 s: the line lifts into a 2-D map; soft arrows mark "small ↔ large" and "animal ↔ machine"; "car" and "truck" sit far off in the machine corner.]
 
-There is one problem a table can't solve on its own. The word "bank" gets the same row whether you mean a river bank or a bank that holds money. The table gives every token a starting point, but the meaning still depends on the words around it. [Visual: "river bank" and "money bank" both pull the same row.]
+Add a third number, and the map gains depth: even more room for different kinds of closeness. [Visual — HOLD ~3 s: the map tilts into 3-D and slowly rotates; a new axis separates "pet" from "wild".]
 
-That is the job of the next part: the Transformer.
+Words have many sides to their meaning: living or not, big or small, friendly or dangerous, a thing or an action, about time, about places, formal or casual. Every extra number gives the model one more direction in which to tell words apart. [Visual: more and more faint axes fan out from the centre.]
+
+A real model uses thousands of them. In gpt-oss-20b, every token gets two thousand eight hundred and eighty numbers. We can't draw two thousand eight hundred and eighty directions, but the idea is the same as our little map: words that are used in similar ways end up close together. [Visual — HOLD ~3 s: the fan of axes becomes a dense starburst; a counter reads 2,880.][3][4]
+
+One honest caution: in a real model, none of these directions comes with a label. There is no number that means "animal" or "size". We added those names only to make the picture easier to read. [Visual: the axis labels dissolve, leaving blank axes.]
+
+So who decides how many numbers each token gets? The people who design the model. It's a choice made before training even starts, and it's called the model's width. [Visual: an engineer's dial labelled WIDTH.]
+
+A wider model can store more about every token, but every extra number costs memory and computing power, and it costs it again in every layer of the model. So designers pick a width that matches the size of the whole model. GPT-2's smallest version used seven hundred and sixty-eight numbers per token. gpt-oss-20b uses two thousand eight hundred and eighty. Very large models use more than ten thousand. [Visual — HOLD ~3 s: the WIDTH dial turns from 768 to 2,880 to 12,288; beside it, a "compute cost" bar grows much faster.][4]
+
+The width doesn't grow when your prompt gets longer, and it doesn't depend on how many tokens are in the vocabulary. A fifty-token prompt simply becomes fifty lists, each the same length. [Visual: a prompt grows from 5 to 50 tiles; each tile's vector stays exactly the same width.]
+
+All of these lists are stored in one big table, with one row for every token in the vocabulary. The token's ID simply says which row to read. [Visual — HOLD ~2 s: ID 412 highlights row 412 in a tall table; 2,880 numbers stream out as a bar code.]
+
+And how does each row get its numbers? At the very start of training, it doesn't have meaningful ones. Every row is filled with small random numbers. On our map, "cat" is just as far from "dog" as it is from "carburettor". [Visual — HOLD ~3 s: tokens scattered randomly over the map; "cat", "dog" and "carburettor" highlighted at random distances.]
+
+Then training begins. Every time a token appears in the training text, the words around it pull its row a tiny amount. Take "bank". It keeps appearing near "money", "loan" and "account", and also near "river", "fish" and "shore". Each sentence nudges its numbers a little, over billions of examples. [Visual — HOLD ~4 s: the "bank" point; thin threads from "money", "loan", "account" pull one way, threads from "river", "fish", "shore" pull another; it jitters and slowly settles.]
+
+That's why people say an embedding is learned from context. As one linguist put it: "You shall know a word by the company it keeps." After training, words used in similar ways have gathered together: "cat" near "dog", "Monday" near "Tuesday", "Taipei" near "Tokyo". Nobody labelled them. They gathered because it helped the model predict text. [Visual — HOLD ~4 s: the random scatter slowly flows into clusters — animals, weekdays, cities.][12]
+
+But look at where "bank" ended up. It was pulled toward money, and toward rivers. So its row is a mix: one starting point that carries traces of both meanings, leaning toward whichever was more common in the training text. [Visual — HOLD ~3 s: "bank" sits between the money cluster and the river cluster, a little closer to money.]
+
+And there is only one row for "bank". Whether you write "the river bank" or "money in the bank", the table hands over exactly the same starting numbers. It can't pick a meaning, because at this step the model hasn't looked at the rest of the sentence yet. [Visual — HOLD ~3 s: two sentences, side by side, both reach into the table and pull out the identical "bank" row.]
+
+Choosing the meaning is the job of the next part, the Transformer. Layer by layer, it adjusts each starting point using the words around it. Those adjusted vectors — sometimes also called contextual embeddings — come out different every time a token appears in a new sentence. [Visual — HOLD ~3 s: the two identical "bank" vectors enter their sentences and drift apart, one toward the river cluster, one toward money.]
+
+So, in short: the embedding table gives every token one learned starting point, shaped by all the contexts it was seen in during training. The Transformer then turns that starting point into the meaning for this particular sentence. [Visual: a two-step caption-free diagram — TABLE (one row) → TRANSFORMER (many context versions).]
 
 ## 5. The Transformer: letting tokens look at each other
 
@@ -83,13 +110,13 @@ The key step inside it is called attention. Take the sentence: "The cat was tire
 
 To do this, each token's vector is turned into three new vectors, by three learned sets of weights. They are called the Query, the Key, and the Value. [Visual: one token vector splits into three coloured vectors: Q, K, V.]
 
-Think of it like a library. The Query is what this token is looking for. The Key is what each token offers — like the label on a book's spine. The Value is the actual content inside the book. [Visual: "it" holds up a Query card; every other token shows a Key label; Values sit behind them like book pages.]
+Think of it like a library. The Query is what this token is looking for. The Key is what each token offers — like the label on a book's spine. The Value is the actual content inside the book. [Visual — HOLD ~4 s: "it" holds up a Query card; every other token shows a Key label; Values sit behind them like book pages.]
 
-The model compares the Query of "it" with the Key of every earlier token, and gets a score for each. Higher scores mean a better match. [Visual: score bars rise above "The", "cat", "was", "tired" — "cat" tallest.]
+The model compares the Query of "it" with the Key of every earlier token, and gets a score for each. Higher scores mean a better match. [Visual — HOLD ~3 s: score bars rise above "The", "cat", "was", "tired" — "cat" tallest.]
 
 Those scores are turned into percentages that add up to one hundred. Here, imagine sixty-five percent for "cat", twenty-five for "tired", and smaller amounts for the rest. [Visual: the bars convert into a pie that sums to 100%.]
 
-Then the Values are blended using those percentages. The result is a new vector for "it" that now carries information from "cat". The token "it" has, in a sense, found out what it refers to. [Visual: Values flow into "it" in proportion to the pie; "it" changes colour toward "cat".][6]
+Then the Values are blended using those percentages. The result is a new vector for "it" that now carries information from "cat". The token "it" has, in a sense, found out what it refers to. [Visual — HOLD ~4 s: Values flow into "it" in proportion to the pie; "it" changes colour toward "cat".][6]
 
 A model does this many times in parallel. Each of these "attention heads" has its own Query, Key and Value weights, so different heads can pick up different kinds of relationships. Their results are combined. [Visual: several heads, each drawing its own pattern of beams, merge their results.]
 
@@ -97,7 +124,7 @@ Two more details. Each token only looks at itself and the tokens before it — n
 
 After attention, each token passes through a small neural network of its own — exactly the kind of layer we met in the last episode. Attention mixes information between tokens; this step processes each token further. Together they make one Transformer block. [Visual: inside one block — an "attention" stage, then a "feed-forward" stage of familiar neurons.]
 
-Then the blocks are stacked — gpt-oss-20b has twenty-four of them. Each block refines the vectors a little more. By the top of the stack, the "bank" in "river bank" and the "bank" in "money bank" have become very different vectors. [Visual: the two "bank" vectors start identical at the bottom and drift apart block by block.][3][4]
+Then the blocks are stacked — gpt-oss-20b has twenty-four of them. Each block refines the vectors a little more. This is where the two copies of "bank" we met a moment ago drift apart, block by block, until one clearly means a riverside and the other a place for money. [Visual: the two "bank" vectors start identical at the bottom and drift apart block by block.][3][4]
 
 Finally, the vector at the last position is compared against every token in the vocabulary, producing a score for each one. Those scores are the model's prediction for the next token. [Visual: the last vector shines onto the vocabulary shelf; "mat 62%", "sofa 21%", "floor 9%" light up.]
 
@@ -107,11 +134,11 @@ So far, we've described what happens when the model runs. But who decided the em
 
 Take a sentence from the training text: "The cat sat on the mat." Hide the last word. The model reads "The cat sat on the" and predicts. Early in training, it might give "mat" only a tiny chance. [Visual: the prediction bars show "mat" at 2%; the true answer "mat" waits in a target slot.]
 
-Just like in the last episode, the training system measures the mismatch — the loss — and sends a correction backward through the network. But this time the correction travels through everything: the final scores, every Transformer block, every Query, Key and Value weight, and all the way back to the embedding rows of the words in the sentence. [Visual: a red wave flows backward from the output, down through the stack of blocks, into Q/K/V, and into the embedding table, where a few rows light up.]
+Just like in the last episode, the training system measures the mismatch — the loss — and sends a correction backward through the network. But this time the correction travels through everything: the final scores, every Transformer block, every Query, Key and Value weight, and all the way back to the embedding rows of the words in the sentence. [Visual — HOLD ~5 s: a red wave flows backward from the output, down through the stack of blocks, into Q/K/V, and into the embedding table, where a few rows light up.]
 
 Every one of those numbers is nudged a tiny amount in the direction that would have made "mat" more likely. [Visual: thousands of dials turn very slightly; "mat" rises from 2% to 3%.][6]
 
-Here is the remarkable part. Nobody tells a Query to look for the subject of a sentence, or a Key to advertise "I am a noun". If a certain way of looking at earlier tokens helps predict the next word, the gradients gradually push the weights toward it. Useful patterns emerge because they reduce the loss. [Visual: the attention beams for "it", random at first, sharpen over training until they point at "cat".]
+Here is the remarkable part. Nobody tells a Query to look for the subject of a sentence, or a Key to advertise "I am a noun". If a certain way of looking at earlier tokens helps predict the next word, the gradients gradually push the weights toward it. Useful patterns emerge because they reduce the loss. [Visual — HOLD ~4 s: the attention beams for "it", random at first, sharpen over training until they point at "cat".]
 
 And the training text supplies its own answers. Every position in every sentence is a small exercise: given everything before, what comes next? So one sentence holds many lessons, and the model can practise on all of them at the same time. [Visual: "The cat sat on the mat" lights up as five separate prediction exercises, each with its future hidden.][6]
 
@@ -141,7 +168,7 @@ Now for the surprising part. Suppose you ask: "Plan a day in Taipei. Will it rai
 
 But the AI product around the model can give it tools — a weather service, a search engine, a calendar. The product describes these tools to the model, in text, as part of the conversation. [Visual: tool cards appear in the context: "weather(city, date)", "search(query)".]
 
-So the model does what it always does: it predicts the next token. Only this time, the most likely next tokens are not a sentence for you. They are a special marker, followed by a structured request: call the weather tool, city Taipei, date tomorrow. [Visual: tokens appear one by one: ‹tool call› weather ( city: "Taipei", date: "tomorrow" ).][3][9]
+So the model does what it always does: it predicts the next token. Only this time, the most likely next tokens are not a sentence for you. They are a special marker, followed by a structured request: call the weather tool, city Taipei, date tomorrow. [Visual — HOLD ~4 s: tokens appear one by one: ‹tool call› weather ( city: "Taipei", date: "tomorrow" ).][3][9]
 
 The model itself never runs anything. The application watches the tokens, spots the tool-call marker, and runs the real weather service. [Visual: the application catches the command and sends it to an external weather server.]
 
@@ -149,7 +176,7 @@ The forecast comes back, and the application adds it to the conversation, as mor
 
 And then — once again — the model predicts the next token. Now it can write: "Rain is likely in the afternoon, so let's plan the hike for the morning." [Visual: the reply grows token by token, using the forecast.]
 
-From the outside, it looks as if the AI went and checked the weather. On the inside, it was the same single skill all along: predicting the next token. Sometimes that token is a word for you. Sometimes it's a command for the product to carry out. [Visual: a split view — the user sees a smart assistant; underneath, one continuous stream of predicted tokens, some marked "for you", some marked "for the app".]
+From the outside, it looks as if the AI went and checked the weather. On the inside, it was the same single skill all along: predicting the next token. Sometimes that token is a word for you. Sometimes it's a command for the product to carry out. [Visual — HOLD ~5 s: a split view — the user sees a smart assistant; underneath, one continuous stream of predicted tokens, some marked "for you", some marked "for the app".]
 
 The tool's result helps with this one answer, but it doesn't retrain the model. Next conversation, the model's weights are exactly the same. [Visual: the model's dials stay still while the context grows.]
 
