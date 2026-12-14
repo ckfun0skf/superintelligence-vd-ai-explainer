@@ -30,7 +30,7 @@ To see how, we need to answer three questions. What are these "pieces"? How does
 
 ## 2. The tokenizer: cutting text into pieces
 
-A neural network can only work with numbers. So before anything else, text has to be cut into pieces, and each piece has to get a number. The tool that does this is called a tokenizer, and each piece is called a token. [Visual: a sentence slides into a machine labelled TOKENIZER; coloured tiles come out, each with a number.]
+A neural network can only work with numbers. So before anything else, text has to be cut into pieces, and each piece has to get a number. The tool that does this is called a tokenizer, and each piece is called a token. [Visual: a sentence slides into a machine labeled TOKENIZER; coloured tiles come out, each with a number.]
 
 Why not just use whole words? Because there are far too many of them: names, typos, new slang, other languages, code. A list of every possible word would never be finished. [Visual: a word list scrolls endlessly; "Taipei101", "lol", "def main():" fly past.]
 
@@ -46,19 +46,19 @@ So where does the list of pieces come from? Nobody writes it by hand. It is lear
 
 Let's train a tiny one. Our whole training text is four words: "play", "playing", "player" and "played". We start by splitting everything into single characters. [Visual: the four words as rows of letter tiles.]
 
-Now we count every pair of neighbours. "p" next to "l" appears four times. So does "l" next to "a", and "a" next to "y". [Visual — HOLD ~3 s: a tally board counts pairs; the top pairs glow.]
+Now we count every pair of neighbors. "p" next to "l" appears four times. So does "l" next to "a", and "a" next to "y". [Visual — HOLD ~3 s: a tally board counts pairs; the top pairs glow.]
 
 We take the most common pair and merge it into one new piece: "p" plus "l" becomes "pl". We write that down as rule number one. [Visual — HOLD ~3 s: every "p l" snaps into one "pl" tile; "Rule 1: p + l → pl" appears in a rule book.]
 
 Then we count again, and merge again. "pl" plus "a" becomes "pla". Then "pla" plus "y" becomes "play". [Visual — HOLD ~3 s: tiles snap together twice more; rules 2 and 3 are added.]
 
-Keep going, and other frequent pairs merge too — "i" with "n", then "in" with "g", making "ing". [Visual: "ing", "er" and "ed" form at the ends of the words.]
+In our tiny example, the counts are now very small. So imagine a bigger training text, full of words like "running", "jumping" and "singing". There, "i" next to "n" is everywhere, and so is "in" next to "g". Those merge too, and "ing" becomes a piece of its own. [Visual — HOLD ~3 s: the corpus expands to "running", "jumping", "singing"; "i n" then "in g" snap together across all of them; "ing" joins the rule book.]
 
-That is the entire training method: count neighbouring pairs, merge the most common one, write down the rule, repeat. [Visual: a four-step loop — Count, Merge, Record, Repeat — spins.]
+That is the entire training method: count neighboring pairs, merge the most common one, write down the rule, repeat. [Visual: a four-step loop — Count, Merge, Record, Repeat — spins.]
 
 A real tokenizer does this over a huge amount of text — books, websites, articles, code — and keeps merging until its list reaches a chosen size. For example, the published tokenizer of OpenAI's gpt-oss models has about two hundred thousand entries. [Visual: the rule book thickens into a library; a counter rolls up to 201,088.][3][11]
 
-That list is the vocabulary. It contains whole words, word parts, punctuation, spaces, and a few special tokens used to mark things like the start of a message — remember those, because they come back later. [Visual: a vocabulary shelf with labelled sections; a few special tokens glow amber.]
+That list is the vocabulary. It contains whole words, word parts, punctuation, spaces, and a few special tokens used to mark things like the start of a message — remember those, because they come back later. [Visual: a vocabulary shelf with labeled sections; a few special tokens glow amber.]
 
 Two important details. First, once trained, the rules are frozen and saved. When you type a message, the tokenizer simply applies the rules; it does not learn anything new. Second, training the tokenizer is a separate job from training the neural network. The tokenizer is built first, and then it stays the same. [Visual: the rule book locks; an arrow points from it to a separate, larger "model training" stage.][1]
 
@@ -80,7 +80,7 @@ A real model uses thousands of them. In gpt-oss-20b, every token gets two thousa
 
 One honest caution: in a real model, none of these directions comes with a label. There is no number that means "animal" or "size". We added those names only to make the picture easier to read. [Visual: the axis labels dissolve, leaving blank axes.]
 
-So who decides how many numbers each token gets? The people who design the model. It's a choice made before training even starts, and it's called the model's width. [Visual: an engineer's dial labelled WIDTH.]
+So who decides how many numbers each token gets? The people who design the model. It's a choice made before training even starts, and it's called the model's width. [Visual: an engineer's dial labeled WIDTH.]
 
 A wider model can store more about every token, but every extra number costs memory and computing power, and it costs it again in every layer of the model. So designers pick a width that matches the size of the whole model. GPT-2's smallest version used seven hundred and sixty-eight numbers per token. gpt-oss-20b uses two thousand eight hundred and eighty. Very large models use more than ten thousand. [Visual — HOLD ~3 s: the WIDTH dial turns from 768 to 2,880 to 12,288; beside it, a "compute cost" bar grows much faster.][4]
 
@@ -88,13 +88,13 @@ The width doesn't grow when your prompt gets longer, and it doesn't depend on ho
 
 All of these lists are stored in one big table, with one row for every token in the vocabulary. The token's ID simply says which row to read. [Visual — HOLD ~2 s: ID 412 highlights row 412 in a tall table; 2,880 numbers stream out as a bar code.]
 
-And how does each row get its numbers? At the very start of training, it doesn't have meaningful ones. Every row is filled with small random numbers. On our map, "cat" is just as far from "dog" as it is from "carburettor". [Visual — HOLD ~3 s: tokens scattered randomly over the map; "cat", "dog" and "carburettor" highlighted at random distances.]
+And how does each row get its numbers? At the very start of training, it doesn't have meaningful ones. Every row is filled with small random numbers. On our map, "cat" is just as far from "dog" as it is from "carburetor". [Visual — HOLD ~3 s: tokens scattered randomly over the map; "cat", "dog" and "carburetor" highlighted at random distances.]
 
 Then training begins. Every time a token appears in the training text, the words around it pull its row a tiny amount. Take "bank". It keeps appearing near "money", "loan" and "account", and also near "river", "fish" and "shore". Each sentence nudges its numbers a little, over billions of examples. [Visual — HOLD ~4 s: the "bank" point; thin threads from "money", "loan", "account" pull one way, threads from "river", "fish", "shore" pull another; it jitters and slowly settles.]
 
 This pulling isn't a separate process. It's the same backpropagation we saw in the last episode: each prediction mistake sends a tiny correction back through the model, all the way into these rows. We'll watch it happen in a moment. [Visual — HOLD ~3 s: the pulling threads turn into the red backward-correction pulses from Part 02, flowing into the "bank" row; a few of its numbers tick up and down.]
 
-That's why people say an embedding is learned from context. As one linguist put it: "You shall know a word by the company it keeps." After training, words used in similar ways have gathered together: "cat" near "dog", "Monday" near "Tuesday", "Taipei" near "Tokyo". Nobody labelled them. They gathered because it helped the model predict text. [Visual — HOLD ~4 s: the random scatter slowly flows into clusters — animals, weekdays, cities.][12]
+That's why people say an embedding is learned from context. As one linguist put it: "You shall know a word by the company it keeps." After training, words used in similar ways have gathered together: "cat" near "dog", "Monday" near "Tuesday", "Taipei" near "Tokyo". Nobody labeled them. They gathered because it helped the model predict text. [Visual — HOLD ~4 s: the random scatter slowly flows into clusters — animals, weekdays, cities.][12]
 
 But look at where "bank" ended up. It was pulled toward money, and toward rivers. So its row is a mix: one starting point that carries traces of both meanings, leaning toward whichever was more common in the training text. [Visual — HOLD ~3 s: "bank" sits between the money cluster and the river cluster, a little closer to money.]
 
@@ -114,7 +114,7 @@ To do this, each token's vector is turned into three new vectors, by three learn
 
 Think of it like a library. The Query is what this token is looking for. The Key is what each token offers — like the label on a book's spine. The Value is the actual content inside the book. [Visual — HOLD ~4 s: "it" holds up a Query card; every other token shows a Key label; Values sit behind them like book pages.]
 
-The model compares the Query of "it" with the Key of every earlier token, and gets a score for each. Higher scores mean a better match. [Visual — HOLD ~3 s: score bars rise above "The", "cat", "was", "tired" — "cat" tallest.]
+The model compares the Query of "it" with the Key of every token so far, and gets a score for each. Higher scores mean a better match. [Visual — HOLD ~3 s: score bars rise above "The", "cat", "was", "tired" — "cat" tallest.]
 
 Those scores are turned into percentages that add up to one hundred. Here, imagine sixty-five percent for "cat", twenty-five for "tired", and smaller amounts for the rest. [Visual: the bars convert into a pie that sums to 100%.]
 
@@ -142,17 +142,17 @@ Every one of those numbers is nudged a tiny amount in the direction that would h
 
 Here is the remarkable part. Nobody tells a Query to look for the subject of a sentence, or a Key to advertise "I am a noun". If a certain way of looking at earlier tokens helps predict the next word, the gradients gradually push the weights toward it. Useful patterns emerge because they reduce the loss. [Visual — HOLD ~4 s: the attention beams for "it", random at first, sharpen over training until they point at "cat".]
 
-And the training text supplies its own answers. Every position in every sentence is a small exercise: given everything before, what comes next? So one sentence holds many lessons, and the model can practise on all of them at the same time. [Visual: "The cat sat on the mat" lights up as five separate prediction exercises, each with its future hidden.][6]
+And the training text supplies its own answers. Every position in every sentence is a small exercise: given everything before, what comes next? So one sentence holds many lessons, and the model can practice on all of them at the same time. [Visual: "The cat sat on the mat" lights up as five separate prediction exercises, each with its future hidden.][6]
 
-Now multiply that by trillions of tokens of text: books, articles, websites, code, conversations. Repeat the predict-compare-adjust cycle billions of times. This stage is called pretraining. [Visual: the single sentence zooms out into an ocean of text; a counter of updates spins.][7]
+Now multiply that by trillions of tokens of text: books, articles, websites, code, conversations. The model makes trillions of predictions, and its weights are adjusted again and again, after each batch of examples. This stage is called pretraining. [Visual: the single sentence zooms out into an ocean of text; a counter of updates spins.][7]
 
 Notice what changes and what doesn't. During pretraining, the embedding table and the Transformer's weights change. The tokenizer's rules do not; they were fixed before training began. [Visual: the tokenizer rule book stays locked while the model's dials move.]
 
 ## 7. Why one model can do so many things
 
-Why would predicting the next word teach a model to summarise, translate, or explain? Because to predict text well, it helps to pick up the patterns inside it. To predict the end of a recipe, it helps to know how recipes work. To predict the next line of a proof, it helps to follow the logic. [Visual: three text snippets — a recipe, a translation, a short proof — each with its next token being predicted.]
+Why would predicting the next word teach a model to summarize, translate, or explain? Because to predict text well, it helps to pick up the patterns inside it. To predict the end of a recipe, it helps to know how recipes work. To predict the next line of a proof, it helps to follow the logic. [Visual: three text snippets — a recipe, a translation, a short proof — each with its next token being predicted.]
 
-That's why the same trained network can answer "Translate this into French" and "Summarise this in three points". Different words in the prompt steer the same prediction machine toward different kinds of continuation. [Visual: one model; the instruction card swaps; the continuation changes.][7]
+That's why the same trained network can answer "Translate this into French" and "Summarize this in three points". Different words in the prompt steer the same prediction machine toward different kinds of continuation. [Visual: one model; the instruction card swaps; the continuation changes.][7]
 
 This is also its limit. The model produces what is likely, given the patterns it learned. Likely is not the same as true. A smooth, confident sentence can still be wrong. [Visual: a fluent answer with one highlighted wrong fact and a "not verified" tag.]
 
@@ -186,15 +186,30 @@ The tool's result helps with this one answer, but it doesn't retrain the model. 
 
 Let's put it all together. A tokenizer, trained by counting and merging, cuts text into pieces and gives each one an ID. Each ID picks a row from the embedding table. Transformer blocks let tokens look at each other through Queries, Keys and Values, and refine their meaning layer by layer. At the end, the model scores every possible next token. [Visual: one clean pipeline lights up stage by stage.]
 
-All of those numbers — the embeddings, the Queries, Keys and Values, every weight in every block — were learned the same way: by predicting the next token, measuring the mistake, and adjusting, trillions of times. [Visual: the backward red wave sweeps through the whole pipeline once.]
+All of those numbers — the embeddings, the Queries, Keys and Values, every weight in every block — were learned the same way: by predicting the next token, measuring the mistake, and adjusting, over trillions of predictions. [Visual: the backward red wave sweeps through the whole pipeline once.]
 
 And whether it's writing a poem, answering a question, or asking an app to check the weather, the model is doing one thing: predicting the next token. [Visual: three outputs — a poem, an answer, a tool call — each ending in the same glowing "?" slot.]
 
 If this helped you see inside a language model, please like the video and subscribe. [Visual: Like / Subscribe, centred.]
 
-One question is left. The model gives every possible next token a score — so how does it actually pick one? And why can the same question get a different answer each time? That's where temperature comes in, and it's our next episode. [Visual: "mat 62%", "sofa 21%", "floor 9%" — a dial labelled TEMPERATURE turns, and the choice flickers between them.]
+One question is left. The model gives every possible next token a score — so how does it actually pick one? And why can the same question get a different answer each time? That's where temperature comes in, and it's our next episode. [Visual: "mat 62%", "sofa 21%", "floor 9%" — a dial labeled TEMPERATURE turns, and the choice flickers between them.]
 
 ---
+
+## Pronunciation guide for narration (not spoken)
+
+Give these to the voice generator so it reads them as intended:
+
+| Written | Say |
+|---|---|
+| gpt-oss / gpt-oss-20b | "G-P-T O-S-S" / "G-P-T O-S-S twenty-B" |
+| GPT-2 | "G-P-T two" |
+| BPE | "B-P-E" |
+| "p", "l", "a", "y" (single letters) | the letter names: "pee", "el", "ay", "why" |
+| "pl", "pla" | spell them: "P-L", "P-L-A" |
+| "ing" | "ing" (as in "sing") |
+| Query, Key, Value | normal words, slight emphasis the first time |
+| 2,880 / 768 | already written out in words in the script |
 
 ## Visual-production notes (not spoken)
 
