@@ -20,7 +20,7 @@ Last time, we saw how a neural network can learn a task: take in numbers, compar
 
 A large language model is a neural network too. And at its heart, it has one job: look at some text, and predict what comes next. [Visual: "The cat sat on the" — a glowing "?" slot at the end.]
 
-Not a whole answer. Just the next small piece. The model scores every piece it knows, one is chosen, it is added to the text — and the model predicts again. [Visual — HOLD ~4 s: "mat" drops into the slot; a new "?" appears; the loop repeats three times, faster each time.]
+Not a whole answer. Just the next small piece. The model gives possible next pieces scores. A decoding method uses those scores to choose one. It is added to the text, and the model predicts again. [Visual — HOLD ~4 s: "mat" drops into the slot; a new "?" appears; the loop repeats three times, faster each time.]
 
 Explanations, poems, code, travel plans: all of it is built this way, one piece at a time. [Visual: four different replies grow piece by piece in parallel.][2]
 
@@ -46,17 +46,17 @@ So where does the list of pieces come from? Nobody writes it by hand. It is lear
 
 Let's train a tiny one. We'll use letters to keep it easy to see; real tokenizers usually work on even smaller units, called bytes, but the idea is the same. Our whole training text is four words: "play", "playing", "player" and "played". We start by splitting everything into single characters. [Visual: the four words as rows of letter tiles.]
 
-Now we count every pair of neighbors. "p" next to "l" appears four times. So does "l" next to "a", and "a" next to "y". [Visual — HOLD ~3 s: a tally board counts pairs; the top pairs glow.]
+Now we count every pair of neighbors. "p" next to "l" appears four times. So does "l" next to "a", and "a" next to "y". Several pairs are tied for the highest count, so for this tiny example, we'll choose "p" next to "l" first. [Visual — HOLD ~3 s: a tally board counts pairs; the tied top pairs glow, then "p l" is selected.]
 
-We take the most common pair and merge it into one new piece: "p" plus "l" becomes "pl". We write that down as rule number one. [Visual — HOLD ~3 s: every "p l" snaps into one "pl" tile; "Rule 1: p + l → pl" appears in a rule book.]
+We merge that neighboring pair into one new piece: "p" plus "l" becomes "pl". We write that down as rule number one. [Visual — HOLD ~3 s: every "p l" snaps into one "pl" tile; "Rule 1: p + l → pl" appears in a rule book.]
 
-Then we count again, and merge again. "pl" plus "a" becomes "pla". Then "pla" plus "y" becomes "play". [Visual — HOLD ~3 s: tiles snap together twice more; rules 2 and 3 are added.]
+Then we count again. Some pairs are still tied, so we choose "pl" plus "a" for this illustration. It becomes "pla". We count again, then merge "pla" plus "y" to make "play". [Visual — HOLD ~3 s: tiles snap together twice more; rules 2 and 3 are added.]
 
 In our tiny example, the counts are now very small. So imagine a bigger training text, full of words like "running", "jumping" and "singing". There, "i" next to "n" is everywhere, and so is "in" next to "g". Those merge too, and "ing" becomes a piece of its own. [Visual — HOLD ~3 s: the corpus expands to "running", "jumping", "singing"; "i n" then "in g" snap together across all of them; "ing" joins the rule book.]
 
-That is the heart of the training method: count neighboring pairs, merge the most common one, write down the rule, repeat. Real tokenizers add some housekeeping around it, such as first splitting text at spaces and punctuation, but this loop does the main work. [Visual: a four-step loop — Count, Merge, Record, Repeat — spins.]
+That is the heart of the training method: count neighboring pairs, merge a most-frequent pair, write down the rule, and repeat. Real tokenizers can add steps around it, such as splitting text into chunks before counting; the exact handling varies. But this loop shows the central idea. [Visual: a four-step loop — Count, Merge, Record, Repeat — spins.]
 
-A real tokenizer does this over a huge amount of text — books, websites, articles, code — and keeps merging until its list reaches a chosen size. For example, the published tokenizer of OpenAI's gpt-oss models has about two hundred thousand entries. [Visual: the rule book thickens into a library; a counter rolls up to 201,088.][3][11]
+A real tokenizer learns from a large collection of text, which can include books, websites, articles, or code; the exact sources vary and may not be public. It keeps merging until its vocabulary reaches a chosen size. For example, the published tokenizer of OpenAI's gpt-oss models has about two hundred thousand entries. [Visual: the rule book thickens into a library; a counter rolls up to 201,088.][3][11]
 
 That list is the vocabulary. It contains whole words, word parts, punctuation, spaces, and a few special tokens used to mark things like the start of a message — remember those, because they come back later. [Visual: a vocabulary shelf with labeled sections; a few special tokens glow amber.]
 
@@ -94,15 +94,15 @@ Then training begins. Take "bank". It keeps appearing near "money", "loan" and "
 
 But nothing is really pulling. It's the same backpropagation we saw in the last episode: each prediction mistake sends a tiny correction back through the model, all the way into these rows, in whatever direction reduces the mistake. We'll watch it happen in a moment. [Visual — HOLD ~3 s: the pulling threads turn into the red backward-correction pulses from Part 02, flowing into the "bank" row; a few of its numbers tick up and down.]
 
-That's why people say an embedding is learned from context. As one linguist put it: "You shall know a word by the company it keeps." After training, words used in similar ways often end up near each other: "cat" near "dog", "Monday" near "Tuesday", "Taipei" near "Tokyo". Nobody labeled them. They ended up that way because it helped the model predict text. [Visual — HOLD ~4 s: the random scatter slowly flows into clusters — animals, weekdays, cities.][12]
+That's why people say an embedding is learned from context. As one linguist put it: "You shall know a word by the company it keeps." After training, tokens used in similar contexts can develop related patterns in their vectors: "cat" and "dog", for example, may share some useful patterns. This map is only an illustration; a model's vector space is not a tidy chart of word meanings. Nobody labels its coordinates. The model adjusts its vectors because doing so can help it predict text. [Visual — HOLD ~4 s: the random scatter shifts into loose, overlapping groups — animals, weekdays, cities — with no labeled axes.][12]
 
 But look at where "bank" ended up. It was adjusted by money sentences and by river sentences. So its row is one shared starting point that carries traces of both uses. It isn't a neat halfway point; it's simply whatever single row worked best across all those sentences. [Visual — HOLD ~3 s: "bank" sits in a spot with faint links to both the money cluster and the river cluster, not on a straight line between them.]
 
 And there is only one row for "bank". Whether you write "the river bank" or "money in the bank", the table hands over exactly the same starting numbers. It can't pick a meaning, because at this step the model hasn't looked at the rest of the sentence yet. [Visual — HOLD ~3 s: two sentences, side by side, both reach into the table and pull out the identical "bank" row.]
 
-Choosing the meaning is the job of the next part, the Transformer. Layer by layer, it adjusts each starting point using the words around it. Those adjusted vectors — sometimes also called contextual embeddings — come out different every time a token appears in a new sentence. [Visual — HOLD ~3 s: the two identical "bank" vectors enter their sentences and drift apart, one toward the river cluster, one toward money.]
+The next part, the Transformer, uses the surrounding words to update each token's starting representation. These context-dependent representations can differ when the same token appears in different sentences. [Visual — HOLD ~3 s: the two identical "bank" vectors enter their sentence contexts and diverge, one responding to the river words, the other to the money words.]
 
-So, in short: the embedding table gives every token one learned starting point, shaped by all the contexts it was seen in during training. The Transformer then turns that starting point into the meaning for this particular sentence. [Visual: a two-step caption-free diagram — TABLE (one row) → TRANSFORMER (many context versions).]
+So, in short: the embedding table gives every token one learned starting point, adjusted through training examples in which it appears. The Transformer then uses context to produce a representation for that token in this particular sentence. [Visual: a two-step caption-free diagram — TABLE (one row) → TRANSFORMER (many context versions).]
 
 ## 5. The Transformer: letting tokens look at each other
 
@@ -126,7 +126,7 @@ Those scores are turned into percentages that add up to one hundred. Here, imagi
 
 Then the Values are blended using those percentages. The result is a new vector for "it" that now carries some information from "cat". That can help the model keep track of what "it" refers to. Real attention patterns are rarely this tidy, but this is the basic move. [Visual — HOLD ~4 s: Values flow into "it" in proportion to the pie; "it" changes colour toward "cat".][6]
 
-A real model does this with many heads in parallel, just like our two. Each of these "attention heads" has its own Query, Key and Value weights, so different heads can pick up different kinds of relationships. Their results are combined. [Visual: several heads, each drawing its own pattern of beams, merge their results.]
+A real model does this with many heads in parallel, just like our two. Each of these "attention heads" has its own Query, Key and Value weights, so different heads can pick up different kinds of relationships. In our tiny example, each head returns two numbers. The two results join into four numbers, then a learned output transformation maps them back to five. Their combined result updates the token's representation. [Visual: two 2-number head outputs join into a 4-number list, then pass through an output grid and return to a 5-number token vector.]
 
 Two more details. Each token only looks at itself and the tokens before it — never ahead. That matters, because the model is trying to predict what comes next, and peeking at the answer would be cheating. And the model is also told each token's position, so "dog bites man" and "man bites dog" are not treated as the same thing. [Visual: future tokens are greyed out behind a curtain; position markers 1, 2, 3 attach to the tokens, then swap.][5][6]
 
@@ -150,7 +150,7 @@ Here is the remarkable part. Nobody tells a Query to look for the subject of a s
 
 And the training text supplies its own answers. Every position in every sentence is a small exercise: given everything before, what comes next? So one sentence holds many lessons, and the model can practice on all of them at the same time. [Visual: "The cat sat on the mat" lights up as five separate prediction exercises, each with its future hidden.][6]
 
-Now multiply that by an enormous amount of text: books, articles, websites, code. Today's large models are trained on trillions of tokens. The model makes predictions on all of it, and its weights are adjusted again and again, batch after batch. This stage is called pretraining. [Visual: the single sentence zooms out into an ocean of text; a counter of updates spins.][3][7][13]
+Now multiply that by enormous collections of text, which may include books, articles, websites, or code. Some publicly documented large models have been trained on trillions of tokens. The model makes predictions across its training data, and its weights are adjusted again and again, batch after batch. This stage is called pretraining. [Visual: the single sentence zooms out into an ocean of text; a counter of updates spins.][3][7][13]
 
 Notice what changes and what doesn't. During pretraining, the embedding table and the Transformer's weights change. The tokenizer's rules do not; they were fixed before training began. [Visual: the tokenizer rule book stays locked while the model's dials move.]
 
@@ -174,11 +174,11 @@ But notice: the job still hasn't changed. The conversation is turned into tokens
 
 ## 9. When the next token is a command
 
-Now for the surprising part. Suppose you ask: "Plan a day in Taipei. Will it rain tomorrow?" On its own, the model has no live access to weather data or the internet. Everything it learned came from text collected before training. [Visual: the Taipei request; a cloud icon with a "?".]
+Now for the surprising part. Suppose you ask: "Plan a day in Taipei. Will it rain tomorrow?" On its own, the model has no live access to weather data or the internet. Its training may not include current conditions. [Visual: the Taipei request; a cloud icon with a "?".]
 
 But the AI product around the model can give it tools — a weather service, a search engine, a calendar. The product describes these tools to the model, in text, as part of the conversation. [Visual: tool cards appear in the context: "weather(city, date)", "search(query)".]
 
-So the model does what it always does: it predicts the next token. Only this time, the next tokens it produces are not a sentence for you. They are a special marker, followed by a structured request: call the weather tool, city Taipei, date tomorrow. [Visual — HOLD ~4 s: tokens appear one by one: ‹tool call› weather ( city: "Taipei", date: "tomorrow" ).][3][9]
+So the model does what it always does: it predicts the next token. Only this time, the next tokens it produces form a structured request to use the weather tool, with Taipei and tomorrow as its inputs. [Visual — HOLD ~4 s: tokens appear one by one: ‹tool call› weather ( city: "Taipei", date: "tomorrow" ).][3][9]
 
 The model itself never runs anything. The application watches the tokens, spots the tool-call marker, and runs the real weather service. [Visual: the application catches the command and sends it to an external weather server.]
 
