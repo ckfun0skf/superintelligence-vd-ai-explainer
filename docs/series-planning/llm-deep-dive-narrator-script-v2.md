@@ -92,6 +92,8 @@ And how does each row get its numbers? At the very start of training, it doesn't
 
 Then training begins. Every time a token appears in the training text, the words around it pull its row a tiny amount. Take "bank". It keeps appearing near "money", "loan" and "account", and also near "river", "fish" and "shore". Each sentence nudges its numbers a little, over billions of examples. [Visual — HOLD ~4 s: the "bank" point; thin threads from "money", "loan", "account" pull one way, threads from "river", "fish", "shore" pull another; it jitters and slowly settles.]
 
+This pulling isn't a separate process. It's the same backpropagation we saw in the last episode: each prediction mistake sends a tiny correction back through the model, all the way into these rows. We'll watch it happen in a moment. [Visual — HOLD ~3 s: the pulling threads turn into the red backward-correction pulses from Part 02, flowing into the "bank" row; a few of its numbers tick up and down.]
+
 That's why people say an embedding is learned from context. As one linguist put it: "You shall know a word by the company it keeps." After training, words used in similar ways have gathered together: "cat" near "dog", "Monday" near "Tuesday", "Taipei" near "Tokyo". Nobody labelled them. They gathered because it helped the model predict text. [Visual — HOLD ~4 s: the random scatter slowly flows into clusters — animals, weekdays, cities.][12]
 
 But look at where "bank" ended up. It was pulled toward money, and toward rivers. So its row is a mix: one starting point that carries traces of both meanings, leaning toward whichever was more common in the training text. [Visual — HOLD ~3 s: "bank" sits between the money cluster and the river cluster, a little closer to money.]
