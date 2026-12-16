@@ -1,0 +1,225 @@
+// Visual parts shared by every section of the LLM deep dive: token tiles, number
+// vectors, the next-token "?" slot, score bars, the model box, weight grids and
+// a small 3-D point projector. Everything is deterministic (hash-based values).
+import { el, set, show, move, g, txt, rect, lerp, clamp, mix, hash, p, C, MONO, SANS } from './engine.js';
+
+export const TILE = ['#5eead4', '#7dd3fc', '#c084fc', '#fbbf24', '#fb7185', '#4ade80', '#60a5fa', '#fb923c'];
+export const Q = '#fbbf24', K = '#38bdf8', V = '#c084fc'; // Query / Key / Value colours
+export const SPECIAL = '#f59e0b';
+
+/** Approximate rendered width of a string. */
+export const textW = (s, size, mono = false) => s.length * size * (mono ? 0.6 : 0.56);
+
+/** A token tile: rounded chip with text and an optional ID line underneath. */
+export function tile(parent, label, o = {}) {
+  const size = o.size || 40;
+  const color = o.color || TILE[(o.ci ?? 0) % TILE.length];
+  const w = o.w || Math.max(size * 1.5, textW(label, size, o.mono) + size * 0.9);
+  const h = o.h || size * 1.7;
+  const gg = g(parent);
+  const glow = rect(gg, -w / 2 - 6, -h / 2 - 6, w + 12, h + 12, { r: h / 2.6 + 6, fill: color, stroke: 'none', attrs: { opacity: 0, filter: 'url(#glowBig)' } });
+  const r = rect(gg, -w / 2, -h / 2, w, h, { r: h / 2.6, fill: mix('#0b1621', color, 0.18), stroke: color, sw: 3 });
+  const tx = txt(gg, 0, 2, label, { size, weight: 700, fill: o.ink || '#f1f7fa', mono: o.mono });
+  const id = txt(gg, 0, h / 2 + size * 0.55, o.id ?? '', { size: size * 0.55, weight: 700, fill: color, mono: true });
+  show(id, 0);
+  return { g: gg, r, tx, id, glow, w, h, color, label };
+}
+
+/** Lay out tiles in a centred row; returns x centres. */
+export function rowX(tiles, cx, gap = 16) {
+  const total = tiles.reduce((s, t) => s + t.w, 0) + gap * (tiles.length - 1);
+  let x = cx - total / 2;
+  return tiles.map(t => { const c = x + t.w / 2; x += t.w + gap; return c; });
+}
+
+/** Diverging colour for a value in −1..1 (blue ↔ dark ↔ amber). */
+export function valColor(v) {
+  v = clamp(v, -1, 1);
+  return v < 0 ? mix('#13202c', '#3b82f6', -v) : mix('#13202c', '#f59e0b', v);
+}
+/** Deterministic pseudo-random vector in −1..1. */
+export const vecVals = (seed, n) => Array.from({ length: n }, (_, i) => hash(seed * 97.13 + i * 7.31) * 2 - 1);
+
+/** A vector drawn as a strip of coloured cells (horizontal or vertical). */
+export function vecStrip(parent, n, o = {}) {
+  const cw = o.cw || 26, ch = o.ch || 26, gap = o.gap ?? 4, vert = !!o.vert;
+  const gg = g(parent);
+  const L = n * (vert ? ch : cw) + (n - 1) * gap;
+  const frame = rect(gg, vert ? -cw / 2 - 6 : -L / 2 - 6, vert ? -L / 2 - 6 : -ch / 2 - 6, (vert ? cw : L) + 12, (vert ? L : ch) + 12,
+    { r: 10, fill: '#08121b', stroke: o.stroke || '#2b4559', sw: 2 });
+  const cells = [], nums = [];
+  for (let i = 0; i < n; i++) {
+    const x = vert ? -cw / 2 : -L / 2 + i * (cw + gap);
+    const y = vert ? -L / 2 + i * (ch + gap) : -ch / 2;
+    cells.push(rect(gg, x, y, cw, ch, { r: Math.min(cw, ch) * 0.22, fill: '#13202c', stroke: 'none' }));
+    if (o.numbers) nums.push(txt(gg, x + cw / 2, y + ch / 2 + 1, '', { size: o.numSize || ch * 0.42, weight: 700, mono: true, fill: '#eef5f8' }));
+  }
+  return {
+    g: gg, cells, nums, frame, L,
+    /** Colour cells from values; k (0..1) reveals cells progressively. */
+    setVals(vals, k = 1) {
+      cells.forEach((c, i) => {
+        const on = clamp(k * n - i);
+        set(c, { fill: valColor(vals[i] * on), opacity: 0.35 + 0.65 * on });
+        if (nums[i]) set(nums[i], { text: on > 0.5 ? (vals[i] < 0 ? '−' : '') + Math.abs(vals[i]).toFixed(1) : '' });
+      });
+    },
+  };
+}
+
+/** The glowing next-token slot: dashed rounded box with a pulsing "?". */
+export function qSlot(parent, o = {}) {
+  const size = o.size || 40;
+  const w = o.w || size * 2.2, h = size * 1.7;
+  const gg = g(parent);
+  const halo = rect(gg, -w / 2 - 8, -h / 2 - 8, w + 16, h + 16, { r: h / 2.6 + 8, fill: C.teal, stroke: 'none', attrs: { opacity: 0.15, filter: 'url(#glowBig)' } });
+  const box = rect(gg, -w / 2, -h / 2, w, h, { r: h / 2.6, fill: '#0a1f22', stroke: C.teal, sw: 3, attrs: { 'stroke-dasharray': '10 8' } });
+  const q = txt(gg, 0, 3, '?', { size: size * 1.05, weight: 800, fill: C.teal });
+  return {
+    g: gg, w, h,
+    pulse(t) {
+      const k = 0.5 + 0.5 * Math.sin(t * 3.2);
+      set(halo, { opacity: 0.1 + 0.25 * k });
+      set(box, { 'stroke-dashoffset': -t * 30 });
+      set(q, { opacity: 0.65 + 0.35 * k });
+    },
+  };
+}
+
+/** Candidate score bars: [{label, v}] stacked vertically. */
+export function scoreBars(parent, items, o = {}) {
+  const gg = g(parent);
+  const bw = o.w || 360, bh = o.h || 46, gap = o.gap || 16, lw = o.lw || 150;
+  const rows = items.map((it, i) => {
+    const y = i * (bh + gap);
+    const lab = txt(gg, lw - 20, y + bh / 2, it.label, { size: o.size || 32, weight: 700, anchor: 'end', mono: o.mono });
+    rect(gg, lw, y, bw, bh, { r: 10, fill: '#122230', stroke: 'none' });
+    const bar = rect(gg, lw, y, 0, bh, { r: 10, fill: it.color || C.teal, stroke: 'none' });
+    const pct = txt(gg, lw + 14, y + bh / 2 + 1, '', { size: (o.size || 32) * 0.8, weight: 800, anchor: 'start', mono: true, fill: '#04121a' });
+    return { lab, bar, pct, it, y };
+  });
+  return {
+    g: gg, rows,
+    /** k grows the bars; sel highlights one row (index) with strength s. */
+    set(k, sel = -1, s = 0, vals = null) {
+      rows.forEach((r, i) => {
+        const v = vals ? vals[i] : r.it.v;
+        const w = bw * v * clamp(k);
+        set(r.bar, { width: Math.max(0, w), opacity: sel < 0 ? 1 : lerp(1, i === sel ? 1 : 0.3, s) });
+        set(r.pct, { text: k > 0.6 ? `${Math.round(v * 100)}%` : '', x: lw + Math.max(14, Math.min(w - 90, w + 14)), fill: w > 110 ? '#04121a' : '#cfe3ea' });
+        set(r.lab, { fill: i === sel && s > 0.5 ? C.teal : C.ink });
+      });
+    },
+  };
+}
+
+/** The language-model box: a stack of glowing layers inside a rounded case. */
+export function modelBox(parent, w = 360, h = 300, o = {}) {
+  const gg = g(parent);
+  const glow = rect(gg, -w / 2 - 10, -h / 2 - 10, w + 20, h + 20, { r: 34, fill: o.color || C.teal, stroke: 'none', attrs: { opacity: 0.12, filter: 'url(#glowBig)' } });
+  rect(gg, -w / 2, -h / 2, w, h, { r: 28, fill: '#0b1a26', stroke: o.color || C.teal, sw: 4 });
+  const layers = [];
+  const n = o.layers || 6;
+  for (let i = 0; i < n; i++) {
+    const y = -h / 2 + 34 + i * ((h - 68) / (n - 1));
+    layers.push(rect(gg, -w / 2 + 34, y - 9, w - 68, 18, { r: 9, fill: mix('#143041', o.color || C.teal, 0.25), stroke: 'none' }));
+  }
+  const label = txt(gg, 0, h / 2 + 44, o.label || '', { size: 30, weight: 800, fill: o.color || C.teal, ls: '0.12em' });
+  return {
+    g: gg, layers, glow, label, w, h,
+    /** Activity wave travelling through the layers (bottom→top when dir>0). */
+    think(t, amt = 1, dir = 1) {
+      layers.forEach((L, i) => {
+        const ph = dir > 0 ? (n - 1 - i) : i;
+        const k = 0.5 + 0.5 * Math.sin(t * 6 - ph * 0.9);
+        set(L, { fill: mix(mix('#143041', o.color || C.teal, 0.25), o.color || C.teal, k * amt * 0.85) });
+      });
+      set(glow, { opacity: 0.1 + 0.18 * amt * (0.5 + 0.5 * Math.sin(t * 3)) });
+    },
+  };
+}
+
+/** Weight grid (rows × cols of small cells) — a learned matrix. */
+export function weightGrid(parent, rows, cols, seed, o = {}) {
+  const cs = o.cs || 22, gap = o.gap ?? 3;
+  const gg = g(parent);
+  const W2 = cols * cs + (cols - 1) * gap, H2 = rows * cs + (rows - 1) * gap;
+  rect(gg, -W2 / 2 - 8, -H2 / 2 - 8, W2 + 16, H2 + 16, { r: 10, fill: '#0a141d', stroke: o.stroke || '#3b5568', sw: 2 });
+  const cells = [];
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const v = hash(seed * 31.7 + r * 5.1 + c * 1.9) * 2 - 1;
+    cells.push({ el: rect(gg, -W2 / 2 + c * (cs + gap), -H2 / 2 + r * (cs + gap), cs, cs, { r: 4, fill: valColor(v), stroke: 'none' }), v, r, c });
+  }
+  return {
+    g: gg, cells, W: W2, H: H2,
+    /** Nudge every cell a little (training): amount and time give a deterministic shimmer. */
+    nudge(t, amt) {
+      cells.forEach((cc, i) => set(cc.el, { fill: valColor(cc.v + amt * 0.35 * Math.sin(t * 2.3 + i * 1.7)) }));
+    },
+  };
+}
+
+/** Project a 3-D point with a yaw/pitch camera into screen space. */
+export function proj(x, y, z, yaw, pitch, s = 1, cx = 960, cy = 540, dist = 1800) {
+  const cy1 = Math.cos(yaw), sy1 = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const x1 = x * cy1 + z * sy1, z1 = -x * sy1 + z * cy1;
+  const y2 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+  const f = dist / (dist + z2);
+  return { x: cx + x1 * f * s, y: cy - y2 * f * s, f, z: z2 };
+}
+
+/** A soft label pill (small caption on screen). */
+export function pill(parent, label, o = {}) {
+  const size = o.size || 26;
+  const w = o.w || textW(label, size) + size * 1.4;
+  const h = size * 1.75;
+  const gg = g(parent);
+  const r = rect(gg, -w / 2, -h / 2, w, h, { r: h / 2, fill: o.fill || '#0c1b27', stroke: o.color || '#35546a', sw: 2 });
+  const tx = txt(gg, 0, 2, label, { size, weight: o.weight || 700, fill: o.ink || o.color || C.ink, mono: o.mono });
+  return { g: gg, r, tx, w, h };
+}
+
+/** Big icon glyphs drawn with paths (no emoji fonts needed). */
+export function icon(parent, kind, s = 1, color = C.ink) {
+  const gg = g(parent);
+  const sw = 6 / s;
+  const P = (d, extra = {}) => el('path', { d, fill: 'none', stroke: color, 'stroke-width': sw, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', ...extra }, gg);
+  if (kind === 'cloud') {
+    P('M -46 20 Q -70 20 -66 -2 Q -62 -22 -40 -18 Q -32 -46 -2 -44 Q 28 -42 32 -16 Q 62 -18 62 6 Q 62 22 40 22 Z');
+  } else if (kind === 'rain') {
+    P('M -46 4 Q -70 4 -66 -18 Q -62 -38 -40 -34 Q -32 -62 -2 -60 Q 28 -58 32 -32 Q 62 -34 62 -10 Q 62 6 40 6 Z');
+    for (let i = 0; i < 4; i++) P(`M ${-34 + i * 22} 22 L ${-42 + i * 22} 44`);
+  } else if (kind === 'search') {
+    el('circle', { cx: -8, cy: -8, r: 30, fill: 'none', stroke: color, 'stroke-width': sw }, gg);
+    P('M 14 14 L 44 44');
+  } else if (kind === 'calendar') {
+    P('M -40 -30 L 40 -30 L 40 40 L -40 40 Z'); P('M -40 -10 L 40 -10'); P('M -20 -44 L -20 -22'); P('M 20 -44 L 20 -22');
+  } else if (kind === 'globe') {
+    el('circle', { r: 42, fill: 'none', stroke: color, 'stroke-width': sw }, gg);
+    P('M -42 0 L 42 0'); P('M 0 -42 Q -30 0 0 42'); P('M 0 -42 Q 30 0 0 42');
+  } else if (kind === 'lock') {
+    P('M -30 -6 L 30 -6 L 30 40 L -30 40 Z'); P('M -18 -6 L -18 -24 Q -18 -42 0 -42 Q 18 -42 18 -24 L 18 -6');
+  } else if (kind === 'book') {
+    P('M 0 -34 Q -24 -44 -50 -36 L -50 36 Q -24 28 0 38 Q 24 28 50 36 L 50 -36 Q 24 -44 0 -34 Z'); P('M 0 -34 L 0 38');
+  } else if (kind === 'check') {
+    P('M -30 0 L -8 22 L 32 -22');
+  } else if (kind === 'cross') {
+    P('M -26 -26 L 26 26'); P('M 26 -26 L -26 26');
+  } else if (kind === 'thumb') {
+    P('M -34 0 L -34 40 L -14 40 L -14 0 Z'); P('M -14 2 L 2 -30 Q 12 -40 18 -26 L 12 -6 L 36 -6 Q 46 -4 42 8 L 34 34 Q 30 40 22 40 L -14 40');
+  } else if (kind === 'wifiOff') {
+    P('M -44 -10 Q 0 -46 44 -10'); P('M -28 6 Q 0 -18 28 6'); P('M -12 22 Q 0 12 12 22'); el('circle', { cy: 36, r: 5, fill: color }, gg);
+    P('M -40 -40 L 40 44', { stroke: C.red });
+  } else if (kind === 'gear') {
+    el('circle', { r: 18, fill: 'none', stroke: color, 'stroke-width': sw }, gg);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P(`M ${Math.cos(a) * 30} ${Math.sin(a) * 30} L ${Math.cos(a) * 44} ${Math.sin(a) * 44}`); }
+    el('circle', { r: 32, fill: 'none', stroke: color, 'stroke-width': sw }, gg);
+  } else if (kind === 'chat') {
+    P('M -48 -32 L 48 -32 L 48 22 L -6 22 L -26 42 L -24 22 L -48 22 Z');
+  } else if (kind === 'like') {
+    P('M -34 0 L -34 40 L -14 40 L -14 0 Z'); P('M -14 2 L 2 -30 Q 12 -40 18 -26 L 12 -6 L 36 -6 Q 46 -4 42 8 L 34 34 Q 30 40 22 40 L -14 40');
+  }
+  return gg;
+}
+
+export { SANS, MONO };
