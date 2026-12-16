@@ -113,7 +113,7 @@ export function createS5(root, cue) {
       const cells = Ws[i].map((row, r) => row.map((v, cc) => {
         const ce = rect(wg, -52 + cc * 54, -140 + r * 57, 50, 52, { r: 6, fill: valColor(v), stroke: 'none' });
         const tx = txt(wg, -27 + cc * 54, -112 + r * 57, fmt(v, 1), { size: 18, weight: 700, mono: true, fill: '#fff' });
-        return { ce, tx };
+        return { ce, tx, v };
       }));
       move(wg, 240 + i * 360, 0);
       return { g: wg, cells };
@@ -124,6 +124,14 @@ export function createS5(root, cue) {
     return { g: gg, grids, outs, vals, lane, name };
   });
   const feedLines = [0, 1].map(h => [0, 1, 2].map(i => el('path', { d: '', fill: 'none', stroke: [Q, K, V][i], 'stroke-width': 3, opacity: 0.55 }, TINY)));
+  const feedDots = [0, 1].map(h => [0, 1, 2].map(i => Array.from({ length: 3 }, () => el('circle', { r: 8, fill: [Q, K, V][i], filter: 'url(#glow)' }, TINY))));
+  const trainTag = pill(TINY, '↺  values set by training', { size: 26, color: C.red, weight: 800 });
+  // ---------- shrink: a real token vector and many heads collapse to the toy ----------
+  const SHR = g(root);
+  const bigCells = Array.from({ length: 48 }, (_, i) => rect(SHR, -35, 0, 70, 12, { r: 3, fill: valColor(hash(i * 2.7) * 2 - 1), stroke: 'none' }));
+  const bigLab = txt(SHR, 0, 0, 'real token: 2,880 numbers', { size: 30, weight: 800, fill: C.ink });
+  const headSq = Array.from({ length: 48 }, (_, i) => rect(SHR, -22, -22, 44, 44, { r: 8, fill: i < 2 ? '#0b1520' : '#0b1520', stroke: i < 2 ? C.violet : '#3b4f63', sw: 3, attrs: { 'vector-effect': 'non-scaling-stroke' } }));
+  const headLab = txt(SHR, 0, 0, 'many attention heads', { size: 30, weight: 800, fill: C.violet });
 
   // ---------- G. scores, percentages, blending ----------
   const ATTG = g(root);
@@ -275,13 +283,14 @@ export function createS5(root, cue) {
     }
 
     // ================= B. row + beams (and reused later) =================
-    const rowO = Math.max(vis(t, T.take - 0.2, T.toDo + 0.4, 0.5, 0.6), vis(t, T.compares - 0.6, T.many - 0.3, 0.6, 0.6), vis(t, T.twoMore - 0.2, T.position + 0.6, 0.5, 0.5));
+    const rowO = Math.max(vis(t, T.take - 0.2, T.toDo + 0.4, 0.5, 0.6), vis(t, T.compares - 0.6, T.many - 0.3, 0.6, 0.6), vis(t, T.twoMore - 0.2, T.dogBites, 0.5, 0.5));
     show(ROW, rowO);
     const rowY = t < T.compares - 0.8 ? 640 : t < T.many ? 520 : 600;
     const xs = rowX(rowTiles, 960, 18);
     rowTiles.forEach((tt, i) => {
-      move(tt.g, xs[i], rowY);
-      const showN = t < T.compares - 0.8 ? p(t, T.sent + i * 0.2, 0.3) : (t < T.many ? (i <= IT ? 1 : 0.25) : 1);
+      const dk = t < T.compares - 0.8 ? p(t, T.take - 0.1 + i * 0.28, 0.5, easeBack) : 1;
+      move(tt.g, xs[i], rowY - (1 - dk) * 90);
+      const showN = t < T.compares - 0.8 ? clamp(dk * 2) : (t < T.many ? (i <= IT ? 1 : 0.25) : 1);
       show(tt.g, showN);
       set(tt.glow, { opacity: i === IT ? 0.35 * vis(t, T.when, T.toDo) : 0 });
     });
@@ -343,6 +352,33 @@ export function createS5(root, cue) {
       show(LIB, pD * (1 - 0.6 * p(t, T.nobody, 0.6)));
     } else show(libStamp, 0);
 
+    // ================= shrink =================
+    const pS = vis(t, T.shrink - 0.3, T.twoHeads + 0.6, 0.5, 0.5);
+    show(SHR, pS);
+    if (pS > 0) {
+      const sk = p(t, T.shrink + 1.3, 1.6, easeIO);
+      bigCells.forEach((c, i) => {
+        // a tall column of thin cells squeezes into the toy's 5 numbers
+        const tgt = Math.min(4, Math.floor(i / 10));
+        const x = lerp(700, 170, sk), y = lerp(200 + i * 14, 560 + (tgt - 2) * 62 - 6, sk);
+        set(c, { x: x - 35, y, height: lerp(12, 12, sk) });
+        show(c, p(t, T.shrink - 0.2 + i * 0.012, 0.3) * (1 - p(t, T.imagine + 0.2, 0.5)));
+      });
+      set(bigLab, { x: lerp(700, 170, sk), y: lerp(170, 500, sk) }); show(bigLab, p(t, T.shrink, 0.4) * (1 - sk));
+      headSq.forEach((h, i) => {
+        const hx = 1080 + (i % 8) * 70, hy = 260 + Math.floor(i / 8) * 70;
+        const keep = i < 2;
+        // the two kept heads stretch into the two head lanes
+        const k2 = p(t, T.shrink + 1.6, 1.4, easeIO), k3 = p(t, T.twoHeads - 1.2, 1.0, easeIO);
+        const tx = keep ? lerp(1300, 970, k3) : hx, ty = keep ? lerp(330 + i * 400, 330 + i * 400, k3) : hy;
+        const s0 = keep ? lerp(1, 3, k2) : lerp(1, 0.2, k2);
+        const w = keep ? lerp(44 * s0, 1300, k3) : 44 * s0, hh = keep ? lerp(44 * s0, 380, k3) : 44 * s0;
+        set(h, { x: -w / 2, y: -hh / 2, width: w, height: hh, rx: keep ? lerp(8 * s0, 30, k3) : 8 * s0, transform: `translate(${lerp(hx, tx, k2)} ${lerp(hy, ty, k2)})` });
+        show(h, p(t, T.shrink + i * 0.015, 0.3) * (keep ? 1 - p(t, T.twoHeads + 0.1, 0.5) : 1 - k2));
+      });
+      set(headLab, { x: 1325, y: 220, text: t > T.shrink + 2.4 ? 'two heads' : 'many attention heads' }); show(headLab, p(t, T.shrink + 0.3, 0.4) * (1 - p(t, T.twoHeads - 1.3, 0.4)));
+    }
+
     // ================= F. tiny worked example =================
     const pF = vis(t, T.shrink - 0.2, T.compares - 0.6, 0.6, 0.6);
     show(TINY, pF);
@@ -365,15 +401,25 @@ export function createS5(root, cue) {
           show(o.lab, h === 0 ? p(t, T.thatsQ + i * 0.6, 0.4) : 1);
           set(o.g, { transform: `translate(${400 + i * 360} 0) scale(${1 + 0.12 * vis(t, T.just + i * 0.5, T.just + i * 0.5 + 1.2, 0.3, 0.4)})` });
         });
-        // feed lines from x to every grid
+        // "shaped by training": the learned weights shimmer
+        const tr = vis(t, T.mean - 0.2, T.compares - 0.6, 0.4, 0.4);
+        if (tr > 0) H.grids.forEach((gr, gi) => gr.cells.forEach((row, r) => row.forEach((c, cc) => set(c.ce, { fill: valColor(c.v + tr * 0.5 * Math.sin(t * 2.6 + r * 1.3 + cc * 2.1 + gi + h * 3)) }))));
+        // feed lines from x to every grid; numbers travel along them
         feedLines[h].forEach((ln, i) => {
           const gy = 330 + h * 440 - (h === 1 ? 40 : 0);
           set(ln, { d: `M 220 560 C 300 560 360 ${gy} ${360 + 240 + i * 360 - 70} ${gy}` });
           draw(ln, h === 0 ? p(t, T.inEach + i * 0.3, 0.8) : p(t, T.second + i * 0.3, 0.8));
+          const flow = Math.max(h === 0 ? vis(t, T.inEach + 0.8, T.outCome + 1, 0.3, 0.4) : 0, vis(t, T.just, T.mean, 0.4, 0.4), h === 1 ? vis(t, T.second + 0.6, T.second + 3.2, 0.3, 0.4) : 0);
+          feedDots[h][i].forEach((d, k) => {
+            const f = ((t * 0.55 + k / 3 + i * 0.13) % 1);
+            const pt = pointOn(ln, f);
+            set(d, { cx: pt.x, cy: pt.y }); show(d, flow * Math.min(1, f * 6, (1 - f) * 6));
+          });
         });
       });
     }
 
+    { const tk = p(t, T.mean - 0.2, 0.6, easeBack); show(trainTag.g, clamp(tk * 2) * pF); move(trainTag.g, 1160, 960, lerp(0.6, 1, tk)); }
     // ================= G. scores → percentages → blend =================
     const pG = vis(t, T.compares - 0.6, T.many - 0.3, 0.6, 0.6);
     show(ATTG, pG);
@@ -447,7 +493,13 @@ export function createS5(root, cue) {
     const pCo = vis(t, T.tinyEx - 0.2, T.twoMore - 0.2, 0.6, 0.6);
     show(COMB, pCo);
     if (pCo > 0) {
-      move(h1o.g, 260, 440); move(h2o.g, 260, 620);
+      set(COMB, { transform: `translate(${960 - 820 * 1.3} ${560 - 650 * 1.3}) scale(1.3)` });
+      const hk = [p(t, T.tinyEx + 0.3, 0.6, easeBack), p(t, T.tinyEx + 0.7, 0.6, easeBack)];
+      move(h1o.g, lerp(-200, 260, hk[0]), 440); move(h2o.g, lerp(-200, 260, hk[1]), 620);
+      // the two heads' outputs slide into the joined strip
+      const jm = p(t, T.join - 0.2, 0.9, easeIO);
+      if (jm > 0 && jm < 1) { move(h1o.g, lerp(260, 640, jm), lerp(440, 540, jm), lerp(1, 0.6, jm)); move(h2o.g, lerp(260, 720, jm), lerp(620, 540, jm), lerp(1, 0.6, jm)); }
+      show(h1o.g, 1 - (jm >= 1 ? 0.6 : 0)); show(h2o.g, 1 - (jm >= 1 ? 0.6 : 0));
       const jk = p(t, T.join, 1.0);
       move(joined.g, 680, 540); show(joined.g, jk);
       joined.setVals([...mul(X5, matW(3)), ...mul(X5, matW(13))].map(v => clamp(v, -1, 1)), jk);

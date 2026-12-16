@@ -13,11 +13,14 @@ Output : public/series/llm-deep-dive/audio/film-mix.mp3 (voice + music, stereo)
 
 Design
 - Each section gets its own four-chord progression (warm extended chords), so the colour of
-  the music changes with the topic. Chords cross-fade slowly; there is no beat.
+  the music changes with the topic. Chords cross-fade slowly.
 - Pad: detuned saws through a slowly breathing low-pass, chorus and a long reverb.
 - A soft FM "sparkle" arpeggio (chord tones, sparse 16ths) with a ping-pong delay gives the tech feel.
 - Section transitions: a filtered-noise riser into each boundary, a soft low impact and a
   high shimmer on it, and the new progression starts there.
+- A soft rhythm layer (kick, hats, data-like ticks, shaker, blips) with a pattern per section,
+  so the pulse loosely matches the topic; it stays well under the pad and drops out around
+  section transitions.
 - Ducking: the music drops ~9 dB whenever the narrator speaks (look-ahead envelope) and a
   presence dip around 2.5 kHz keeps the voice clear.
 """
@@ -177,6 +180,103 @@ for (s, e, name, si) in SCHED:
 spk = pb.Pedalboard([pb.HighpassFilter(500), pb.Delay(delay_seconds=STEP * 3, feedback=0.42, mix=0.38),
                      pb.Reverb(room_size=0.85, damping=0.4, wet_level=0.5, dry_level=0.6, width=1.0)])(spk, SR)
 
+# ---------------------------------------------------------------- soft rhythm
+# A quiet groove on the same 96 bpm grid as the arpeggio. Each section has its own pattern so
+# the pulse loosely follows the topic (tokenizer: clicky ticks, embeddings: a sparse pulse,
+# attention: syncopated, training: steady, tool calls: glitchy blips, big picture: fuller).
+# It fades in a few seconds after each section's impact and drops out before the next riser.
+print('rhythm…', flush=True)
+BAR = 16 * STEP
+# per section: kick, hat (closed), tick (data click), shaker, blip (pitched tool-like ping)
+# x = accent, o = soft, ? = sometimes, . = rest
+PAT = [
+    dict(kick='x.......o.......', hat='..o...o...o...o.', tick='................', shk='................', blip='................'),  # 1 big idea
+    dict(kick='x.......x.......', hat='..o...o...o...o.', tick='o?o?o?o?o?o?o?o?', shk='................', blip='................'),  # 2 tokenizer
+    dict(kick='x.....o...x.....', hat='..o...o...o...o.', tick='x...o...x...o...', shk='.?.o.?.o.?.o.?.o', blip='................'),  # 3 counting & merging
+    dict(kick='x...............', hat='....o.......o..?', tick='................', shk='................', blip='......?.......?.'),  # 4 embeddings
+    dict(kick='x.....x...o..x..', hat='.oxo.oxo.oxo.oxo', tick='................', shk='................', blip='....?.......?...'),  # 5 attention
+    dict(kick='x...o...x...o...', hat='..x...x...x...x.', tick='................', shk='.o.o.o.o.o.o.o.o', blip='................'),  # 6 training
+    dict(kick='x.......o.......', hat='....x.......x...', tick='................', shk='..?...?...?...?.', blip='................'),  # 7 why so many things
+    dict(kick='x.......x.......', hat='..o...o...o...o.', tick='................', shk='.o.o.o.o.o.o.o.o', blip='................'),  # 8 assistant
+    dict(kick='x..o......x..o..', hat='.o.o.o.o.o.o.o.o', tick='?.?.?.?.?.?.?.?.', shk='................', blip='..?.?...??..?.?.'),  # 9 tool calls
+    dict(kick='x.....o.x.......', hat='..x...x...x...x.', tick='................', shk='.o.o.o.o.o.o.o.o', blip='......?.......?.'),  # 10 big picture
+]
+RLEVEL = [0.55, 0.75, 0.85, 0.6, 0.85, 0.9, 0.65, 0.7, 0.95, 0.85]
+
+
+def mk_kick():
+    n = int(0.45 * SR); t = np.arange(n) / SR
+    f = 46 + 70 * np.exp(-t * 32)
+    x = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 7.5)
+    x += 0.15 * rng.standard_normal(n) * np.exp(-t * 180)        # soft beater
+    x[:48] *= np.linspace(0, 1, 48)
+    return signal.sosfilt(signal.butter(2, 900, 'low', fs=SR, output='sos'), x).astype(np.float32)
+
+
+def mk_noise(dur, lo, hi, decay):
+    n = int(dur * SR); t = np.arange(n) / SR
+    x = rng.standard_normal(n) * np.exp(-t * decay)
+    x = signal.sosfilt(signal.butter(2, [lo, hi], 'band', fs=SR, output='sos'), x)
+    x[:24] *= np.linspace(0, 1, 24)
+    return x.astype(np.float32)
+
+
+def mk_tick():
+    n = int(0.05 * SR); t = np.arange(n) / SR
+    x = np.sin(2 * np.pi * 3200 * t) * np.exp(-t * 160) + 0.4 * rng.standard_normal(n) * np.exp(-t * 400)
+    return signal.sosfilt(signal.butter(2, 1800, 'high', fs=SR, output='sos'), x).astype(np.float32)
+
+
+def chord_at(tk, si):
+    for (s2, e2, c2, _) in SCHED:
+        if s2 <= tk < e2:
+            return c2
+    return PROG[si][0]
+
+
+SMP = dict(kick=mk_kick(), hat=mk_noise(0.06, 6500, 15000, 70), tick=mk_tick(), shk=mk_noise(0.09, 3500, 9000, 38))
+GAIN = dict(kick=0.30, hat=0.080, tick=0.050, shk=0.048, blip=0.050)
+PANS = dict(kick=0.5, hat=0.62, tick=0.38, shk=0.7, blip=0.5)
+rhy = np.zeros((2, N), np.float32)
+for si in range(len(OFFSETS)):
+    a, b = BOUNDS[si], BOUNDS[si + 1]
+    pat = PAT[si]
+    k = int(np.ceil((a + 2.0) / STEP))
+    while k * STEP < b - 1.0:
+        tk = k * STEP
+        # fade in after the section impact, drop out before the next riser
+        lvl = RLEVEL[si] * float(np.clip((tk - a - 2.0) / 8.0, 0, 1)) * float(np.clip((b - 4.0 - tk) / 4.0, 0, 1))
+        bar = int(tk // BAR)
+        step = k % 16
+        if lvl > 0:
+            for inst, row in pat.items():
+                c = row[step]
+                if c == '.' or (c == '?' and rng.random() > 0.35):
+                    continue
+                # a small fill at the end of every fourth bar
+                vel = (1.0 if c == 'x' else 0.6) * (0.85 + 0.3 * rng.random()) * lvl
+                if inst == 'blip':
+                    _, notes = chord_notes(chord_at(tk, si))
+                    m = notes[int(rng.integers(len(notes)))] + 36
+                    n = int(0.12 * SR); t = np.arange(n) / SR
+                    x = (np.sin(2 * np.pi * midi_hz(m) * t) * np.exp(-t * 38)).astype(np.float32)
+                    x[:32] *= np.linspace(0, 1, 32, dtype=np.float32)
+                else:
+                    x = SMP[inst]
+                x = x * vel * GAIN[inst]
+                pan = PANS[inst] + (rng.random() - 0.5) * (0.3 if inst in ('blip', 'tick') else 0.08)
+                # humanise by a few ms; slight swing on the off-16ths
+                off = tk + (0.012 if step % 2 else 0.0) + (rng.random() - 0.5) * 0.006
+                i = int(off * SR); j = min(N, i + len(x))
+                rhy[0, i:j] += x[:j - i] * np.sqrt(1 - pan); rhy[1, i:j] += x[:j - i] * np.sqrt(pan)
+            if bar % 4 == 3 and step in (13, 15) and si not in (0, 3):
+                x = SMP['hat'] * 0.6 * lvl * GAIN['hat']
+                i = int(tk * SR); j = min(N, i + len(x))
+                rhy[:, i:j] += x[None, :j - i] * 0.7
+        k += 1
+rhy = pb.Pedalboard([pb.LowpassFilter(9000),
+                     pb.Reverb(room_size=0.35, damping=0.6, wet_level=0.18, dry_level=0.9, width=0.8)])(rhy, SR)
+
 # ---------------------------------------------------------------- air + transitions
 print('transitions…', flush=True)
 fx = np.zeros((2, N), np.float32)
@@ -212,7 +312,9 @@ for si, b in enumerate(OFFSETS[1:], start=1):
     fx[0, i1:i1 + n3] += sh; fx[1, i1:i1 + n3] += np.roll(sh, 300)
 fx = pb.Pedalboard([pb.Reverb(room_size=0.9, damping=0.5, wet_level=0.45, dry_level=0.7, width=1.0)])(fx, SR)
 
-music = pad + spk * 0.9 + fx
+music = pad + spk * 0.9 + fx + rhy
+lv = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-12)
+print(f'layer rms: pad {lv(pad):.1f}, sparkle {lv(spk * 0.9):.1f}, rhythm {lv(rhy):.1f}, fx {lv(fx):.1f} dB')
 # overall fade in/out
 fade = np.ones(N, np.float32)
 fade[:int(4 * SR)] = np.linspace(0, 1, int(4 * SR)) ** 2

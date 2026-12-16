@@ -52,6 +52,16 @@ export function createS6(root, cue) {
   const wavePath = el('path', { d: 'M 1640 420 C 1500 300 1450 520 1300 520 L 1010 520 L 720 520 C 600 520 500 520 300 520', fill: 'none', stroke: C.red, 'stroke-width': 10, opacity: 0.0, 'stroke-linecap': 'round', filter: 'url(#glow)' }, PIPE);
   const waveDots = Array.from({ length: 7 }, () => el('circle', { r: 16, fill: C.red, filter: 'url(#glowBig)' }, PIPE));
   const SENT = ['The', 'cat', 'sat', 'on', 'the', 'mat', '.'];
+  // "when the model runs": numbers flow forward through the pipeline
+  const runDots = Array.from({ length: 8 }, (_, i) => el('circle', { r: 10, fill: TILE[i % 8], filter: 'url(#glow)' }, PIPE));
+  // "who decided?": question marks pop over every learned part
+  const qMarks = [[300, 520], [720, 520], [1010, 520], [1300, 520]].map(([x, y], i) => {
+    const gg = g(PIPE);
+    el('circle', { r: 46, fill: '#1a1206', stroke: C.amber, 'stroke-width': 4 }, gg);
+    txt(gg, 0, 4, '?', { size: 60, weight: 800, fill: C.amber });
+    return { g: gg, x, y, i };
+  });
+  const nobodyTag = pill(PIPE, 'no human sets these numbers', { size: 28, color: C.red, weight: 800 });
   const sTiles = SENT.map((w, i) => tile(PIPE, w, { ci: i, size: 36 }));
   const hideBox = rect(PIPE, 0, 0, 10, 10, { r: 14, fill: '#05090f', stroke: C.teal, sw: 3, attrs: { 'stroke-dasharray': '8 8' } });
   const hideQ = txt(PIPE, 0, 0, '?', { size: 40, weight: 800, fill: C.teal });
@@ -89,6 +99,10 @@ export function createS6(root, cue) {
     const tgt = tiles[n];
     return { g: gg, tiles, n, tgt };
   });
+
+  const keyRow = SENT.slice(0, 6).map((w, i) => tile(EX, w, { ci: i, size: 40 }));
+  const keyTag = pill(EX, 'the text is its own answer key', { size: 26, color: C.green, weight: 800 });
+  const keyTicks = SENT.slice(1, 6).map(() => txt(EX, 0, 0, '✓', { size: 30, weight: 800, fill: C.green }));
 
   // ---------- G. ocean of text ----------
   const OC = g(root);
@@ -131,6 +145,18 @@ export function createS6(root, cue) {
         set(b.glow, { opacity: 0 });
       });
       embRows.forEach((r, i) => r.setVals(vecVals(i + 900, 8).map(x => x * (0.6 + 0.4 * embHi) + 0.2 * embHi * Math.sin(t * 3 + i))));
+      runDots.forEach((dd, i) => {
+        const f = ((t * 0.22 + i / runDots.length) % 1);
+        set(dd, { cx: lerp(160, 1660, f), cy: 520 + Math.sin(f * 12 + i) * 30 });
+        show(dd, vis(t, 0.3, T.who + 0.3, 0.5, 0.5) * Math.min(1, f * 8, (1 - f) * 8));
+      });
+      qMarks.forEach(q => {
+        const k = p(t, (q.i === 0 ? T.emb : T.qkv) - 0.1 + q.i * 0.12, 0.5, easeBack);
+        const out = p(t, T.noOne + 0.3, 0.4);
+        move(q.g, q.x, q.y - 10 * Math.sin(t * 3 + q.i), lerp(0.3, 1, k) * (1 - out * 0.5));
+        show(q.g, clamp(k * 2) * (1 - out));
+      });
+      { const k = p(t, T.noOne - 0.1, 0.5, easeBack); show(nobodyTag.g, clamp(k * 2) * (1 - p(t, T.learned, 0.5))); move(nobodyTag.g, 960, 980, lerp(0.6, 1, k)); }
       // dials appear on every part when "no one did"
       const dOn = p(t, T.noOne, 0.6, easeBack);
       dials.forEach((d, i) => {
@@ -214,10 +240,22 @@ export function createS6(root, cue) {
     const pF = vis(t, T.answers - 0.2, T.multiply - 0.2, 0.6, 0.6);
     show(EX, pF);
     if (pF > 0) {
+      // the sentence itself: every next word is already there as the answer
+      const kxs = rowX(keyRow, 960, 14);
+      const up = p(t, T.every - 0.3, 0.8, easeIO);
+      keyRow.forEach((tt, i) => {
+        const k = p(t, T.answers - 0.1 + i * 0.12, 0.45, easeBack);
+        move(tt.g, kxs[i], lerp(lerp(380, 520, k), 130, up), lerp(1, 0.85, up));
+        show(tt.g, clamp(k * 2));
+        const sweep = i > 0 ? vis(t, T.answers + 0.8 + i * 0.25, T.every + 0.4, 0.2, 0.4) : 0;
+        set(tt.glow, { opacity: 0.45 * sweep, fill: C.green });
+        if (i > 0) { const tk = keyTicks[i - 1]; set(tk, { x: kxs[i], y: lerp(600, 190, up) }); show(tk, sweep); }
+      });
+      { const k = p(t, T.answers + 1.0, 0.5, easeBack); show(keyTag.g, clamp(k * 2) * (1 - up)); move(keyTag.g, 960, 700, lerp(0.6, 1, k)); }
       exRows.forEach((r, i) => {
-        const on = p(t, T.every + i * 0.5, 0.5);
-        show(r.g, on);
-        move(r.g, 960, 250 + i * 140, 1);
+        const on = p(t, T.every + i * 0.5, 0.5, easeBack);
+        show(r.g, clamp(on * 2));
+        move(r.g, lerp(1300, 960, on), 260 + i * 140, 1);
         set(r.tgt.glow, { opacity: 0.4 * on * (0.6 + 0.4 * Math.sin(t * 4 + i)) });
         const all = p(t, T.sameTime - 0.4, 0.5);
         r.tiles.forEach((tt, k) => set(tt.r, { 'stroke-width': k === r.n ? 3 + 3 * all : 3 }));

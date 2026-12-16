@@ -113,26 +113,52 @@ export function scoreBars(parent, items, o = {}) {
   };
 }
 
-/** The language-model box: a stack of glowing layers inside a rounded case. */
+/** The language-model box: a rounded case with a small live neural network inside
+ *  (columns of nodes, every node wired to the next column), so every "model" on screen
+ *  reads as the same kind of network as Part 02. */
 export function modelBox(parent, w = 360, h = 300, o = {}) {
   const gg = g(parent);
-  const glow = rect(gg, -w / 2 - 10, -h / 2 - 10, w + 20, h + 20, { r: 34, fill: o.color || C.teal, stroke: 'none', attrs: { opacity: 0.12, filter: 'url(#glowBig)' } });
-  rect(gg, -w / 2, -h / 2, w, h, { r: 28, fill: '#0b1a26', stroke: o.color || C.teal, sw: 4 });
-  const layers = [];
-  const n = o.layers || 6;
-  for (let i = 0; i < n; i++) {
-    const y = -h / 2 + 34 + i * ((h - 68) / (n - 1));
-    layers.push(rect(gg, -w / 2 + 34, y - 9, w - 68, 18, { r: 9, fill: mix('#143041', o.color || C.teal, 0.25), stroke: 'none' }));
-  }
-  const label = txt(gg, 0, h / 2 + 44, o.label || '', { size: 30, weight: 800, fill: o.color || C.teal, ls: '0.12em' });
+  const col = o.color || C.teal;
+  const glow = rect(gg, -w / 2 - 10, -h / 2 - 10, w + 20, h + 20, { r: 34, fill: col, stroke: 'none', attrs: { opacity: 0.12, filter: 'url(#glowBig)' } });
+  rect(gg, -w / 2, -h / 2, w, h, { r: Math.min(28, h / 4), fill: '#0b1a26', stroke: col, sw: 4 });
+  const nc = Math.max(3, Math.min(5, Math.round(w / 85)));
+  const nr = Math.max(2, Math.min(5, Math.round(h / 58)));
+  const padX = w * 0.16, padY = h * 0.17;
+  const nodeR = Math.max(4, Math.min(w, h) / 24);
+  const cx = c => -w / 2 + padX + c * (w - 2 * padX) / (nc - 1);
+  const cy = (c, r) => { const n = c === 0 || c === nc - 1 ? Math.max(2, nr - 1) : nr; return { n, y: n === 1 ? 0 : -h / 2 + padY + (r + (nr - n) / 2) * (h - 2 * padY) / (nr - 1) }; };
+  const cols = Array.from({ length: nc }, (_, c) => { const n = cy(c, 0).n; return Array.from({ length: n }, (_, r) => ({ x: cx(c), y: cy(c, r).y })); });
+  const edges = [];
+  const eg = g(gg);
+  for (let c = 0; c < nc - 1; c++) cols[c].forEach((a1, i) => cols[c + 1].forEach((b1, j) => {
+    edges.push({ el: el('line', { x1: a1.x, y1: a1.y, x2: b1.x, y2: b1.y, stroke: col, 'stroke-width': Math.max(1, nodeR / 4), opacity: 0.22 }, eg), c, a: a1, b: b1, k: edges.length });
+  }));
+  const pulses = edges.filter((_, k) => k % 3 === 1).map(e => ({ e, d: el('circle', { r: Math.max(2, nodeR * 0.45), fill: '#e6fffb', opacity: 0 }, gg) }));
+  const nodes = [];
+  cols.forEach((cl, c) => cl.forEach(n => {
+    const ring = el('circle', { cx: n.x, cy: n.y, r: nodeR, fill: '#0c1f2a', stroke: col, 'stroke-width': Math.max(1.5, nodeR / 3.5) }, gg);
+    const core = el('circle', { cx: n.x, cy: n.y, r: nodeR * 0.6, fill: col, opacity: 0.2 }, gg);
+    nodes.push({ ring, core, c });
+  }));
+  const label = txt(gg, 0, h / 2 + 44, o.label || '', { size: 30, weight: 800, fill: col, ls: '0.12em' });
   return {
-    g: gg, layers, glow, label, w, h,
-    /** Activity wave travelling through the layers (bottom→top when dir>0). */
+    g: gg, layers: nodes.map(n => n.core), glow, label, w, h,
+    /** Activity wave travelling through the network (left→right when dir>0). */
     think(t, amt = 1, dir = 1) {
-      layers.forEach((L, i) => {
-        const ph = dir > 0 ? (n - 1 - i) : i;
-        const k = 0.5 + 0.5 * Math.sin(t * 6 - ph * 0.9);
-        set(L, { fill: mix(mix('#143041', o.color || C.teal, 0.25), o.color || C.teal, k * amt * 0.85) });
+      nodes.forEach((n, i) => {
+        const ph = dir > 0 ? n.c : nc - 1 - n.c;
+        const k = 0.5 + 0.5 * Math.sin(t * 5 - ph * 1.1 + i * 0.37);
+        set(n.core, { opacity: 0.15 + 0.85 * k * amt });
+      });
+      edges.forEach(e => {
+        const ph = dir > 0 ? e.c : nc - 2 - e.c;
+        const k = 0.5 + 0.5 * Math.sin(t * 5 - ph * 1.1 - 0.5 + e.k * 0.21);
+        set(e.el, { opacity: 0.12 + 0.4 * k * amt });
+      });
+      pulses.forEach(({ e, d }, i) => {
+        const f = ((t * 0.9 + hash(i * 1.7)) % 1);
+        const ff = dir > 0 ? f : 1 - f;
+        set(d, { cx: lerp(e.a.x, e.b.x, ff), cy: lerp(e.a.y, e.b.y, ff), opacity: amt * Math.sin(Math.PI * f) * 0.9 });
       });
       set(glow, { opacity: 0.1 + 0.18 * amt * (0.5 + 0.5 * Math.sin(t * 3)) });
     },

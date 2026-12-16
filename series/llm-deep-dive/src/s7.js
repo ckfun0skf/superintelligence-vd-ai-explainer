@@ -94,6 +94,7 @@ export function createS7(root, cue) {
   const x1 = rowX(row1, 0, 10), x2 = rowX(row2, 0, 10);
   row1.forEach((tt, i) => move(tt.g, x1[i], -50)); row2.forEach((tt, i) => move(tt.g, x2[i], 50));
   const notVer = pill(D, 'not verified · it was 1889', { size: 30, color: C.red });
+  const limitTag = pill(D, '⚠  the limit', { size: 40, color: C.amber, weight: 800 });
   const scale = g(D);
   const likelyBar = rect(scale, -400, -20, 0, 40, { r: 12, fill: C.teal, stroke: 'none' });
   txt(scale, -420, 0, 'likely', { size: 30, weight: 800, fill: C.teal, anchor: 'end' });
@@ -108,8 +109,9 @@ export function createS7(root, cue) {
     if (pA > 0) {
       const toEx = p(t, T.recipe - 0.6, 0.8);
       tasks.forEach((tk, i) => {
-        show(tk, p(t, T.summ + i * 0.5, 0.4) * (1 - toEx));
-        move(tk, 480 + i * 480, lerp(300, 300, 0), 1);
+        const k = p(t, Math.min(T.summ, T.why + 0.3) + i * 0.45, 0.55, easeBack);
+        show(tk, clamp(k * 2) * (1 - toEx));
+        move(tk, 480 + i * 480, lerp(380, 300, k), lerp(0.5, 1, k));
       });
       move(mid.g, 960, 690); show(mid.g, p(t, T.because - 0.2, 0.5) * (1 - toEx)); mid.think(t, 0.4 + 0.6 * vis(t, T.because, T.recipe));
       EXS.forEach((ex, i) => {
@@ -168,6 +170,7 @@ export function createS7(root, cue) {
     show(D, pD);
     if (pD > 0) {
       ansTiles.forEach((tt, i) => show(tt.g, p(t, T.produces + i * 0.18, 0.3)));
+      { const k = p(t, T.limit - 0.1, 0.6, easeBack); show(limitTag.g, clamp(k * 2) * (1 - p(t, T.produces + 0.8, 0.5))); move(limitTag.g, 960, 540, lerp(0.5, 1, k) * (1 + 0.04 * Math.sin(t * 6))); }
       set(ansTiles[6].glow, { opacity: 0.5 * p(t, T.smooth, 0.4) });
       set(ansTiles[6].r, { stroke: mix('#5b7486', C.red, p(t, T.smooth, 0.4)) });
       show(notVer.g, p(t, T.smooth + 0.4, 0.4)); move(notVer.g, 960, 700);
