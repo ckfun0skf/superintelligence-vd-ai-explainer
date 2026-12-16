@@ -1,6 +1,6 @@
 // Section 9 — When the next token is a command.
 import { el, set, show, move, g, txt, rect, draw, pointOn, dial, person, p, pl, vis, lerp, clamp, easeOut, easeBack, mix, hash, C } from './engine.js';
-import { tile, rowX, modelBox, qSlot, icon, pill, SPECIAL } from './kit.js';
+import { tile, rowX, modelBox, qSlot, icon, pill, SPECIAL, lockBadge } from './kit.js';
 
 export function createS9(root, cue) {
   const a = (s, after) => cue.at(s, after);
@@ -106,7 +106,7 @@ export function createS9(root, cue) {
   const forYou = pill(SPLIT, 'for you', { size: 24, color: C.teal }), forApp = pill(SPLIT, 'for the app', { size: 24, color: SPECIAL });
   const weightsG = g(root);
   const wDials = Array.from({ length: 8 }, (_, i) => { const d = dial(weightsG, 26); move(d.g, -280 + i * 80, 0); return d; });
-  const wLock = icon(weightsG, 'lock', 1, C.amber); move(wLock, 400, 0, 0.9);
+  const wLock = lockBadge(weightsG, { r: 36 });
   const wLab = txt(weightsG, 60, 70, 'model weights · unchanged', { size: 26, weight: 700, fill: C.amber });
 
   // the tool result joins the conversation, not the weights
@@ -204,7 +204,7 @@ export function createS9(root, cue) {
     if (pW > 0) {
       move(weightsG, 1080, 760);
       wDials.forEach((d, i) => d.setValue(Math.sin(i * 1.9)));
-      show(wLock, p(t, T.retrain, 0.4, easeBack));
+      wLock.update(t, T.retrain + 0.2, 400, 0, 1);
       show(CHAT, Math.max(mainO, pW)); move(CHAT, 340, 540 - 60 * pW, 1 - 0.25 * pW);
       // the context keeps growing (more chat), the weights stay still
       show(wLab, p(t, T.next - 0.4, 0.5));

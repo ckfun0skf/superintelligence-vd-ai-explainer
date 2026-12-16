@@ -1,6 +1,6 @@
 // Section 6 — How the whole thing is trained.
 import { el, set, show, move, g, txt, rect, draw, pointOn, dial, p, pl, vis, lerp, clamp, easeOut, easeBack, easeIO, mix, hash, C } from './engine.js';
-import { tile, rowX, vecStrip, vecVals, valColor, weightGrid, scoreBars, icon, pill, TILE, Q, K, V } from './kit.js';
+import { tile, rowX, vecStrip, vecVals, valColor, weightGrid, scoreBars, icon, pill, TILE, Q, K, V, lockBadge } from './kit.js';
 
 export function createS6(root, cue) {
   const a = (s, after) => cue.at(s, after);
@@ -110,7 +110,7 @@ export function createS6(root, cue) {
   rect(chBook, -220, -180, 440, 360, { r: 26, fill: '#18140b', stroke: C.amber, sw: 3 });
   txt(chBook, 0, -130, 'tokenizer rules', { size: 30, weight: 800, fill: C.amber });
   icon(chBook, 'book', 1, C.amber);
-  const chLock = icon(chBook, 'lock', 1, C.amber); move(chLock, 0, 110, 0.9);
+  const chLock = lockBadge(CH, { r: 40 });
   move(chBook, 480, 540);
   const chModel = g(CH);
   rect(chModel, -330, -220, 660, 440, { r: 26, fill: '#0b1a26', stroke: C.teal, sw: 3 });
@@ -248,7 +248,7 @@ export function createS6(root, cue) {
       chDials.forEach((d, i) => d.setValue(Math.sin(i * 1.4) + 0.7 * Math.sin(t * 2.4 + i) * p(t, T.during, 0.6)));
       show(chModel, 0.4 + 0.6 * p(t, T.during - 0.2, 0.5));
       show(chBook, 0.4 + 0.6 * p(t, T.tokRules - 0.2, 0.5));
-      move(chLock, 0, 110, 0.9 + 0.2 * vis(t, T.fixed - 0.2, T.fixed + 0.8, 0.2, 0.3));
+      chLock.update(t, T.tokRules + 0.3, 480 + 220, 540 - 180, 1 + 0.15 * vis(t, T.fixed - 0.2, T.fixed + 0.8, 0.2, 0.3));
     }
   };
 }

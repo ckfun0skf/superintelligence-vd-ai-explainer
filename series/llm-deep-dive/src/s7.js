@@ -1,6 +1,6 @@
 // Section 7 — Why one model can do so many things (and its limit).
 import { el, set, show, move, g, txt, rect, draw, dial, p, pl, vis, lerp, clamp, easeOut, easeBack, mix, hash, C } from './engine.js';
-import { tile, rowX, modelBox, qSlot, icon, pill, TILE } from './kit.js';
+import { tile, rowX, modelBox, qSlot, icon, pill, TILE, lockBadge } from './kit.js';
 
 /** A card holding a line of text that types out, with an optional predicted continuation. */
 function card(parent, w, h, color) {
@@ -75,7 +75,7 @@ export function createS7(root, cue) {
   const slot3 = qSlot(ctx.g, { size: 36 }); move(slot3.g, 120, 130);
   const cModel = modelBox(Cg, 280, 240, { layers: 6, label: 'WEIGHTS' });
   move(cModel.g, 1460, 420);
-  const lockC = icon(Cg, 'lock', 1, C.amber); move(lockC, 1460, 420, 1.3);
+  const lockC = lockBadge(Cg, { r: 40 });
   const frozenTx = pill(Cg, 'weights unchanged', { size: 28, color: C.amber });
   move(frozenTx.g, 1460, 630);
   const newChat = g(Cg);
@@ -155,14 +155,13 @@ export function createS7(root, cue) {
       });
       slot3.pulse(t); show(slot3.g, vis(t, T.pepper + 0.8, T.likely + 0.6, 0.3, 0.2));
       cModel.think(t, 0.6 * (1 - p(t, T.notRe, 0.5)));
-      show(lockC, p(t, T.notRe, 0.5, easeBack));
       show(frozenTx.g, p(t, T.weights, 0.5));
       const nc = p(t, T.newConv, 0.6);
       show(newChat, nc);
       set(ncCursor, { opacity: Math.sin(t * 6) > 0 ? 1 : 0 });
       // examples fade from the prompt when the new conversation starts
       show(ctx.g, 1 - 0.75 * nc);
-      move(cModel.g, 1460, 400); move(lockC, 1460, 400, 1.3);
+      move(cModel.g, 1460, 400); lockC.update(t, T.notRe + 0.2, 1460 + 140, 400 - 120, 1);
     }
     // ---------- D ----------
     const pD = p(t, T.limit - 0.2, 0.6);
