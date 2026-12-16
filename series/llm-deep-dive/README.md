@@ -39,6 +39,24 @@ python3 scripts/align-llm-deep-dive.py         # word timings → src/timing-dat
 - The aligner writes per-section word timings.
 - It places each section boundary in the silence before that section's first word.
 
+## Background music
+
+```bash
+pip install numpy scipy pedalboard
+python3 scripts/build-llm-deep-dive-music.py   # → audio/film-mix.mp3 (voice + music)
+```
+
+The music is synthesized from scratch, deterministically, with numpy and scipy. Spotify's open-source `pedalboard` adds the reverb, chorus, delay and limiter.
+
+- **Harmony:** each section has its own four-chord progression of warm extended chords, played as a slow-breathing pad. There is no beat.
+- **Texture:** a sparse FM "sparkle" arpeggio with a ping-pong delay adds a light tech feel.
+- **Transitions:** at every section boundary there is a soft riser, a low impact and a shimmer.
+- **Ducking:**
+  - The music sits about 11 dB under the voice.
+  - It ducks a further 9 dB whenever the narrator speaks, using a look-ahead envelope.
+  - A presence dip around 2.6 kHz keeps the voice clear.
+- **Player:** the ♪ button switches between `film-mix.mp3` and the voice-only `film.mp3` without losing your place.
+
 ## How the animation is built
 
 The stage is a 1920×1080 SVG over a subtle Three.js particle background.

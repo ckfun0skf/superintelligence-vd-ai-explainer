@@ -1,5 +1,5 @@
 // Section 1 — One job: the next token.
-import { el, set, show, move, g, txt, rect, neuron, dial, draw, pointOn, p, pl, vis, lerp, clamp, easeOut, easeBack, mix, hash, C } from './engine.js';
+import { el, set, show, move, g, txt, rect, neuron, dial, draw, pointOn, p, pl, vis, lerp, clamp, easeOut, easeBack, easeIO, mix, hash, C } from './engine.js';
 import { tile, rowX, qSlot, scoreBars, modelBox, vecStrip, vecVals, icon, pill, TILE, SPECIAL } from './kit.js';
 
 export function createS1(root, cue) {
@@ -32,6 +32,15 @@ export function createS1(root, cue) {
   rect(target, -70, -40, 140, 80, { r: 20, fill: '#0b2a22', stroke: C.green, sw: 3 });
   icon(target, 'check', 0.8, C.green);
   move(target, 470, -90);
+  const llmIn = tile(NET, 'the', { size: 40, ci: 4 });
+  const llmBrace = el('path', { d: 'M -500 -170 Q -470 -170 -470 -140 L -470 -20 Q -470 0 -450 0 Q -470 0 -470 20 L -470 140 Q -470 170 -500 170', fill: 'none', stroke: C.cyan, 'stroke-width': 4 }, NET);
+  const llmOut = [['mat', '62%'], ['sofa', '21%']].map(([w, pc], i) => {
+    const gg = g(NET); const tt = tile(gg, w, { size: 34, color: C.teal }); move(tt.g, tt.w / 2, 0);
+    txt(gg, tt.w + 18, 2, pc, { size: 28, weight: 800, mono: true, fill: C.teal, anchor: 'start' });
+    move(gg, 370, cols[2].ys[i]); return gg;
+  });
+  const llmMore = txt(NET, 300, 200, '⋮', { size: 54, weight: 800, fill: C.dim });
+  const llmMoreLab = txt(NET, 370, 210, 'one output per possible next token', { size: 24, weight: 700, fill: C.dim, anchor: 'start' });
   const inNums = [0.8, 0.2, 0.6].map((v, i) => txt(NET, -420, cols[0].ys[i], v.toFixed(1), { size: 30, weight: 700, mono: true, fill: C.cyan }));
 
   // ---------------- model box + token row ----------------
@@ -105,12 +114,18 @@ export function createS1(root, cue) {
 
   return function update(t) {
     // ---- recap network (0 → llm) ----
-    const netO = vis(t, 0, T.llm + 0.6, 0.8, 1.0);
+    const netO = vis(t, 0, T.look - 0.5, 0.8, 0.5);
     show(NET, netO);
     if (netO > 0) {
-      const shrink = p(t, T.llm, 1.6);
-      move(NET, lerp(960, 960, shrink), lerp(540, 400, shrink), lerp(1.15, 0.55, shrink));
-      inNums.forEach((n, i) => show(n, vis(t, T.take - 0.2 + i * 0.15, T.compare + 1)));
+      const shrink = p(t, T.look - 1.6, 1.0, easeIO);
+      const llmK = p(t, T.llm + 0.2, 0.8, easeOut);
+      move(NET, lerp(960 + 80 * llmK, 960, shrink), lerp(540, 400, shrink), lerp(1.15 - 0.15 * llmK, 0.55, shrink));
+      inNums.forEach((n, i) => show(n, vis(t, T.take - 0.2 + i * 0.15, T.look, 0.4, 0.5)));
+      // the same picture, but now the input comes from a word and the outputs are words
+      move(llmIn.g, -600, 0, lerp(0.6, 1, llmK)); show(llmIn.g, llmK);
+      show(llmBrace, llmK); draw(llmBrace, llmK);
+      llmOut.forEach((o, i) => { show(o, p(t, T.llm + 0.8 + i * 0.3, 0.5)); });
+      show(llmMore, p(t, T.heart, 0.5)); show(llmMoreLab, p(t, T.heart + 0.2, 0.5));
       const fk = pl(t, T.take + 0.4, 1.6);
       links.forEach((l, k) => {
         const pt = pointOn(l.path, fk);
@@ -123,11 +138,14 @@ export function createS1(root, cue) {
       });
       show(target, vis(t, T.compare, T.llm, 0.4, 0.4));
       dials.forEach((d, i) => d.d.setValue(Math.sin(i * 1.7) * 1.2 + p(t, T.adjust, 2.4) * Math.cos(i * 2.3) * 0.9 + 0.08 * Math.sin(t * 1.5 + i)));
-      nodes.forEach((n, i) => set(n.core, { opacity: 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + i)) * vis(t, T.take + 0.6, T.llm) }));
+      nodes.forEach((n, i) => set(n.core, { opacity: 0.25 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2 + i)) * vis(t, T.take + 0.6, T.look) }));
+      // a second forward pass for the language-model version
+      const fk2 = pl(t, T.llm + 0.9, 1.4);
+      if (fk2 > 0 && fk2 < 1) links.forEach((l, k) => { const pt = pointOn(l.path, fk2); set(pulses[k], { cx: pt.x, cy: pt.y }); show(pulses[k], 0.9); });
     }
 
     // ---- model box ----
-    const boxIn = p(t, T.llm + 0.3, 1.2, easeBack);
+    const boxIn = p(t, T.look - 0.8, 0.9, easeBack);
     const boxOut = p(t, T.expl - 0.6, 0.8);
     const boxBack = p(t, T.keep + 0.2, 0.9);
     const boxQ = p(t, T.three - 0.4, 0.8);
