@@ -1,7 +1,7 @@
 // Visual parts shared by every section of the LLM deep dive: token tiles, number
 // vectors, the next-token "?" slot, score bars, the model box, weight grids and
 // a small 3-D point projector. Everything is deterministic (hash-based values).
-import { el, set, show, move, g, txt, rect, lerp, clamp, mix, hash, p, C, MONO, SANS } from './engine.js';
+import { el, set, show, move, g, txt, rect, lerp, clamp, mix, hash, p, easeOut, easeBack, C, MONO, SANS } from './engine.js';
 
 export const TILE = ['#5eead4', '#7dd3fc', '#c084fc', '#fbbf24', '#fb7185', '#4ade80', '#60a5fa', '#fb923c'];
 export const Q = '#fbbf24', K = '#38bdf8', V = '#c084fc'; // Query / Key / Value colours
@@ -216,6 +216,11 @@ export function icon(parent, kind, s = 1, color = C.ink) {
     el('circle', { r: 32, fill: 'none', stroke: color, 'stroke-width': sw }, gg);
   } else if (kind === 'chat') {
     P('M -48 -32 L 48 -32 L 48 22 L -6 22 L -26 42 L -24 22 L -48 22 Z');
+  } else if (kind === 'doc') {
+    P('M -32 -44 L 18 -44 L 36 -26 L 36 44 L -32 44 Z'); P('M 18 -44 L 18 -26 L 36 -26');
+    for (let i = 0; i < 4; i++) P(`M -20 ${-14 + i * 16} L ${i === 3 ? 6 : 24} ${-14 + i * 16}`);
+  } else if (kind === 'code') {
+    P('M -18 -30 L -46 0 L -18 30'); P('M 18 -30 L 46 0 L 18 30'); P('M 8 -40 L -8 40');
   } else if (kind === 'like') {
     P('M -34 0 L -34 40 L -14 40 L -14 0 Z'); P('M -14 2 L 2 -30 Q 12 -40 18 -26 L 12 -6 L 36 -6 Q 46 -4 42 8 L 34 34 Q 30 40 22 40 L -14 40');
   }
@@ -223,3 +228,31 @@ export function icon(parent, kind, s = 1, color = C.ink) {
 }
 
 export { SANS, MONO };
+
+/** A lock badge that snaps shut: round badge, shackle drops closed, a ripple ring on the click.
+ *  update(t, t0): animate relative to the lock moment t0 (badge pops in at t0-0.3, clicks at t0+0.25). */
+export function lockBadge(parent, o = {}) {
+  const color = o.color || C.amber, r = o.r || 34;
+  const gg = g(parent);
+  const ripple = el('circle', { r, fill: 'none', stroke: color, 'stroke-width': 4 }, gg);
+  const halo = el('circle', { r: r + 8, fill: color, opacity: 0.18, filter: 'url(#glowBig)' }, gg);
+  el('circle', { r, fill: '#141008', stroke: color, 'stroke-width': 3 }, gg);
+  const s = r / 34;
+  const shackle = el('path', { d: `M ${-9 * s} ${-2 * s} L ${-9 * s} ${-11 * s} Q ${-9 * s} ${-21 * s} 0 ${-21 * s} Q ${9 * s} ${-21 * s} ${9 * s} ${-11 * s} L ${9 * s} ${-2 * s}`, fill: 'none', stroke: color, 'stroke-width': 4 * s, 'stroke-linecap': 'round' }, gg);
+  rect(gg, -14 * s, -4 * s, 28 * s, 22 * s, { r: 4 * s, fill: color, stroke: 'none' });
+  el('circle', { cy: 6 * s, r: 3 * s, fill: '#141008' }, gg);
+  show(gg, 0);
+  return {
+    g: gg,
+    update(t, t0, x, y, sc = 1) {
+      const pop = p(t, t0 - 0.3, 0.5, easeBack);
+      const click = p(t, t0 + 0.1, 0.25);
+      set(shackle, { transform: `translate(0 ${(1 - click) * -9 * s})` });
+      const rk = p(t, t0 + 0.3, 0.8, easeOut);
+      set(ripple, { r: r + rk * r * 1.6, opacity: (1 - rk) * (rk > 0 ? 0.9 : 0) });
+      set(halo, { opacity: 0.12 + 0.2 * (1 - rk) * (rk > 0 ? 1 : 0) });
+      set(gg, { transform: `translate(${x} ${y}) scale(${Math.max(0.01, pop * sc * (1 + 0.12 * Math.sin(Math.PI * clamp(rk))))})` });
+      show(gg, clamp(pop * 1.5));
+    },
+  };
+}

@@ -1,6 +1,6 @@
 // Section 3 — How a tokenizer is trained (toy Byte Pair Encoding).
 import { el, set, show, move, g, txt, rect, draw, pointOn, p, pl, vis, lerp, clamp, easeOut, easeBack, easeIO, mix, hash, C } from './engine.js';
-import { tile, rowX, modelBox, icon, pill, TILE, SPECIAL, textW } from './kit.js';
+import { tile, rowX, modelBox, icon, pill, lockBadge, TILE, SPECIAL, textW } from './kit.js';
 
 const tokW = s => 34 + 27 * s.length;
 const GAP = 10;
@@ -169,43 +169,114 @@ export function createS3(root, cue) {
   txt(BOOK, BX - 4, 796, 'RULE BOOK', { size: 26, weight: 800, fill: C.amber, anchor: 'start', ls: '0.12em' });
   const ruleLines = ['p + l → pl', 'pl + a → pla', 'pla + y → play', 'i + n → in', 'in + g → ing'].map((r, i) =>
     txt(BOOK, BX + (i < 3 ? 0 : 318), 846 + (i % 3) * 58, `${i + 1}. ${r}`, { size: 28, weight: 700, anchor: 'start', mono: true, fill: C.ink }));
-  const bookLock = icon(BOOK, 'lock', 1, C.amber);
+  const bookLock = lockBadge(root, { r: 40 });
+  const bookClip = el('clipPath', { id: 's3BookClip' }, BOOK);
+  rect(bookClip, BX - 30, 760, 640, 290, { r: 24 });
+  const bookSheen = el('rect', { x: -120, y: 700, width: 90, height: 420, fill: '#e0f7ff', opacity: 0.22, transform: 'skewX(-20)', 'clip-path': 'url(#s3BookClip)' }, BOOK);
+  const bookFrost = rect(BOOK, BX - 30, 760, 640, 290, { r: 24, fill: '#7dd3fc', stroke: '#a5f3fc', sw: 4, attrs: { opacity: 0 } });
+  const frozenTag = pill(BOOK, 'FROZEN · SAVED', { size: 20, color: '#a5f3fc', weight: 800 });
+  move(frozenTag.g, BX + 410, 794);
 
-  // ======== loop diagram ========
+  // ======== loop diagram (left) + what each step does (right) ========
   const LOOP = g(root);
-  const LN = [['Count', C.amber], ['Merge', C.teal], ['Record', C.violet], ['Repeat', C.cyan]];
-  const loopRing = el('circle', { r: 230, fill: 'none', stroke: '#2b4559', 'stroke-width': 6, 'stroke-dasharray': '4 14' }, LOOP);
-  const loopNodes = LN.map(([n, c], i) => {
-    const ang = -Math.PI / 2 + i * Math.PI / 2;
-    const gg = g(LOOP);
-    const bg = el('circle', { r: 92, fill: '#0c1925', stroke: c, 'stroke-width': 4 }, gg);
-    txt(gg, 0, 2, n, { size: 34, weight: 800, fill: c });
-    move(gg, Math.cos(ang) * 230, Math.sin(ang) * 230);
-    return { g: gg, bg, c, ang };
+  const LN = [['Count', C.amber], ['Merge', C.teal], ['Record', C.violet]];
+  const LR = 190, LA = [-Math.PI / 2, Math.PI / 6, Math.PI * 5 / 6];
+  const loopArcs = LA.map((a0, i) => {
+    const a1 = LA[(i + 1) % 3] + (i === 2 ? Math.PI * 2 : 0);
+    const s0 = a0 + 0.42, s1 = a1 - 0.42;
+    const d = `M ${Math.cos(s0) * LR} ${Math.sin(s0) * LR} A ${LR} ${LR} 0 0 1 ${Math.cos(s1) * LR} ${Math.sin(s1) * LR}`;
+    const path = el('path', { d, fill: 'none', stroke: '#35546a', 'stroke-width': 6, 'stroke-linecap': 'round' }, LOOP);
+    const hx = Math.cos(s1) * LR, hy = Math.sin(s1) * LR, ta = s1 + Math.PI / 2;
+    const head = el('path', { d: `M ${hx + Math.cos(ta) * 4} ${hy + Math.sin(ta) * 4} L ${hx - Math.cos(ta) * 18 + Math.cos(ta - Math.PI / 2) * 12} ${hy - Math.sin(ta) * 18 + Math.sin(ta - Math.PI / 2) * 12} L ${hx - Math.cos(ta) * 18 - Math.cos(ta - Math.PI / 2) * 12} ${hy - Math.sin(ta) * 18 - Math.sin(ta - Math.PI / 2) * 12} Z`, fill: '#35546a' }, LOOP);
+    return { path, head };
   });
-  const loopDot = el('circle', { r: 16, fill: C.ink, filter: 'url(#glow)' }, LOOP);
+  const loopNodes = LN.map(([n, c], i) => {
+    const gg = g(LOOP);
+    const halo = el('circle', { r: 96, fill: c, opacity: 0, filter: 'url(#glowBig)' }, gg);
+    const bg = el('circle', { r: 80, fill: '#0c1925', stroke: c, 'stroke-width': 4 }, gg);
+    txt(gg, 0, 2, n, { size: 32, weight: 800, fill: c });
+    move(gg, Math.cos(LA[i]) * LR, Math.sin(LA[i]) * LR);
+    return { g: gg, bg, halo, c };
+  });
+  const loopSpin = el('path', { d: 'M 34 -10 A 36 36 0 1 0 30 20', fill: 'none', stroke: C.dim, 'stroke-width': 6, 'stroke-linecap': 'round' }, LOOP);
+  const loopSpinHead = el('path', { d: 'M 22 18 L 40 26 L 38 6 Z', fill: C.dim }, LOOP);
+  const roundTx = txt(LOOP, 0, 80, '', { size: 26, weight: 700, fill: C.dim, mono: true });
+  const loopDot = el('circle', { r: 14, fill: C.ink, filter: 'url(#glow)' }, LOOP);
+  // the demo the loop drives
+  const WL = ['playing', 'player', 'played', 'singing'];
+  const RL = [['p', 'l'], ['pl', 'a'], ['pla', 'y'], ['i', 'n'], ['in', 'g']];
+  const LPX = 1010, LPY = 230, LPS = 0.78;
+  const LP = g(root, { transform: `translate(${LPX} ${LPY}) scale(${LPS})` });
+  const CORPL = corpus(LP, WL, RL, 0, 0, 108, 5);
+  const lpHL = Array.from({ length: 6 }, () => rect(LP, 0, 0, 10, 86, { r: 16, fill: 'none', stroke: C.amber, sw: 5, attrs: { filter: 'url(#glow)' } }));
+  const stepTitle = txt(root, LPX - 10, 150, '', { size: 34, weight: 800, anchor: 'start' });
+  const pairChip = pill(root, '', { size: 30, color: C.amber, w: 230, mono: true });
+  const trayLab = txt(root, LPX - 10, 652, 'new tokens', { size: 28, weight: 800, fill: C.violet, anchor: 'start', ls: '0.06em' });
+  const traySlots = RL.map((r, i) => {
+    const gg = g(root);
+    rect(gg, -66, -40, 132, 80, { r: 18, fill: '#120d1e', stroke: '#4c3a6e', sw: 2, attrs: { 'stroke-dasharray': '6 6' } });
+    txt(gg, 0, -58, `#${i + 1}`, { size: 22, weight: 800, fill: C.violet, mono: true });
+    move(gg, LPX + 56 + i * 156, 740);
+    return gg;
+  });
+  const trayTiles = RL.map((r, i) => tile(root, r[0] + r[1], { size: 34, mono: true, color: C.violet }));
   const CH = g(root);
   const chunkWords = ['The', ' cat', ' sat', ' on', ' the', ' mat', '.'];
   const chunkTiles = chunkWords.map((w, i) => pill(CH, w.replace(' ', '␣'), { size: 30, color: TILE[i], mono: true }));
   const fullStr = txt(CH, 0, 0, 'The cat sat on the mat.', { size: 44, weight: 700, mono: true });
 
-  // ======== big data → library → counter ========
+  // ======== big data: sources stream into the tokenizer, vocabulary grows ========
   const BIG = g(root);
-  const bookIcons = Array.from({ length: 28 }, (_, i) => {
+  const SRC = [['book', 'books', C.amber], ['globe', 'websites', C.cyan], ['doc', 'articles', C.violet], ['code', 'code', C.green]];
+  const SNIP = ['the', 'ing', ' and', 'http', 'def', '(', 'tion', ' of', '{', 'er', ' to', 'www', '.', 'ed', 'return', ' in'];
+  const lanes = SRC.map(([ic, name, c], li) => {
+    const y = 290 + li * 170;
     const gg = g(BIG);
-    const kinds = ['book', 'globe', 'chat', 'gear'];
-    icon(gg, kinds[i % 4], 0.5, TILE[i % 8]);
-    return gg;
+    const badge = g(gg);
+    el('circle', { r: 58, fill: '#0c1925', stroke: c, 'stroke-width': 3 }, badge);
+    const icg = icon(badge, ic, 0.62, c); move(icg, 0, 0, 0.62);
+    const lab = txt(gg, 0, 86, name, { size: 24, weight: 700, fill: c });
+    move(badge, 0, 0); move(gg, 170, y);
+    const path = el('path', { d: `M 240 ${y} C 470 ${y} 520 540 740 540`, fill: 'none', stroke: c, 'stroke-width': 3, opacity: 0.35, 'stroke-dasharray': '4 10' }, BIG);
+    const parts = Array.from({ length: 7 }, (_, k) => {
+      const pg = g(BIG);
+      const w0 = SNIP[(li * 5 + k * 3) % SNIP.length];
+      rect(pg, -(w0.length * 7 + 14), -15, w0.length * 14 + 28, 30, { r: 9, fill: mix('#0b1621', c, 0.2), stroke: c, sw: 2 });
+      txt(pg, 0, 1, w0, { size: 20, weight: 700, mono: true, fill: '#eef5f8' });
+      return pg;
+    });
+    return { g: gg, path, parts, c, lab };
   });
-  const lib = g(BIG);
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 14; j++) rect(lib, -330 + j * 47, -170 + i * 92, 38, 80, { r: 5, fill: mix('#3a2c10', TILE[(i * 3 + j) % 8], 0.35), stroke: '#00000055', sw: 2 });
-  const libShelves = [0, 1, 2, 3].map(i => el('rect', { x: -350, y: -86 + i * 92, width: 700, height: 8, fill: '#6b5a2e' }, lib));
-  const bigCounter = txt(BIG, 960, 860, '', { size: 96, weight: 800, fill: C.amber, mono: true });
-  const bigSub = txt(BIG, 960, 940, 'tokens in the gpt-oss vocabulary', { size: 30, weight: 700, fill: C.dim });
-  const dial = g(BIG);
-  el('circle', { r: 70, fill: '#1d1a10', stroke: C.amber, 'stroke-width': 5 }, dial);
-  const dialNeedle = el('line', { x1: 0, y1: 0, x2: 0, y2: -56, stroke: C.amber, 'stroke-width': 8, 'stroke-linecap': 'round' }, dial);
-  txt(dial, 0, 104, 'vocabulary size', { size: 26, weight: 700, fill: C.amber });
+  const MACH = g(BIG);
+  const machGlow = rect(MACH, -150, -140, 300, 280, { r: 34, fill: C.amber, stroke: 'none', attrs: { opacity: 0.1, filter: 'url(#glowBig)' } });
+  rect(MACH, -150, -140, 300, 280, { r: 34, fill: '#18140b', stroke: C.amber, sw: 4 });
+  const machGear = icon(MACH, 'gear', 1.3, C.amber);
+  txt(MACH, 0, 108, 'TOKENIZER', { size: 28, weight: 800, fill: C.amber, ls: '0.12em' });
+  move(MACH, 890, 540);
+  const outPath = el('path', { d: 'M 1040 540 C 1100 540 1110 430 1170 430', fill: 'none', stroke: C.teal, 'stroke-width': 3, opacity: 0.4, 'stroke-dasharray': '4 10' }, BIG);
+  const outParts = Array.from({ length: 5 }, (_, k) => tile(BIG, ['ing', 'the', 'er', 'tion', 'pl'][k], { size: 18, mono: true, color: C.teal }));
+  // vocabulary panel
+  const VX = 1180, VY = 250, VC = 10, VRw = 10, CW = 60, CHh = 40;
+  const vocPanel = rect(BIG, VX - 24, VY - 70, VC * CW + 48, VRw * CHh + 100, { r: 24, fill: '#0b1520', stroke: C.teal, sw: 3 });
+  const vocTitle = txt(BIG, VX + VC * CW / 2, VY - 30, 'VOCABULARY', { size: 28, weight: 800, fill: C.teal, ls: '0.12em' });
+  const VTOK = ['the', 'ing', 'er', ' a', 'tion', 'ed', ' of', 'pl', 'in', '.', ',', ' to', 'play', 'un', 're', 'cat', 'http', ' is', '(', 'def', 'ly', 'es', 'at', 'on', 'Tai', ' be', 'ly', 'st', ' I', '":'];
+  const vocCells = Array.from({ length: VC * VRw }, (_, i) => {
+    const gg = g(BIG);
+    const r0 = rect(gg, -CW / 2 + 3, -CHh / 2 + 3, CW - 6, CHh - 6, { r: 7, fill: '#0f2a2a', stroke: C.teal, sw: 1.5 });
+    txt(gg, 0, 1, VTOK[(i * 7) % VTOK.length].replace(' ', '␣'), { size: 15, weight: 700, mono: true, fill: '#cfeee9' });
+    move(gg, VX + (i % VC) * CW + CW / 2, VY + Math.floor(i / VC) * CHh + CHh / 2);
+    return { g: gg, order: hash(i * 3.3) };
+  });
+  const bigCounter = txt(BIG, VX + VC * CW / 2, VY + VRw * CHh + 82, '', { size: 64, weight: 800, fill: C.teal, mono: true });
+  const bigSub = txt(BIG, VX + VC * CW / 2, VY + VRw * CHh + 128, 'entries', { size: 26, weight: 700, fill: C.dim });
+  const ossBadge = g(BIG);
+  rect(ossBadge, -250, -54, 500, 108, { r: 26, fill: '#0e1013', stroke: '#e5e7eb', sw: 3 });
+  const ossIc = el('circle', { cx: -200, cy: 0, r: 30, fill: 'none', stroke: '#e5e7eb', 'stroke-width': 5 }, ossBadge);
+  el('circle', { cx: -200, cy: 0, r: 12, fill: '#e5e7eb' }, ossBadge);
+  txt(ossBadge, -150, -12, 'OpenAI gpt-oss', { size: 40, weight: 800, fill: '#f8fafc', anchor: 'start' });
+  txt(ossBadge, -150, 30, 'tokenizer: o200k_harmony', { size: 20, weight: 700, fill: C.dim, mono: true, anchor: 'start' });
+  const sizeLine = el('line', { x1: VX - 24, y1: 0, x2: VX + VC * CW + 24, y2: 0, stroke: C.amber, 'stroke-width': 4, 'stroke-dasharray': '12 8' }, BIG);
+  const sizeLab = txt(BIG, VX + VC * CW + 30, 0, 'chosen size', { size: 22, weight: 800, fill: C.amber, anchor: 'start' });
 
   // ======== vocabulary shelf ========
   const VOC = g(root);
@@ -234,8 +305,8 @@ export function createS3(root, cue) {
   const stage1 = g(FRZ), stage2 = g(FRZ);
   rect(stage1, -230, -150, 460, 300, { r: 28, fill: '#18140b', stroke: C.amber, sw: 3 });
   txt(stage1, 0, -100, '1 · tokenizer training', { size: 32, weight: 800, fill: C.amber });
-  const s1Book = icon(stage1, 'book', 1, C.amber); move(s1Book, -40, 30, 1);
-  const s1Lock = icon(stage1, 'lock', 0.9, C.amber); move(s1Lock, 80, 30, 0.9);
+  const s1Book = icon(stage1, 'book', 1.3, C.amber); move(s1Book, 0, 30, 1.3);
+  const s1Lock = lockBadge(root, { r: 38 });
   rect(stage2, -330, -200, 660, 400, { r: 28, fill: '#0b1a26', stroke: C.teal, sw: 3 });
   txt(stage2, 0, -150, '2 · neural-network training', { size: 32, weight: 800, fill: C.teal });
   const s2Box = modelBox(stage2, 240, 200, { layers: 5 }); move(s2Box.g, 0, 30);
@@ -364,26 +435,85 @@ export function createS3(root, cue) {
     show(BOOK, bookO);
     const ruleT = [T.rule1, T.pla - 0.3, T.play2, T.inEv + 2.6, T.ingOwn];
     ruleLines.forEach((rl, i) => show(rl, p(t, ruleT[i], 0.5)));
-    const lockK = p(t, T.frozen + 0.4, 0.6, easeBack);
-    show(bookLock, lockK); move(bookLock, BX + 540, 830, 1.3 * lockK);
+    // frozen: an icy sheen sweeps the book, the rules turn ice-blue, a lock badge snaps shut on the corner
+    const frz = p(t, T.frozen + 0.2, 0.8);
+    set(bookSheen, { x: lerp(BX - 200, BX + 900, p(t, T.frozen + 0.2, 1.1)), opacity: 0.25 * vis(t, T.frozen + 0.2, T.frozen + 1.3, 0.1, 0.3) });
+    set(bookFrost, { opacity: 0.07 * frz });
+    ruleLines.forEach((rl, i) => set(rl, { fill: mix(C.ink, '#bae6fd', frz) }));
+    show(frozenTag.g, p(t, T.frozen + 0.9, 0.4));
+    const bookShift = t > T.two - 0.4 ? -650 : 0;
+    bookLock.update(t, T.frozen + 0.5, BX + 610 + bookShift, (t > T.two - 0.4 ? 560 : 760), 1);
+    if (bookO <= 0.01 || t < T.frozen) show(bookLock.g, 0); else if (t > T.second - 0.2) show(bookLock.g, Math.min(bookO, 1 - p(t, T.second - 0.2, 0.8)));
     set(BOOK, { transform: t > T.two - 0.4 ? `translate(${lerp(0, -650, p(t, T.two - 0.4, 0.01))} ${-200})` : '' });
 
-    // ---------- loop ----------
+    // ---------- loop (left) driving the step demo (right) ----------
     const pL = vis(t, T.heart - 0.2, T.large - 0.2, 0.6, 0.6);
-    show(LOOP, pL);
-    move(LOOP, 960, 520, lerp(1, 0.7, p(t, T.realAdd - 0.3, 0.8)));
+    show(LOOP, pL); show(LP, pL); show(stepTitle, pL); show(trayLab, pL);
+    move(LOOP, 470, 520);
     if (pL > 0) {
-      const lit = [T.cnt, T.mrg, T.rec, T.rep];
+      // round schedule: the first round follows the narration, later rounds run on their own
+      const RS = [{ c: T.cnt, m: T.mrg, d: T.rec, e: T.rep + 0.6 }];
+      for (let r = 1; r < RL.length; r++) { const st = T.rep + 0.8 + (r - 1) * 2.9; RS.push({ c: st, m: st + 1.1, d: st + 1.9, e: st + 2.8 }); }
+      let r = -1; RS.forEach((q, k) => { if (t >= q.c) r = k; });
+      const q = r >= 0 ? RS[r] : null;
+      const phase = !q ? -1 : t < q.m ? 0 : t < q.d ? 1 : t < q.e ? 2 : 3;
+      const done = RS.filter(x => t >= x.e).length;               // rounds fully recorded
       loopNodes.forEach((n, i) => {
-        const on = p(t, lit[i] - 0.1, 0.4);
-        set(n.bg, { fill: mix('#0c1925', n.c, 0.25 * on), 'stroke-width': 3 + 4 * on });
-        show(n.g, 0.35 + 0.65 * on);
+        const on = phase === i ? 1 : 0;
+        const kOn = on ? p(t, [q.c, q.m, q.d][i] - 0.05, 0.25) : 0;
+        set(n.bg, { fill: mix('#0c1925', n.c, 0.3 * kOn), 'stroke-width': 3 + 4 * kOn });
+        set(n.halo, { opacity: 0.25 * kOn });
+        show(n.g, 0.4 + 0.6 * Math.max(kOn, p(t, [T.cnt, T.mrg, T.rec][i] - 0.1, 0.4) * 0.5));
+        set(n.g, { transform: `translate(${Math.cos(LA[i]) * LR} ${Math.sin(LA[i]) * LR}) scale(${1 + 0.1 * kOn})` });
       });
-      const ang = -Math.PI / 2 + Math.max(0, t - T.cnt) * 1.6;
-      set(loopDot, { cx: Math.cos(ang) * 230, cy: Math.sin(ang) * 230 });
-      show(loopDot, p(t, T.cnt, 0.4));
-      set(loopRing, { 'stroke-dashoffset': -t * 30 });
-    }
+      loopArcs.forEach((a, i) => { set(a.path, { stroke: phase === i ? LN[i][1] : '#35546a' }); set(a.head, { fill: phase === i ? LN[(i + 1) % 3][1] : '#35546a' }); });
+      // dot travels round the ring, one lap per round
+      let ang = LA[0];
+      if (q && phase >= 0 && phase < 3) {
+        const seg = [[q.c, q.m], [q.m, q.d], [q.d, q.e]][phase];
+        const f = clamp((t - seg[0]) / (seg[1] - seg[0]));
+        const a0 = LA[phase], a1 = LA[(phase + 1) % 3] + (phase === 2 ? Math.PI * 2 : 0);
+        ang = lerp(a0, a1, easeIO(f));
+      }
+      set(loopDot, { cx: Math.cos(ang) * LR, cy: Math.sin(ang) * LR });
+      show(loopDot, q ? p(t, T.cnt, 0.3) : 0);
+      set(loopSpin, { transform: `rotate(${t * 60})` }); set(loopSpinHead, { transform: `rotate(${t * 60})` });
+      set(roundTx, { text: q ? `round ${r + 1}` : '' });
+      // ---- right: what the current step is doing ----
+      const s0 = Math.min(done, RL.length);
+      if (phase === 1) CORPL.render(r + 1, p(t, q.m, 0.75));
+      else CORPL.render(phase === 2 ? r + 1 : s0, 1);
+      const key = q && phase <= 1 ? RL[r].join(' ') : '';
+      const pc = pairCounts(WL, RL.slice(0, r < 0 ? 0 : r));
+      const occ = key ? pc.occ.filter(o => o.key === key) : [];
+      lpHL.forEach((h, i) => {
+        const o = occ[i];
+        if (!o || phase !== 0) { show(h, 0); return; }
+        const row = CORPL.layouts[r][o.r];
+        const x0 = row[o.i].c - tokW(row[o.i].tk) / 2 - 10, x1 = row[o.i + 1].c + tokW(row[o.i + 1].tk) / 2 + 10;
+        set(h, { x: x0, y: CORPL.rowY(o.r) - 46, width: x1 - x0, height: 92 });
+        show(h, p(t, q.c + 0.15 + i * 0.18, 0.2));
+      });
+      const titles = ['① count every neighbouring pair', '② merge the most frequent pair', '③ record it as a new token'];
+      set(stepTitle, { text: phase >= 0 && phase < 3 ? titles[phase] : '', fill: phase >= 0 && phase < 3 ? LN[phase][1] : C.ink });
+      const nSeen = occ.filter((_, i) => t >= q.c + 0.15 + i * 0.18).length;
+      set(pairChip.tx, { text: key ? `${RL[r][0]} + ${RL[r][1]}  ×${phase === 0 ? nSeen : occ.length}` : '' });
+      move(pairChip.g, LPX + 690, 150); show(pairChip.g, pL * (phase === 0 || phase === 1 ? 1 : 0));
+      // record: the merged token flies into its numbered box
+      trayTiles.forEach((tt, i) => {
+        const slotX = LPX + 56 + i * 156, slotY = 740;
+        if (t >= RS[i].d) {
+          const k = p(t, RS[i].d, 0.7, easeOut);
+          const pc2 = pairCounts(WL, RL.slice(0, i));
+          const first = pc2.occ.find(o => o.key === RL[i].join(' '));
+          const lay = CORPL.layouts[i + 1][first.r].find(it => it.tk === RL[i][0] + RL[i][1]) || CORPL.layouts[i + 1][first.r][0];
+          const sx = LPX + lay.c * LPS, sy = LPY + CORPL.rowY(first.r) * LPS;
+          move(tt.g, lerp(sx, slotX, k), lerp(sy, slotY, k) - Math.sin(Math.PI * k) * 60, lerp(0.8, 1, k));
+          show(tt.g, pL); set(tt.glow, { opacity: 0.5 * vis(t, RS[i].d, RS[i].d + 1.4, 0.2, 0.6) });
+        } else show(tt.g, 0);
+      });
+      traySlots.forEach(sl => show(sl, pL));
+    } else { trayTiles.forEach(tt => show(tt.g, 0)); traySlots.forEach(sl => show(sl, 0)); show(pairChip.g, 0); }
     // chunks before counting
     const pC = vis(t, T.chunks - 0.4, T.loop + 0.3, 0.5, 0.5);
     show(CH, Math.min(pC, pL));
@@ -392,26 +522,51 @@ export function createS3(root, cue) {
     const cxs = rowX(chunkTiles, 960, lerp(0, 26, ck));
     chunkTiles.forEach((c, i) => { move(c.g, cxs[i], 940 - 10 * Math.sin(ck * Math.PI)); show(c.g, p(t, T.chunks + 0.5, 0.3)); });
 
-    // ---------- big data, library, vocabulary size ----------
+    // ---------- sources stream into the tokenizer; the vocabulary grows ----------
     const pG = vis(t, T.large - 0.3, T.vocab - 0.2, 0.6, 0.6);
     show(BIG, pG);
     if (pG > 0) {
-      const into = p(t, T.keeps - 0.5, 1.6);
-      bookIcons.forEach((b, i) => {
-        const ang = hash(i + 3) * Math.PI * 2, r = 380 + hash(i + 7) * 180;
-        const k = ((t - T.large) * 0.25 + hash(i)) % 1;
-        const x = 960 + Math.cos(ang + t * 0.15) * r * (1 - into * 0.9) * (1 - k * 0.3);
-        const y = 460 + Math.sin(ang + t * 0.15) * r * 0.55 * (1 - into * 0.9);
-        move(b, x, y, 0.9 * (1 - into * 0.7));
-        show(b, p(t, T.large + i * 0.08, 0.5) * (1 - into) * (i >= 12 && t < T.books ? 0 : 1));
+      const named = [T.books, T.books + 0.9, T.books + 2.1, T.books + 2.9];
+      lanes.forEach((ln, li) => {
+        const on = p(t, T.large + li * 0.25, 0.6);
+        const lit = p(t, named[li] - 0.1, 0.4);
+        show(ln.g, on * (0.5 + 0.5 * lit)); show(ln.path, on * (0.4 + 0.6 * lit));
+        set(ln.lab, { 'font-size': 24 + 4 * vis(t, named[li] - 0.1, named[li] + 1.0, 0.2, 0.4) });
+        ln.parts.forEach((pg, k) => {
+          const f = ((t - T.large) * (0.16 + 0.03 * li) + k / ln.parts.length + hash(li) * 0.3) % 1;
+          const pt = pointOn(ln.path, f);
+          move(pg, pt.x, pt.y, lerp(1, 0.55, f));
+          show(pg, on * Math.min(1, f * 6, (1 - f) * 5) * (t > T.large ? 1 : 0));
+        });
       });
-      show(lib, p(t, T.keeps, 0.8)); move(lib, 960, 430, lerp(0.4, 1, p(t, T.keeps, 1.2, easeOut)));
-      const ck2 = p(t, T.chosen - 0.4, (T.twoH + 1.5) - (T.chosen - 0.4), x => x);
-      const n = Math.round(201088 * (1 - Math.pow(1 - ck2, 2.2)));
+      outParts.forEach((op, k) => {
+        const f = ((t - T.large) * 0.5 + k / outParts.length) % 1;
+        const pt = pointOn(outPath, f); move(op.g, pt.x, pt.y, lerp(0.8, 1, f));
+        show(op.g, (t > T.large + 1 ? 1 : 0) * Math.min(1, f * 6, (1 - f) * 6) * (1 - p(t, T.twoH + 0.8, 0.5)));
+      });
+      set(machGear, { transform: `scale(1.3) rotate(${(t - T.large) * 70})` });
+      set(machGlow, { opacity: 0.1 + 0.12 * (0.5 + 0.5 * Math.sin(t * 5)) });
+      // vocabulary grows towards the chosen size
+      const grow = p(t, T.large + 1.5, (T.twoH + 1.2) - (T.large + 1.5), x => x);
+      const shownN = 1 - Math.pow(1 - grow, 1.6);
+      vocCells.forEach((vc, i) => {
+        const k = clamp((shownN * 1.08 - vc.order) * 8);
+        show(vc.g, k); set(vc.g, { transform: `translate(${VX + (i % VC) * CW + CW / 2} ${VY + Math.floor(i / VC) * CHh + CHh / 2}) scale(${lerp(1.6, 1, k)})` });
+      });
+      const n = Math.round(201088 * shownN);
       set(bigCounter, { text: n.toLocaleString('en-US') });
-      show(bigCounter, p(t, T.chosen - 0.4, 0.5)); show(bigSub, p(t, T.example, 0.6));
-      show(dial, p(t, T.chosen - 0.4, 0.5)); move(dial, 1560, 820, 0.9);
-      set(dialNeedle, { transform: `rotate(${-130 + 260 * ck2})` });
+      show(bigCounter, p(t, T.large + 1.5, 0.5)); show(bigSub, p(t, T.large + 1.5, 0.5));
+      set(bigSub, { text: t >= T.twoH ? 'entries · about two hundred thousand' : 'entries' });
+      // the chosen size: a target line the vocabulary fills up to
+      const ly = VY - 8;
+      set(sizeLine, { y1: ly, y2: ly }); set(sizeLab, { x: VX + VC * CW + 16, y: ly - 18, 'text-anchor': 'end' });
+      show(sizeLine, vis(t, T.chosen - 0.3, T.example + 0.5, 0.4, 0.5)); show(sizeLab, vis(t, T.chosen - 0.3, T.example + 0.5, 0.4, 0.5));
+      set(vocPanel, { 'stroke-width': 3 + 4 * vis(t, T.twoH, T.twoH + 1.6, 0.2, 0.6), stroke: t > T.chosen ? mix(C.teal, C.amber, vis(t, T.chosen, T.example, 0.4, 0.6)) : C.teal });
+      // gpt-oss: the real example
+      const ob = p(t, T.example + 1.0, 0.6, easeBack);
+      move(ossBadge, VX + VC * CW / 2, 110, Math.max(0.01, ob)); show(ossBadge, clamp(ob * 1.5));
+      set(ossIc, { transform: `rotate(${t * 40} -200 0)` });
+      show(vocTitle, 1 - ob);
     }
 
     // ---------- vocabulary shelf ----------
@@ -446,7 +601,7 @@ export function createS3(root, cue) {
       s2Box.think(t, 0.8);
       set(sArrow, { d: 'M 690 560 L 960 560 M 935 538 L 962 560 L 935 582' });
       draw(sArrow, p(t, T.built, 0.8));
-      show(s1Lock, p(t, T.stays - 0.4, 0.5));
+      s1Lock.update(t, T.stays - 0.4, 440 + 230 * lerp(0.8, 1, sepK), 560 - 150 * lerp(0.8, 1, sepK), 1);
       set(BOOK, { transform: `translate(${-650 - 400 * sepK} ${-200})` });
       show(BOOK, Math.min(bookO, 1 - sepK));
     }
