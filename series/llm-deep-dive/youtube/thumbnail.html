@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Deep Dive 03 thumbnail</title>
+<!-- YouTube thumbnail for Deep Dive 03. Rendered to thumbnail.png (1280×720) by render-thumbnail.cjs. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@600;800;900&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+  html, body { margin: 0; background: #050b12; }
+  svg { display: block; }
+  .sans { font-family: Inter, Arial, sans-serif; }
+  .mono { font-family: 'JetBrains Mono', Consolas, monospace; }
+</style>
+</head>
+<body>
+<svg id="thumb" width="1280" height="720" viewBox="0 0 1280 720" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bg" cx="72%" cy="48%" r="75%">
+      <stop offset="0" stop-color="#0f2a3a"/><stop offset="0.55" stop-color="#081521"/><stop offset="1" stop-color="#03080d"/>
+    </radialGradient>
+    <linearGradient id="hl" x1="0" x2="1"><stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="glowBig" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#12324a" stroke-width="1"/></pattern>
+  </defs>
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#grid)" opacity="0.35"/>
+  <g id="stars"></g>
+
+  <!-- left: headline -->
+  <g transform="translate(64 140)">
+    <rect x="0" y="-34" width="236" height="50" rx="25" fill="#0b2230" stroke="#5eead4" stroke-width="2.5"/>
+    <text x="118" y="0" text-anchor="middle" class="mono" font-size="24" font-weight="800" fill="#5eead4" letter-spacing="3">DEEP DIVE 03</text>
+  </g>
+  <text x="58" y="300" class="sans" font-size="132" font-weight="900" fill="#f8fafc" letter-spacing="-3">INSIDE</text>
+  <text x="58" y="435" class="sans" font-size="132" font-weight="900" fill="url(#hl)" letter-spacing="-3" filter="url(#glow)">AN LLM</text>
+  <g transform="translate(64 512)" class="mono" font-size="27" font-weight="800">
+    <text x="0" y="0" fill="#fbbf24">text</text>
+    <text x="78" y="0" fill="#64748b">→</text>
+    <text x="118" y="0" fill="#fbbf24">tokens</text>
+    <text x="236" y="0" fill="#64748b">→</text>
+    <text x="276" y="0" fill="#fbbf24">numbers</text>
+    <text x="410" y="0" fill="#64748b">→</text>
+    <text x="0" y="44" fill="#5eead4">the next word</text>
+  </g>
+
+  <!-- right: tokens → network → prediction -->
+  <g id="tokens"></g>
+  <g id="net"></g>
+  <g id="out"></g>
+</svg>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const stars = document.getElementById('stars');
+for (let i = 0; i < 70; i++) el('circle', { cx: rnd() * 1280, cy: rnd() * 720, r: 0.6 + rnd() * 1.6, fill: '#7dd3fc', opacity: 0.15 + rnd() * 0.35 }, stars);
+
+// token row above the network
+const TOK = [['The', '#5eead4'], ['cat', '#7dd3fc'], ['sat', '#c084fc'], ['on', '#fbbf24'], ['the', '#fb7185']];
+const tg = document.getElementById('tokens');
+let x = 670;
+TOK.forEach(([w, c], i) => {
+  const wd = 30 + w.length * 19;
+  el('rect', { x, y: 70, width: wd, height: 52, rx: 16, fill: '#0b1a26', stroke: c, 'stroke-width': 3 }, tg);
+  const t = el('text', { x: x + wd / 2, y: 105, 'text-anchor': 'middle', class: 'sans', 'font-size': 28, 'font-weight': 800, fill: '#f1f5f9' }, tg); t.textContent = w;
+  el('path', { d: `M ${x + wd / 2} 128 Q ${x + wd / 2} 170 ${860 + (i - 2) * 40} 205`, fill: 'none', stroke: c, 'stroke-width': 3, opacity: 0.6, 'stroke-dasharray': '3 7', 'stroke-linecap': 'round' }, tg);
+  x += wd + 12;
+});
+// network inside a glowing case
+const ng = document.getElementById('net');
+const CX = 860, CY = 395, W = 420, H = 330;
+el('rect', { x: CX - W / 2 - 20, y: CY - H / 2 - 20, width: W + 40, height: H + 40, rx: 50, fill: '#5eead4', opacity: 0.22, filter: 'url(#glowBig)' }, ng);
+el('rect', { x: CX - W / 2, y: CY - H / 2, width: W, height: H, rx: 36, fill: '#081a26', stroke: '#5eead4', 'stroke-width': 5 }, ng);
+const cols = [4, 5, 5, 4];
+const pos = cols.map((n, ci) => Array.from({ length: n }, (_, r) => [CX - W / 2 + 70 + ci * ((W - 140) / 3), CY - (n - 1) * 30 + r * 60]));
+for (let ci = 0; ci < 3; ci++) pos[ci].forEach(a => pos[ci + 1].forEach(b => {
+  const s = rnd();
+  el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: s > 0.7 ? '#fbbf24' : '#5eead4', 'stroke-width': s > 0.7 ? 2.6 : 1.4, opacity: s > 0.7 ? 0.85 : 0.35 }, ng);
+}));
+pos.flat().forEach(([px, py], i) => {
+  const hot = rnd() > 0.55;
+  el('circle', { cx: px, cy: py, r: 15, fill: '#0b2230', stroke: hot ? '#fbbf24' : '#5eead4', 'stroke-width': 4, filter: hot ? 'url(#glow)' : '' }, ng);
+  el('circle', { cx: px, cy: py, r: 6, fill: hot ? '#fde68a' : '#99f6e4' }, ng);
+});
+// pulses on a few edges
+[[0, 1, 1, 2], [1, 3, 2, 1], [2, 2, 3, 0]].forEach(([c0, r0, c1, r1]) => {
+  const a = pos[c0][r0], b = pos[c1][r1];
+  el('circle', { cx: a[0] + (b[0] - a[0]) * 0.55, cy: a[1] + (b[1] - a[1]) * 0.55, r: 7, fill: '#ffffff', filter: 'url(#glow)' }, ng);
+});
+// prediction
+const og = document.getElementById('out');
+const OX = 1150;
+el('rect', { x: OX - 60, y: CY - 150, width: 150, height: 74, rx: 22, fill: '#2a1d05', stroke: '#fbbf24', 'stroke-width': 4, filter: 'url(#glow)' }, og);
+const m = el('text', { x: OX + 15, y: CY - 100, 'text-anchor': 'middle', class: 'sans', 'font-size': 40, 'font-weight': 900, fill: '#fde68a' }, og); m.textContent = 'mat';
+const q = el('text', { x: OX + 15, y: CY - 172, 'text-anchor': 'middle', class: 'mono', 'font-size': 26, 'font-weight': 800, fill: '#94a3b8' }, og); q.textContent = 'next?';
+[['mat', 0.62, '#fbbf24'], ['sofa', 0.21, '#5eead4'], ['floor', 0.09, '#5eead4']].forEach(([w, v, c], i) => {
+  const y = CY - 40 + i * 58;
+  el('rect', { x: OX - 60, y, width: 150, height: 40, rx: 10, fill: '#0f2231' }, og);
+  el('rect', { x: OX - 60, y, width: 150 * v / 0.62 * 0.98, height: 40, rx: 10, fill: c, opacity: i ? 0.55 : 1 }, og);
+  const t = el('text', { x: OX - 48, y: y + 28, class: 'mono', 'font-size': 22, 'font-weight': 800, fill: i ? '#e2e8f0' : '#1b1404' }, og); t.textContent = `${w} ${Math.round(v * 100)}%`;
+});
+</script>
+</body>
+</html>

@@ -81,3 +81,7 @@ Visual beats are keyed to spoken phrases, e.g. `cue.at('Each ID picks')`. If the
   - repeated seeks give identical visible frames.
 - `npx vite build` passes.
 - Pending: viewing review with the user, then a final MP4 render.
+
+## YouTube upload kit
+
+`youtube/` holds the cover image (`thumbnail.png`, rendered from `thumbnail.html` by `render-thumbnail.cjs`) and `metadata.md`, which has the title, description with chapters, and tags.

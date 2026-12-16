@@ -21,6 +21,7 @@ Design
 - A soft rhythm layer (kick, hats, data-like ticks, shaker, blips) with a pattern per section,
   so the pulse loosely matches the topic; it stays well under the pad and drops out around
   section transitions.
+- UI click sounds on the like / subscribe / bell clicks at the end (timed from the word timings).
 - Ducking: the music drops ~9 dB whenever the narrator speaks (look-ahead envelope) and a
   presence dip around 2.5 kHz keeps the voice clear.
 """
@@ -351,6 +352,54 @@ music *= target / mus_rms
 music *= gain[None, :]
 
 mix = np.stack([voice, voice]) + music
+
+# ---------------------------------------------------------------- UI click sounds (like / subscribe / bell)
+# The visual cursor in section 10 clicks right after the words "like" and "subscribe", then the
+# bell 0.6 s later (see series/llm-deep-dive/src/s10.js); these offsets mirror that code.
+import json
+WORDS = json.loads(re.search(r'WORDS\s*=\s*(\[.*\]);', td, re.S).group(1))
+w10 = WORDS[9]
+def word_t(w, after=0.0):
+    return next(x[1] for x in w10 if x[1] >= after and re.sub(r'[^a-z]', '', x[0].lower()) == w)
+t_please = word_t('please')
+t_like = OFFSETS[9] + word_t('like', t_please) + 0.04
+t_sub = OFFSETS[9] + word_t('subscribe', t_please) + 0.08
+t_bell = t_sub + 0.6
+
+
+def click(bright=1.0):
+    n = int(0.12 * SR); t = np.arange(n) / SR
+    def tr(t0, amp):
+        k = np.clip(t - t0, 0, None) * (t >= t0)
+        x = rng.standard_normal(n) * np.exp(-k * 900) + 0.8 * np.sin(2 * np.pi * 1400 * bright * k) * np.exp(-k * 260)
+        return x * (t >= t0) * amp
+    x = tr(0.0, 1.0) + tr(0.065, 0.55)                       # press + release
+    x = signal.sosfilt(signal.butter(2, [900, 9000], 'band', fs=SR, output='sos'), x)
+    return (x / np.abs(x).max()).astype(np.float32)
+
+
+def pop():
+    n = int(0.18 * SR); t = np.arange(n) / SR
+    f = 520 + 900 * (1 - np.exp(-t * 30))
+    return (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 22)).astype(np.float32)
+
+
+def ding():
+    n = int(1.4 * SR); t = np.arange(n) / SR
+    x = sum(a0 * np.sin(2 * np.pi * f0 * t) * np.exp(-t * d0) for f0, a0, d0 in ((1568, 1.0, 3.2), (2352, 0.5, 4.5), (3920, 0.25, 6.0)))
+    x[:200] *= np.linspace(0, 1, 200)
+    return (x / np.abs(x).max()).astype(np.float32)
+
+
+sfx = np.zeros_like(mix)
+for t0, x, amp, pan in ((t_like, click(1.0), 0.32, 0.42), (t_like + 0.02, pop(), 0.06, 0.42),
+                        (t_sub, click(1.1), 0.32, 0.55), (t_sub + 0.02, pop(), 0.06, 0.55),
+                        (t_bell, click(1.2), 0.3, 0.66), (t_bell + 0.03, ding(), 0.05, 0.66)):
+    i = int(t0 * SR); j = min(mix.shape[1], i + len(x))
+    sfx[0, i:j] += x[:j - i] * amp * np.sqrt(1 - pan); sfx[1, i:j] += x[:j - i] * amp * np.sqrt(pan)
+sfx = pb.Pedalboard([pb.Reverb(room_size=0.25, damping=0.5, wet_level=0.12, dry_level=1.0, width=0.7)])(sfx, SR)
+mix = mix + sfx
+print(f'clicks at {t_like:.2f}s, {t_sub:.2f}s, {t_bell:.2f}s')
 mix = pb.Pedalboard([pb.Limiter(threshold_db=-1.2, release_ms=120)])(mix.astype(np.float32), SR)
 mix = mix[:, :int(DUR * SR)]
 mix *= 10 ** (-1.0 / 20) / max(1e-9, float(np.abs(mix).max()))  # true peak margin
