@@ -82,7 +82,7 @@ export function createS3(root, cue) {
   const T = {
     where: a('So where does'), nobody: a('Nobody writes'), learned: a('It is learned from text'), counting: a('simple counting'),
     bpe: a('One popular version'), byte: a('Byte Pair Encoding'), pair: a('Pair Encoding'), enc: a('Encoding or BPE'), orBpe: a('or BPE'),
-    tiny: a("Let's train a tiny"), lettersUse: a("We'll use letters"), bytes: a('called bytes'), same: a('the idea is the same'),
+    tiny: a("Let's train a tiny"), lettersUse: a("We'll use letters"), bytes: a('called bytes'), smaller: a('even smaller units'), same: a('the idea is the same'),
     four: a('Our whole training text'), play: a('"play", "playing"'), split: a('We start by splitting'),
     count: a('Now we count every'), pl4: a('"p" next to "l" appears'), soDoes: a('So does "l"'),
     tied: a('Several pairs are tied'), choose: a('we\'ll choose "p"'),
@@ -128,13 +128,28 @@ export function createS3(root, cue) {
   const tInit = tWords.map((w, i) => tile(TITLE, w[0], { size: 72, w: 104, ci: i + 1 }));
   const bpeHalo = rect(TITLE, -200, -80, 400, 160, { r: 50, fill: 'none', stroke: C.amber, sw: 4, attrs: { filter: 'url(#glow)' } });
 
-  // ======== letters vs bytes ========
+  // ======== a tiny, untrained tokenizer; letters vs bytes ========
   const BYTE = g(root);
-  const pTile = tile(BYTE, 'p', { size: 70, w: 120, color: '#7f97a8', mono: true });
-  const bTile = tile(BYTE, '01110000', { size: 52, color: C.cyan, mono: true });
-  const bArrow = el('path', { d: 'M -60 0 L 60 0 M 40 -16 L 60 0 L 40 16', stroke: C.dim, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, BYTE);
-  const bLab1 = txt(BYTE, -260, 110, 'letter', { size: 30, weight: 700, fill: C.dim });
-  const bLab2 = txt(BYTE, 260, 110, 'byte', { size: 30, weight: 700, fill: C.cyan });
+  const tMach = g(BYTE);
+  rect(tMach, -150, -90, 300, 180, { r: 30, fill: '#18140b', stroke: C.amber, sw: 4 });
+  const tGear1 = icon(tMach, 'gear', 0.9, C.amber), tGear2 = icon(tMach, 'gear', 0.6, '#b8860b');
+  txt(tMach, 0, 124, 'tiny tokenizer', { size: 28, weight: 800, fill: C.amber, ls: '0.06em' });
+  const tRules = pill(tMach, '0 rules learned', { size: 22, color: '#8a7a55', weight: 800 });
+  move(tRules.g, 0, -126);
+  const BYTES = ['01110000', '01101100', '01100001', '01111001'];
+  const lTiles = 'play'.split('').map((ch, i) => tile(BYTE, ch, { size: 64, w: 104, ci: i, mono: true }));
+  const bTiles = BYTES.map((b, i) => tile(BYTE, b, { size: 30, w: 196, color: C.cyan, mono: true }));
+  const bArrows = BYTES.map(() => el('path', { d: 'M 0 -26 L 0 26 M -12 12 L 0 26 L 12 12', stroke: C.dim, 'stroke-width': 4, fill: 'none', 'stroke-linecap': 'round' }, BYTE));
+  const bLab1 = txt(BYTE, 0, 0, 'letters', { size: 30, weight: 800, fill: C.dim, anchor: 'end' });
+  const bLab2 = txt(BYTE, 0, 0, 'bytes', { size: 30, weight: 800, fill: C.cyan, anchor: 'end' });
+  const sameTag = pill(BYTE, 'same idea  ✓', { size: 28, color: C.green, weight: 800 });
+  // the training text as a little document
+  const DOC = g(root);
+  rect(DOC, 0, 0, 560, 570, { r: 26, fill: '#0e1a24', stroke: '#35546a', sw: 3 });
+  rect(DOC, 0, 0, 560, 62, { r: 26, fill: '#13283a', stroke: 'none' });
+  const docTitle = txt(DOC, 40, 33, 'training text', { size: 26, weight: 800, fill: C.dim, anchor: 'start', ls: '0.06em' });
+  const docLines = [0, 1, 2, 3].map(i => el('line', { x1: 40, y1: 0, x2: 500, y2: 0, stroke: '#24394b', 'stroke-width': 3, 'stroke-dasharray': '2 10', 'stroke-linecap': 'round' }, DOC));
+  const docCount = txt(DOC, 520, 33, '', { size: 24, weight: 800, fill: C.amber, anchor: 'end', mono: true });
 
   // ======== corpus 1 ========
   const W1 = ['play', 'playing', 'player', 'played'];
@@ -267,6 +282,9 @@ export function createS3(root, cue) {
     move(gg, VX + (i % VC) * CW + CW / 2, VY + Math.floor(i / VC) * CHh + CHh / 2);
     return { g: gg, order: hash(i * 3.3) };
   });
+  // the grid's cells live in their own layer so they can fly into the vocabulary shelf
+  const VCELLS = g(root);
+  vocCells.forEach(vc => VCELLS.appendChild(vc.g));
   const bigCounter = txt(BIG, VX + VC * CW / 2, VY + VRw * CHh + 82, '', { size: 64, weight: 800, fill: C.teal, mono: true });
   const bigSub = txt(BIG, VX + VC * CW / 2, VY + VRw * CHh + 128, 'entries', { size: 26, weight: 700, fill: C.dim });
   const ossBadge = g(BIG);
@@ -295,6 +313,8 @@ export function createS3(root, cue) {
     const items = s.items.map((it, j) => { const tt = tile(gg, it, { size: 34, color: s.c, mono: true }); move(tt.g, x, 370 + j * 110); return tt; });
     return { g: gg, bg, items };
   });
+
+  const vocHead = pill(VOC, 'VOCABULARY  ·  201,088 entries', { size: 34, color: C.teal, weight: 800 });
 
   // ======== frozen + separate jobs ========
   const FRZ = g(root);
@@ -358,19 +378,55 @@ export function createS3(root, cue) {
       });
       set(bpeHalo, { transform: 'translate(960 480)' }); show(bpeHalo, p(t, T.orBpe + 1.1, 0.4)); draw(bpeHalo, p(t, T.orBpe + 1.1, 0.7));
     }
-    // ---------- letters vs bytes ----------
-    const pB = vis(t, T.lettersUse - 0.3, T.four - 0.2, 0.5, 0.6);
+    // ---------- tiny tokenizer, letters vs bytes ----------
+    const pB = vis(t, T.tiny - 0.4, T.four - 0.1, 0.5, 0.6);
     show(BYTE, pB);
-    move(BYTE, 960, 500);
-    move(pTile.g, lerp(0, -260, p(t, T.bytes - 0.8, 0.8)), 0);
-    show(bTile.g, p(t, T.bytes - 0.2, 0.6)); move(bTile.g, 260, 0, lerp(0.6, 1, p(t, T.bytes - 0.2, 0.6, easeBack)));
-    show(bArrow, p(t, T.bytes - 0.5, 0.5)); show(bLab1, p(t, T.bytes - 0.5, 0.5)); show(bLab2, p(t, T.bytes, 0.5));
-
+    if (pB > 0) {
+      const up = p(t, T.lettersUse - 0.4, 0.9, easeIO);
+      move(tMach, 960, lerp(500, 250, up), lerp(0.4, 1, p(t, T.tiny - 0.4, 0.7, easeBack)) * lerp(1.3, 1, up));
+      move(tGear1, -40, 0, 0.9, t * 30); move(tGear2, 52, 20, 0.6, -t * 45);
+      const ld = p(t, T.lettersUse + 0.2, 1.4, x => x);
+      lTiles.forEach((tt, i) => {
+        const k = p(t, T.lettersUse + 0.2 + i * 0.25, 0.55, easeBack);
+        // letters drop out of the machine into a row
+        move(tt.g, lerp(960, 960 + (i - 1.5) * 220, k), lerp(300, 540, k), lerp(0.3, 1, k));
+        show(tt.g, clamp(k * 3));
+        set(tt.glow, { opacity: 0.3 * vis(t, T.same - 0.2, T.four, 0.3, 0.4) });
+      });
+      bTiles.forEach((bt, i) => {
+        const k = p(t, T.smaller - 0.3 + i * 0.3, 0.6, easeBack);
+        const flick = t < T.smaller + 0.3 + i * 0.3 + 0.6;
+        // bits flicker as each letter is converted, then settle
+        if (flick && k > 0) set(bt.tx, { text: BYTES[i].split('').map((b, j) => hash(i * 9 + j + Math.floor(t * 14)) > 0.5 ? '1' : '0').join('') });
+        else set(bt.tx, { text: BYTES[i] });
+        move(bt.g, 960 + (i - 1.5) * 220, lerp(620, 740, k), lerp(0.5, 1, k));
+        show(bt.g, clamp(k * 2));
+        set(bt.glow, { opacity: 0.3 * vis(t, T.same - 0.2, T.four, 0.3, 0.4) });
+        const ak = p(t, T.smaller - 0.5 + i * 0.3, 0.4);
+        show(bArrows[i], ak); move(bArrows[i], 960 + (i - 1.5) * 220, 640);
+      });
+      show(bLab1, p(t, T.lettersUse + 0.8, 0.5)); set(bLab1, { x: 510, y: 542 });
+      show(bLab2, p(t, T.smaller, 0.5)); set(bLab2, { x: 510, y: 742 });
+      show(sameTag.g, p(t, T.same - 0.1, 0.4)); move(sameTag.g, 960, 880, lerp(0.6, 1, p(t, T.same - 0.1, 0.5, easeBack)));
+      void ld;
+    }
+    // ---------- training text document ----------
+    const pD = vis(t, T.four - 0.3, T.split + 0.3, 0.6, 0.5);
+    show(DOC, pD);
+    if (pD > 0) {
+      const dk = p(t, T.four - 0.3, 0.8, easeBack);
+      set(DOC, { transform: `translate(${lerp(400, 120, dk)} ${CORP1.rowY(0) - 130}) scale(${lerp(0.7, 1, dk)})` });
+      docLines.forEach((ln, i) => { set(ln, { y1: CORP1.rowY(i) - CORP1.rowY(0) + 158, y2: CORP1.rowY(i) - CORP1.rowY(0) + 158 }); draw(ln, p(t, T.four + 0.2 + i * 0.15, 0.6)); });
+      const nW = [0, 1, 2, 3].filter(i => t >= T.play + i * 0.8).length;
+      set(docCount, { text: nW ? `${nW} / 4 words` : '' });
+    }
     // ---------- corpus 1: words → letters → merges ----------
     const p1 = vis(t, T.four - 0.2, T.bigger + 0.6, 0.6, 0.7);
     const spl = p(t, T.split, 1.2);
     wordLabels.forEach((wl, i) => {
-      show(wl, Math.min(p(t, T.play + i * 0.8, 0.4), 1 - spl));
+      const w = W1[i], nch = Math.floor(clamp((t - T.play - i * 0.8) / 0.5) * (w.length + 2));
+      set(wl, { text: `“${w}”`.slice(0, Math.max(0, nch)) });
+      show(wl, Math.min(nch > 0 ? 1 : 0, 1 - spl));
       move(wl, 170, CORP1.rowY(i));
     });
     show(CORP1.g, p1 * spl);
@@ -523,8 +579,9 @@ export function createS3(root, cue) {
     chunkTiles.forEach((c, i) => { move(c.g, cxs[i], 940 - 10 * Math.sin(ck * Math.PI)); show(c.g, p(t, T.chunks + 0.5, 0.3)); });
 
     // ---------- sources stream into the tokenizer; the vocabulary grows ----------
-    const pG = vis(t, T.large - 0.3, T.vocab - 0.2, 0.6, 0.6);
-    show(BIG, pG);
+    const pG = vis(t, T.large - 0.3, T.special + 0.4, 0.6, 0.3);
+    const fly = p(t, T.vocab - 0.4, 1.8, easeIO);
+    show(BIG, pG * (1 - fly)); show(VCELLS, pG);
     if (pG > 0) {
       const named = [T.books, T.books + 0.9, T.books + 2.1, T.books + 2.9];
       lanes.forEach((ln, li) => {
@@ -551,7 +608,13 @@ export function createS3(root, cue) {
       const shownN = 1 - Math.pow(1 - grow, 1.6);
       vocCells.forEach((vc, i) => {
         const k = clamp((shownN * 1.08 - vc.order) * 8);
-        show(vc.g, k); set(vc.g, { transform: `translate(${VX + (i % VC) * CW + CW / 2} ${VY + Math.floor(i / VC) * CHh + CHh / 2}) scale(${lerp(1.6, 1, k)})` });
+        // "that list is the vocabulary": every cell flies into the shelf below
+        const ci = i % 5, rj = Math.floor(i / 5) % 5;
+        const fk = clamp((fly * 1.4 - vc.order * 0.4));
+        const fe = easeIO(fk);
+        const x = lerp(VX + (i % VC) * CW + CW / 2, 200 + ci * 380, fe), y = lerp(VY + Math.floor(i / VC) * CHh + CHh / 2, 370 + rj * 110, fe) - Math.sin(fe * Math.PI) * 120;
+        show(vc.g, k * (1 - p(t, [T.contains, T.parts, T.punct, T.punct + 0.8, T.special][ci] - 0.4, 0.4)));
+        set(vc.g, { transform: `translate(${x} ${y}) scale(${lerp(1.6, 1, k) * lerp(1, 1.5, fe)})` });
       });
       const n = Math.round(201088 * shownN);
       set(bigCounter, { text: n.toLocaleString('en-US') });
@@ -573,10 +636,11 @@ export function createS3(root, cue) {
     const pV = vis(t, T.vocab - 0.3, T.two - 0.3, 0.6, 0.6);
     show(VOC, pV);
     if (pV > 0) {
+      show(vocHead.g, p(t, T.vocab - 0.1, 0.5)); move(vocHead.g, 960, 150, lerp(0.6, 1, p(t, T.vocab - 0.1, 0.6, easeBack)));
       const at = [T.contains, T.parts, T.punct, T.punct + 0.8, T.special];
       vocCols.forEach((vc, i) => {
         const o = p(t, at[i] - 0.2, 0.5);
-        show(vc.g, 0.15 + 0.85 * o);
+        show(vc.g, 0.15 * p(t, T.vocab + 0.4, 0.6) + 0.85 * o);
         move(vc.g, 0, (1 - o) * 40);
         vc.items.forEach((it, j) => show(it.g, p(t, at[i] + j * 0.1, 0.3)));
         if (i === 4) vc.items.forEach(it => set(it.glow, { opacity: vis(t, T.special, T.two) * (0.3 + 0.3 * Math.sin(t * 4)) }));

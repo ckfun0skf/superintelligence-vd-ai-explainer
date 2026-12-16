@@ -48,7 +48,8 @@ python3 scripts/build-llm-deep-dive-music.py   # → audio/film-mix.mp3 (voice +
 
 The music is synthesized from scratch, deterministically, with numpy and scipy. Spotify's open-source `pedalboard` adds the reverb, chorus, delay and limiter.
 
-- **Harmony:** each section has its own four-chord progression of warm extended chords, played as a slow-breathing pad. There is no beat.
+- **Harmony:** each section has its own four-chord progression of warm extended chords, played as a slow-breathing pad.
+- **Rhythm:** a quiet groove (soft kick, hats, data-like ticks, shaker, pitched blips) on the arpeggio's 96 bpm grid. Each section has its own pattern, loosely matching the topic: clicky ticks for the tokenizer, a sparse pulse for embeddings, syncopation for attention, a steady pulse for training, glitchy blips for tool calls, and a fuller groove for the big picture. It fades in after each section's impact and drops out before the next transition.
 - **Texture:** a sparse FM "sparkle" arpeggio with a ping-pong delay adds a light tech feel.
 - **Transitions:** at every section boundary there is a soft riser, a low impact and a shimmer.
 - **Ducking:**

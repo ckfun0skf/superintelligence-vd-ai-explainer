@@ -20,6 +20,8 @@ export function createS8(root, cue) {
   const docLines = ['What is photosynthesis?', 'What is respiration?', 'What is a cell wall?', 'What is chlorophyll? What is…'].map((s, i) =>
     txt(doc, -460, -120 + i * 90, s, { size: 40, weight: 600, anchor: 'start', fill: i ? '#7f97a8' : C.ink }));
   const docQ = qSlot(doc, { size: 30 });
+  const contTx = txt(doc, -460, -120, '', { size: 40, weight: 600, anchor: 'start', fill: C.ink });
+  const contModel = modelBox(A, 200, 160, { layers: 4 });
   const docX = el('path', { d: 'M -100 -20 L 100 20', stroke: C.red, 'stroke-width': 0 }, doc);
 
   // ---------- B. instruction tuning ----------
@@ -72,11 +74,16 @@ export function createS8(root, cue) {
     const pA = vis(t, 0, T.further - 0.2, 0.5, 0.6);
     show(A, pA);
     if (pA > 0) {
-      move(doc, 960, 520);
+      move(doc, 960, 520, lerp(0.85, 1, p(t, 0.1, 0.8, easeBack)));
+      // first it just continues a story, word by word
+      const story = 'The river flowed past the old mill, and the miller…';
+      const nc = Math.floor(clamp((t - 0.6) / ((T.ask - 1.2) - 0.6)) * story.length);
+      set(contTx, { text: story.slice(0, nc) }); show(contTx, 1 - p(t, T.ask - 0.8, 0.4));
+      contModel.think(t, 0.7); move(contModel.g, 960, 900); show(contModel.g, vis(t, 0.2, T.further, 0.5, 0.4));
       docLines.forEach((l, i) => show(l, i === 0 ? p(t, T.ask - 0.4, 0.4) : p(t, T.ask + 0.8 + i * 0.7, 0.4)));
       move(docQ.g, 520, -120 + Math.min(3, Math.floor(Math.max(0, t - T.ask - 0.8) / 0.7) + 1) * 90 - 90);
       docQ.pulse(t); show(docQ.g, vis(t, T.ask, T.further, 0.3, 0.3) * 0);
-      show(doc, 0.5 + 0.5 * p(t, T.ask - 0.6, 0.5));
+      show(doc, p(t, 0.1, 0.5));
     }
     // ---------- B ----------
     const pB = vis(t, T.further - 0.2, T.often - 0.2, 0.6, 0.6);
