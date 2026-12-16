@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Synthesize an ambient, tech-flavoured music bed for Deep Dive 03 and mix it under the narration.
+
+Everything is generated here (numpy/scipy synthesis + Spotify's open-source `pedalboard` for
+reverb, chorus, delay and limiting), deterministically, so re-running gives the same file.
+
+  pip install numpy scipy pedalboard
+  python3 scripts/build-llm-deep-dive-music.py
+
+Inputs : public/series/llm-deep-dive/audio/film.mp3 (voice only) + section offsets from
+         series/llm-deep-dive/src/timing-data.js
+Output : public/series/llm-deep-dive/audio/film-mix.mp3 (voice + music, stereo)
+
+Design
+- Each section gets its own four-chord progression (warm extended chords), so the colour of
+  the music changes with the topic. Chords cross-fade slowly; there is no beat.
+- Pad: detuned saws through a slowly breathing low-pass, chorus and a long reverb.
+- A soft FM "sparkle" arpeggio (chord tones, sparse 16ths) with a ping-pong delay gives the tech feel.
+- Section transitions: a filtered-noise riser into each boundary, a soft low impact and a
+  high shimmer on it, and the new progression starts there.
+- Ducking: the music drops ~9 dB whenever the narrator speaks (look-ahead envelope) and a
+  presence dip around 2.5 kHz keeps the voice clear.
+"""
+import re, subprocess, sys
+from pathlib import Path
+import numpy as np
+from scipy import signal
+import pedalboard as pb
+
+ROOT = Path(__file__).resolve().parent.parent
+AUD = ROOT / 'public/series/llm-deep-dive/audio'
+SR = 44100
+rng = np.random.default_rng(20261216)
+
+# ---------------------------------------------------------------- timing
+td = (ROOT / 'series/llm-deep-dive/src/timing-data.js').read_text()
+OFFSETS = [float(x) for x in re.search(r'OFFSETS\s*=\s*\[([^\]]*)\]', td).group(1).split(',')]
+DUR = float(re.search(r'FILM_DURATION\s*=\s*([\d.]+)', td).group(1))
+N = int(DUR * SR) + SR
+BOUNDS = OFFSETS + [DUR]
+
+# ---------------------------------------------------------------- harmony
+NOTE = {'C': 0, 'C#': 1, 'Db': 1, 'D': 2, 'D#': 3, 'Eb': 3, 'E': 4, 'F': 5, 'F#': 6, 'Gb': 6, 'G': 7, 'G#': 8, 'Ab': 8, 'A': 9, 'A#': 10, 'Bb': 10, 'B': 11}
+SHAPES = {  # open voicings (semitones above root, root itself is played as bass)
+    'maj9': [7, 16, 14 + 12 - 12, 23], 'm9': [7, 15, 14, 22], 'm11': [7, 15, 17, 22], '6sus': [7, 14, 17, 21],
+    'maj7#11': [7, 16, 18, 23], 'sus': [7, 14, 17, 24], '6': [7, 16, 21, 26],
+}
+PROG = [
+    ['D maj9', 'B m11', 'G maj9', 'A 6sus'],
+    ['E m9', 'C maj9', 'G 6', 'D maj9'],
+    ['F maj9', 'D m9', 'Bb maj9', 'C 6sus'],
+    ['A m9', 'F maj9', 'C maj9', 'G 6sus'],
+    ['B m9', 'G maj9', 'D maj9', 'A 6sus'],
+    ['E m9', 'C maj7#11', 'A m9', 'B sus'],
+    ['G maj9', 'E m9', 'C maj9', 'D 6sus'],
+    ['D maj9', 'F# m11', 'G maj9', 'A 6'],
+    ['C# m9', 'A maj9', 'E maj9', 'B 6sus'],
+    ['D maj9', 'B m9', 'G maj9', 'A 6sus'],
+]
+ENERGY = [0.7, 0.8, 0.9, 0.55, 0.8, 0.9, 0.75, 0.65, 1.0, 0.7]
+CHORD_LEN = 11.0
+
+
+def midi_hz(m):
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+def chord_notes(name):
+    r, sh = name.split()
+    root = NOTE[r]
+    base = 48 + root if root <= 5 else 36 + root   # keep the pad between ~C3 and ~F4
+    return base - 12, [base + s for s in SHAPES[sh]]
+
+
+def schedule():
+    """[(start, end, chordName, sectionIndex)] covering the film."""
+    out = []
+    for si in range(len(OFFSETS)):
+        a, b = BOUNDS[si], BOUNDS[si + 1]
+        n = max(1, round((b - a) / CHORD_LEN))
+        L = (b - a) / n
+        for k in range(n):
+            out.append((a + k * L, a + (k + 1) * L, PROG[si][k % 4], si))
+    # end on the home chord
+    s, e, _, si = out[-1]
+    out[-1] = (s, e, 'D maj9', si)
+    return out
+
+
+SCHED = schedule()
+
+# ---------------------------------------------------------------- helpers
+def env_adsr(n, att, rel):
+    e = np.ones(n, np.float32)
+    a, r = int(att * SR), int(rel * SR)
+    a = min(a, n // 2); r = min(r, n - a)
+    if a: e[:a] = 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, a))
+    if r: e[-r:] *= 0.5 + 0.5 * np.cos(np.linspace(0, np.pi, r))
+    return e
+
+
+def saw(freq, n, phase0):
+    ph = (phase0 + freq * np.arange(n) / SR) % 1.0
+    return (2 * ph - 1).astype(np.float32)
+
+
+def add(buf, start, x):
+    i = int(start * SR)
+    if i >= len(buf): return
+    j = min(len(buf), i + len(x))
+    buf[i:j] += x[:j - i]
+
+
+# ---------------------------------------------------------------- pad
+print('pad…', flush=True)
+padL = np.zeros(N, np.float32); padR = np.zeros(N, np.float32); sub = np.zeros(N, np.float32)
+OVER = 3.5  # cross-fade overlap (s)
+for (s, e, name, si) in SCHED:
+    bass, notes = chord_notes(name)
+    st = max(0.0, s - OVER / 2); n = int((e - s + OVER) * SR)
+    env = env_adsr(n, 3.2, 3.8)
+    for vi, m in enumerate(notes):
+        f = midi_hz(m)
+        for d, pan in ((-7, 0.2), (0, 0.5), (7, 0.8)):
+            x = saw(f * 2 ** (d / 1200), n, rng.random()) * env * (0.11 if vi < 3 else 0.07)
+            add(padL, st, x * np.sqrt(1 - pan)); add(padR, st, x * np.sqrt(pan))
+    t = np.arange(n) / SR
+    add(sub, st, (np.sin(2 * np.pi * midi_hz(bass) * t) * env * 0.16).astype(np.float32))
+
+# breathing low-pass: cross-fade a dark and a bright filtered copy with a slow LFO
+dark = signal.butter(2, 650, 'low', fs=SR, output='sos')
+bright = signal.butter(2, 1900, 'low', fs=SR, output='sos')
+tt = np.arange(N) / SR
+lfo = (0.5 + 0.5 * np.sin(2 * np.pi * tt / 27.0 - 1.2)).astype(np.float32) * 0.8
+# brighten a little towards each section's middle, darken at the ends
+for si in range(len(OFFSETS)):
+    a, b = BOUNDS[si], BOUNDS[si + 1]
+    i, j = int(a * SR), int(b * SR)
+    lfo[i:j] *= (0.55 + 0.45 * np.sin(np.linspace(0, np.pi, j - i))).astype(np.float32)
+pad = []
+for ch in (padL, padR):
+    d = signal.sosfilt(dark, ch).astype(np.float32); b = signal.sosfilt(bright, ch).astype(np.float32)
+    pad.append(d * (1 - lfo) + b * lfo)
+pad = np.stack(pad)
+hp = signal.butter(2, 110, 'high', fs=SR, output='sos')
+pad = signal.sosfilt(hp, pad, axis=1).astype(np.float32)
+pad += sub[None, :]
+pad = pb.Pedalboard([pb.Chorus(rate_hz=0.18, depth=0.35, mix=0.45, centre_delay_ms=9),
+                     pb.Reverb(room_size=0.92, damping=0.55, wet_level=0.42, dry_level=0.62, width=1.0)])(pad, SR)
+
+# ---------------------------------------------------------------- sparkle arpeggio
+print('sparkle…', flush=True)
+spk = np.zeros((2, N), np.float32)
+STEP = 60 / 96 / 4  # 16ths at 96 bpm
+pl = int(0.9 * SR); tp = np.arange(pl) / SR
+for (s, e, name, si) in SCHED:
+    _, notes = chord_notes(name)
+    tones = sorted({m + 24 for m in notes} | {notes[0] + 36, notes[1] + 24})
+    k = int(np.ceil(s / STEP))
+    while k * STEP < e - 0.2:
+        tk = k * STEP
+        # section edges stay calm; density follows the section's energy
+        a, b = BOUNDS[si], BOUNDS[si + 1]
+        edge = min(1.0, (tk - a) / 6.0, (b - tk) / 4.0)
+        prob = 0.16 * ENERGY[si] * max(0.0, edge) * (1.6 if k % 4 == 0 else 1.0 if k % 2 == 0 else 0.55)
+        if rng.random() < prob:
+            m = tones[int(rng.integers(len(tones)))]
+            f = midi_hz(m)
+            vel = 0.05 + 0.05 * rng.random()
+            mod = np.sin(2 * np.pi * f * 2 * tp) * 1.4 * np.exp(-tp * 9)
+            x = (np.sin(2 * np.pi * f * tp + mod) * np.exp(-tp * 5.5) * vel).astype(np.float32)
+            x[:64] *= np.linspace(0, 1, 64, dtype=np.float32)
+            pan = 0.2 + 0.6 * rng.random()
+            i = int(tk * SR); j = min(N, i + pl)
+            spk[0, i:j] += x[:j - i] * np.sqrt(1 - pan); spk[1, i:j] += x[:j - i] * np.sqrt(pan)
+        k += 1
+spk = pb.Pedalboard([pb.HighpassFilter(500), pb.Delay(delay_seconds=STEP * 3, feedback=0.42, mix=0.38),
+                     pb.Reverb(room_size=0.85, damping=0.4, wet_level=0.5, dry_level=0.6, width=1.0)])(spk, SR)
+
+# ---------------------------------------------------------------- air + transitions
+print('transitions…', flush=True)
+fx = np.zeros((2, N), np.float32)
+air = rng.standard_normal((2, N)).astype(np.float32)
+air = signal.sosfilt(signal.butter(2, [2500, 7000], 'band', fs=SR, output='sos'), air, axis=1).astype(np.float32)
+fx += air * (0.006 * (0.6 + 0.4 * np.sin(2 * np.pi * tt / 41.0)))[None, :].astype(np.float32)
+
+for si, b in enumerate(OFFSETS[1:], start=1):
+    # riser: band-passed noise sweeping up into the boundary
+    L = 2.2; n = int(L * SR); i0 = int((b - L) * SR)
+    noise = rng.standard_normal((2, n)).astype(np.float32)
+    out = np.zeros_like(noise)
+    blocks = 40
+    for q in range(blocks):
+        a0, a1 = q * n // blocks, (q + 1) * n // blocks
+        fc = 500 * (14 ** (q / blocks))
+        sos = signal.butter(2, [fc * 0.7, min(fc * 1.4, 18000)], 'band', fs=SR, output='sos')
+        out[:, a0:a1] = signal.sosfilt(sos, noise[:, a0:a1], axis=1)
+    shape = (np.linspace(0, 1, n) ** 2.2).astype(np.float32)
+    fx[:, i0:i0 + n] += out * shape * 0.11
+    # soft impact on the boundary: falling low sine + short noise puff
+    n2 = int(2.4 * SR); t2 = np.arange(n2) / SR
+    f = 70 * np.exp(-t2 * 1.2) + 38
+    boom = (np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t2 * 2.0) * 0.22).astype(np.float32)
+    boom[:200] *= np.linspace(0, 1, 200, dtype=np.float32)
+    i1 = int(b * SR)
+    fx[:, i1:i1 + n2] += boom[None, :]
+    # shimmer: the new section's chord tones, high and soft
+    _, notes = chord_notes(PROG[si][0])
+    n3 = int(4.5 * SR); t3 = np.arange(n3) / SR
+    sh = sum(np.sin(2 * np.pi * midi_hz(m + 24) * t3 + p) for m, p in zip(notes, (0, 1, 2, 3)))
+    sh = (sh * (1 - np.exp(-t3 * 6)) * np.exp(-t3 * 0.9) * 0.025).astype(np.float32)
+    fx[0, i1:i1 + n3] += sh; fx[1, i1:i1 + n3] += np.roll(sh, 300)
+fx = pb.Pedalboard([pb.Reverb(room_size=0.9, damping=0.5, wet_level=0.45, dry_level=0.7, width=1.0)])(fx, SR)
+
+music = pad + spk * 0.9 + fx
+# overall fade in/out
+fade = np.ones(N, np.float32)
+fade[:int(4 * SR)] = np.linspace(0, 1, int(4 * SR)) ** 2
+e0 = int((DUR - 5) * SR); fade[e0:] = np.linspace(1, 0, N - e0) ** 1.5
+music *= fade[None, :]
+# keep the voice band clear
+music = pb.Pedalboard([pb.HighpassFilter(35), pb.PeakFilter(2600, -4.5, 0.8), pb.LowShelfFilter(180, -1.5, 0.7)])(music, SR)
+
+# ---------------------------------------------------------------- ducking under the voice
+print('ducking + mix…', flush=True)
+raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(AUD / 'film.mp3'), '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'],
+                     capture_output=True, check=True).stdout
+voice = np.frombuffer(raw, np.float32)
+voice = np.pad(voice, (0, max(0, N - len(voice))))[:N]
+HOP = SR // 100
+frames = len(voice) // HOP
+rms = np.sqrt(np.mean(voice[:frames * HOP].reshape(frames, HOP) ** 2, axis=1) + 1e-12)
+db = 20 * np.log10(rms)
+active = (db > -42).astype(np.float32)
+active = np.maximum(active, np.roll(active, -8))             # 80 ms look-ahead
+g = np.zeros(frames, np.float32); cur = 0.0
+for k in range(frames):                                     # attack 60 ms, release 700 ms
+    a = active[k]
+    cur += (a - cur) * (0.17 if a > cur else 0.0142)
+    g[k] = cur
+duck_db = -9.0 * g
+gain = 10 ** (np.interp(np.arange(N) / HOP, np.arange(frames), duck_db) / 20).astype(np.float32)
+
+speech = rms[active > 0]
+voice_rms = float(np.sqrt(np.mean(speech ** 2)))
+mus_rms = float(np.sqrt(np.mean(music ** 2)))
+target = voice_rms * 10 ** (-11.0 / 20)                      # music bed ~11 dB under speech before ducking
+music *= target / mus_rms
+music *= gain[None, :]
+
+mix = np.stack([voice, voice]) + music
+mix = pb.Pedalboard([pb.Limiter(threshold_db=-1.2, release_ms=120)])(mix.astype(np.float32), SR)
+mix = mix[:, :int(DUR * SR)]
+mix *= 10 ** (-1.0 / 20) / max(1e-9, float(np.abs(mix).max()))  # true peak margin
+import os
+if os.environ.get('MUSIC_DEBUG'):
+    np.save('/tmp/claude-0/music_only.npy', music[:, :int(180 * SR)])
+print(f'voice rms {20*np.log10(voice_rms):.1f} dBFS, music bed {20*np.log10(target):.1f} dBFS (−9 dB while speaking), peak {20*np.log10(np.abs(mix).max()):.1f} dBFS')
+
+pcm = (np.clip(mix.T, -1, 1) * 32767).astype('<i2').tobytes()
+out = AUD / 'film-mix.mp3'
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-',
+                '-codec:a', 'libmp3lame', '-b:a', '192k', str(out)], input=pcm, check=True)
+print('wrote', out.relative_to(ROOT))

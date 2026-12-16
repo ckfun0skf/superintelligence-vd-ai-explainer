@@ -170,6 +170,17 @@ audio.addEventListener('ended', () => renderFilm(FILM_DURATION, true));
 audio.addEventListener('loadedmetadata', () => { audioState.textContent = 'Narration ready'; });
 seek.addEventListener('input', () => seekTo((seek.value / 1000) * FILM_DURATION));
 rate.addEventListener('change', () => { audio.playbackRate = Number(rate.value); });
+// background music on/off: swap between the mixed soundtrack and the voice-only one, keeping position
+const musicBtn = document.querySelector('#music-toggle');
+if (musicBtn) musicBtn.addEventListener('click', () => {
+  const on = musicBtn.getAttribute('aria-pressed') !== 'true';
+  const at = audio.currentTime, playing = !audio.paused;
+  musicBtn.setAttribute('aria-pressed', String(on));
+  musicBtn.style.opacity = on ? '1' : '0.45';
+  audio.src = on ? './audio/film-mix.mp3' : './audio/film.mp3';
+  audio.playbackRate = Number(rate.value);
+  audio.addEventListener('loadedmetadata', () => { audio.currentTime = at; if (playing) audio.play().catch(() => {}); }, { once: true });
+});
 railButtons.forEach((b, i) => b.addEventListener('click', () => seekTo(chapters[i].start)));
 
 // ---------- fullscreen with auto-hiding controls ----------

@@ -36,7 +36,7 @@ export function createS5(root, cue) {
     position: a('And the model is also told'), dogBites: a('"dog bites man"'), manBites: a('"man bites dog"'),
     after: a('After attention, each'), mixes: a('Attention mixes information'), processes: a('this step processes'), together: a('Together they make'),
     stacked: a('Then the blocks are stacked'), twentyFour: a('has twenty-four'), refines: a('Each block refines'), bank: a('This is where the two copies'), riverside: a('one clearly means'),
-    finally: a('Finally, the vector'), vocab: a('against every token in the vocabulary'), scores: a("Those scores are the model's"),
+    finally: a('Finally, the vector'), compared: a('is compared against'), vocab: a('against every token in the vocabulary'), producing: a('producing a score'), scores: a("Those scores are the model's"),
     end: cue.duration,
   };
 
@@ -188,6 +188,8 @@ export function createS5(root, cue) {
   txt(stF, 410, 190, 'processes each token further', { size: 24, weight: 600, fill: C.dim });
   const ffNodes = [];
   [[-1, 0, 1], [-1.5, -0.5, 0.5, 1.5], [-1, 0, 1]].forEach((col, ci) => col.forEach(y => { const n = neuron(stF, 24, { symbol: '', color: C.amber }); move(n.g, 260 + ci * 150, y * 70); ffNodes.push({ n, ci, y }); }));
+  const ffIn = [-1, 0, 1].map((y, i) => txt(stF, 222, y * 70 + 2, '', { size: 24, weight: 700, mono: true, fill: C.cyan, anchor: 'end' }));
+  const ffOut = [-1, 0, 1].map((y, i) => txt(stF, 598, y * 70 + 2, '', { size: 24, weight: 700, mono: true, fill: C.amber, anchor: 'start' }));
   const ffLinks = [];
   ffNodes.forEach(a1 => ffNodes.forEach(b1 => { if (b1.ci === a1.ci + 1) ffLinks.push(el('line', { x1: 260 + a1.ci * 150, y1: a1.y * 70, x2: 260 + b1.ci * 150, y2: b1.y * 70, stroke: C.amber, 'stroke-width': 2, opacity: 0.35 }, stF)); }));
   const blkArrow = el('path', { d: 'M -50 0 L 50 0 M 30 -16 L 52 0 L 30 16', fill: 'none', stroke: C.dim, 'stroke-width': 6, 'stroke-linecap': 'round' }, BLK);
@@ -214,13 +216,42 @@ export function createS5(root, cue) {
   const trailA = el('path', { d: '', fill: 'none', stroke: C.green, 'stroke-width': 3, 'stroke-dasharray': '4 6' }, mini);
   const trailB = el('path', { d: '', fill: 'none', stroke: C.amber, 'stroke-width': 3, 'stroke-dasharray': '4 6' }, mini);
 
-  // ---------- L. final scores ----------
+  // ---------- L. final scores: the output layer as a neural network ----------
   const FIN = g(root);
-  const finRow = ['The', 'cat', 'sat', 'on', 'the'].map((w, i) => tile(FIN, w, { size: 40, ci: i }));
-  const finVec = vecStrip(FIN, 8, { vert: true, cw: 34, ch: 28, gap: 4 });
-  const finBars = scoreBars(FIN, [{ label: 'mat', v: 0.62 }, { label: 'sofa', v: 0.21 }, { label: 'floor', v: 0.09 }, { label: 'roof', v: 0.05 }, { label: '…', v: 0.03 }], { w: 420, h: 48, gap: 16, lw: 130 });
-  const vocabCloud = Array.from({ length: 60 }, (_, i) => txt(FIN, 0, 0, ['mat', 'sofa', 'floor', 'roof', 'bank', 'dog', 'the', 'ing', 'Taipei', '.', 'run', 'blue', 'moon', 'of', 'cat'][i % 15], { size: 22, weight: 600, fill: C.faint, mono: true }));
-  const finSlot = pill(FIN, 'next token ?', { size: 28, color: C.teal });
+  const finRow = ['The', 'cat', 'sat', 'on', 'the'].map((w, i) => tile(FIN, w, { size: 34, ci: i }));
+  const IN_V = [0.8, -0.3, 0.5, 0.1, -0.6, 0.9, null, 0.4];
+  const OUT = [
+    { w: 'a', s: 1.2, pc: '0.3%' }, { w: 'cat', s: 0.4, pc: '0.1%' }, { w: 'mat', s: 7.1, pc: '62%' }, { w: 'sofa', s: 6.0, pc: '21%' },
+    { w: 'floor', s: 5.2, pc: '9%' }, { w: 'roof', s: 4.3, pc: '4%' }, null, { w: 'zebra', s: -3.0, pc: '0%' },
+  ];
+  const NX0 = 640, NX1 = 1160, NY = i => 200 + i * 82;
+  const finLinks = [];
+  IN_V.forEach((v, i) => OUT.forEach((o, j) => {
+    if (v === null || o === null) return;
+    const wv = hash(i * 9.1 + j * 3.7) * 2 - 1;
+    finLinks.push({ path: el('path', { d: `M ${NX0 + 24} ${NY(i)} C ${NX0 + 240} ${NY(i)} ${NX1 - 240} ${NY(j)} ${NX1 - 24} ${NY(j)}`, fill: 'none', stroke: wv > 0 ? C.amber : '#3b82f6', 'stroke-width': 1.5 + Math.abs(wv) * 2, opacity: 0.35 }, FIN), i, j, wv });
+  }));
+  const finPulses = finLinks.filter((_, k) => k % 3 === 0).map(l => ({ l, d: el('circle', { r: 6, fill: C.teal, filter: 'url(#glow)' }, FIN) }));
+  const inNodes = IN_V.map((v, i) => {
+    if (v === null) return { g: txt(FIN, NX0, NY(i) + 4, '⋮', { size: 46, weight: 800, fill: C.dim }), dots: true };
+    const n = neuron(FIN, 22, { color: C.cyan }); move(n.g, NX0, NY(i));
+    const num = txt(FIN, NX0 - 44, NY(i) + 2, fmt(v, 1), { size: 26, weight: 700, mono: true, fill: valColor(v) === '#13202c' ? C.ink : C.cyan, anchor: 'end' });
+    return { ...n, num };
+  });
+  const outNodes = OUT.map((o, j) => {
+    if (o === null) return { g: txt(FIN, NX1, NY(j) + 4, '⋮', { size: 46, weight: 800, fill: C.dim }), dots: true };
+    const n = neuron(FIN, 22, { color: C.teal }); move(n.g, NX1, NY(j));
+    const word = tile(FIN, o.w, { size: 26, mono: true, color: C.teal }); move(word.g, NX1 + 48 + word.w / 2, NY(j));
+    const bar = rect(FIN, NX1 + 150, NY(j) - 14, 0, 28, { r: 8, fill: C.teal, stroke: 'none' });
+    const sc = txt(FIN, NX1 + 166, NY(j) + 2, '', { size: 26, weight: 800, mono: true, fill: C.ink, anchor: 'start' });
+    return { ...n, word, bar, sc, o };
+  });
+  const inLab = txt(FIN, NX0, 110, 'input', { size: 30, weight: 800, fill: C.cyan, ls: '0.1em' });
+  const inCount = txt(FIN, NX0, 150, '', { size: 26, weight: 700, fill: C.dim });
+  const outLab = txt(FIN, NX1 + 120, 110, 'output', { size: 30, weight: 800, fill: C.teal, ls: '0.1em' });
+  const outCount = txt(FIN, NX1 + 120, 150, '', { size: 26, weight: 700, fill: C.dim });
+  const finLift = el('path', { d: '', fill: 'none', stroke: C.cyan, 'stroke-width': 4, 'stroke-dasharray': '6 8', opacity: 0.7 }, FIN);
+  const finSlot = pill(FIN, '← next token', { size: 26, color: C.teal });
 
   return function update(t) {
     // ================= A. tower =================
@@ -450,6 +481,10 @@ export function createS5(root, cue) {
       show(stF, 0.4 + 0.6 * Math.max(p(t, T.after + 0.8, 0.6) * (1 - p(t, T.mixes - 0.2, 0.3)), vis(t, T.processes - 0.2, T.together + 3, 0.3, 0.4)));
       aArcs.forEach((ar, i) => set(ar, { opacity: 0.25 + 0.4 * (0.5 + 0.5 * Math.sin(t * 4 + i)) }));
       ffNodes.forEach((n, i) => set(n.n.core, { opacity: 0.6 * (0.5 + 0.5 * Math.sin(t * 5 - n.ci * 1.5 + i)) }));
+      // numbers in → numbers out, like the Part 02 network
+      const tok = Math.floor(Math.max(0, t - T.after) / 1.6);
+      ffIn.forEach((tx, i) => set(tx, { text: fmt(hash(tok * 5.3 + i) * 2 - 1, 1) }));
+      ffOut.forEach((tx, i) => set(tx, { text: fmt(hash(tok * 7.1 + i + 40) * 2 - 1, 1), opacity: clamp(((t - T.after) % 1.6) / 0.5) }));
       set(blkFrame, { 'stroke-width': 3 + 4 * p(t, T.together, 0.5) });
       show(blkTitle, p(t, T.together - 0.2, 0.5));
       draw(blkArrow, p(t, T.after + 0.6, 0.6));
@@ -480,18 +515,55 @@ export function createS5(root, cue) {
     const pL = p(t, T.finally - 0.3, 0.6);
     show(FIN, pL);
     if (pL > 0) {
-      const fx = rowX(finRow, 520, 14);
-      finRow.forEach((f, i) => { move(f.g, fx[i], 860); });
-      set(finRow[4].glow, { opacity: 0.4 * vis(t, T.finally, T.vocab) });
-      move(finVec.g, fx[4], 560); show(finVec.g, p(t, T.finally + 0.6, 0.5)); finVec.setVals(vecVals(5634, 8), p(t, T.finally + 0.6, 1));
-      vocabCloud.forEach((v, i) => {
-        const x = 1000 + hash(i * 3) * 820, y = 160 + hash(i * 7 + 1) * 760;
-        move(v, x, y); show(v, vis(t, T.vocab - 0.4, T.scores, 0.6, 0.8) * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(t * 6 + i))));
+      const fx = rowX(finRow, 300, 10);
+      finRow.forEach((f, i) => { move(f.g, fx[i], 900); });
+      set(finRow[4].glow, { opacity: 0.45 * vis(t, T.finally, T.compared + 1) });
+      set(finLift, { d: `M ${fx[4]} 860 C ${fx[4]} 700 ${NX0 - 160} ${NY(7)} ${NX0 - 110} ${NY(7)}` });
+      show(finLift, vis(t, T.finally + 0.2, T.scores, 0.3, 0.5)); draw(finLift, p(t, T.finally + 0.2, 0.6));
+      // input layer: the last token's vector, one number per node
+      const inK = p(t, T.finally + 0.6, 1.4);
+      inNodes.forEach((n, i) => {
+        const k = clamp(inK * IN_V.length - (IN_V.length - 1 - i));
+        show(n.g, k); if (n.num) { show(n.num, k); set(n.core, { opacity: 0.2 + 0.6 * Math.abs(IN_V[i]) * k }); }
       });
-      move(finBars.g, 1080, 340);
-      show(finBars.g, p(t, T.vocab + 1.2, 0.6));
-      finBars.set(p(t, T.vocab + 1.4, 1.4), 0, p(t, T.scores, 0.6));
-      move(finSlot.g, fx[4] + 220, 860); show(finSlot.g, p(t, T.scores, 0.5));
+      show(inLab, p(t, T.finally + 0.6, 0.4));
+      set(inCount, { text: `${Math.round(2880 * p(t, T.finally + 1.0, 1.6, easeOut)).toLocaleString('en-US')} numbers` });
+      show(inCount, p(t, T.finally + 1.0, 0.4));
+      // connections
+      const linkK = p(t, T.compared, 1.2);
+      finLinks.forEach((l, k) => { draw(l.path, clamp(linkK * 1.5 - (k % 7) * 0.07)); });
+      // output layer: one node per vocabulary token
+      const outK = p(t, T.vocab - 0.2, 1.6);
+      outNodes.forEach((n, j) => {
+        const k = clamp(outK * OUT.length - j);
+        show(n.g, k);
+        if (n.word) { show(n.word.g, k); show(n.bar, k); show(n.sc, k); }
+      });
+      show(outLab, p(t, T.vocab - 0.2, 0.4));
+      set(outCount, { text: `${Math.round(201088 * p(t, T.vocab + 0.2, 2.2, easeOut)).toLocaleString('en-US')} tokens` });
+      show(outCount, p(t, T.vocab + 0.2, 0.4));
+      // signal flows, scores appear
+      const flow = vis(t, T.producing - 0.6, T.scores + 1.5, 0.3, 0.6);
+      finPulses.forEach(({ l, d }, k) => {
+        const f = ((t - T.producing) * 0.9 + hash(k) ) % 1;
+        const pt = pointOn(l.path, f < 0 ? f + 1 : f);
+        set(d, { cx: pt.x, cy: pt.y }); show(d, flow * 0.9);
+      });
+      const scK = p(t, T.producing + 0.3, 1.0);
+      const pcK = p(t, T.scores, 0.8);
+      outNodes.forEach(n => {
+        if (!n.o) return;
+        const raw = n.o.s;
+        set(n.sc, { text: scK <= 0 ? '' : pcK < 0.5 ? (raw >= 0 ? '+' : '') + fmt(raw * scK, 1) : n.o.pc });
+        const pcv = parseFloat(n.o.pc) / 100;
+        set(n.bar, { width: Math.max(0, lerp(Math.max(0, raw) * 14 * scK, pcv * 380, pcK)) });
+        set(n.sc, { x: NX1 + 166 + Math.max(0, lerp(Math.max(0, raw) * 14 * scK, pcv * 380, pcK)) });
+        set(n.core, { opacity: 0.1 + 0.8 * clamp(raw / 7.1) * scK });
+        const isMat = n.o.w === 'mat';
+        set(n.word.glow, { opacity: isMat ? 0.45 * pcK : 0 });
+        show(n.word.g, clamp(outK * OUT.length - OUT.indexOf(n.o)) * (isMat ? 1 : lerp(1, 0.55, pcK)));
+      });
+      move(finSlot.g, NX1 + 560, NY(2)); show(finSlot.g, p(t, T.scores + 0.6, 0.5));
     }
   };
 }

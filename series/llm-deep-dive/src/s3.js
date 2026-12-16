@@ -81,7 +81,7 @@ export function createS3(root, cue) {
   const a = (s, after) => cue.at(s, after);
   const T = {
     where: a('So where does'), nobody: a('Nobody writes'), learned: a('It is learned from text'), counting: a('simple counting'),
-    bpe: a('One popular version'), byte: a('Byte Pair Encoding'),
+    bpe: a('One popular version'), byte: a('Byte Pair Encoding'), pair: a('Pair Encoding'), enc: a('Encoding or BPE'), orBpe: a('or BPE'),
     tiny: a("Let's train a tiny"), lettersUse: a("We'll use letters"), bytes: a('called bytes'), same: a('the idea is the same'),
     four: a('Our whole training text'), play: a('"play", "playing"'), split: a('We start by splitting'),
     count: a('Now we count every'), pl4: a('"p" next to "l" appears'), soDoes: a('So does "l"'),
@@ -124,9 +124,9 @@ export function createS3(root, cue) {
   // title from merging tiles
   const TITLE = g(root);
   const tWords = ['Byte', 'Pair', 'Encoding'];
-  const tLetters = tWords.map(w => w.split('').map((c, i) => tile(TITLE, c, { size: 46, w: 58, color: '#7f97a8', mono: true })));
-  const tWhole = tWords.map((w, i) => tile(TITLE, w, { size: 52, ci: i + 1 }));
-  const bpeBadge = pill(TITLE, 'BPE', { size: 60, color: C.amber, weight: 800 });
+  const tWhole = tWords.map((w, i) => tile(TITLE, w, { size: 56, ci: i + 1 }));
+  const tInit = tWords.map((w, i) => tile(TITLE, w[0], { size: 72, w: 104, ci: i + 1 }));
+  const bpeHalo = rect(TITLE, -200, -80, 400, 160, { r: 50, fill: 'none', stroke: C.amber, sw: 4, attrs: { filter: 'url(#glow)' } });
 
   // ======== letters vs bytes ========
   const BYTE = g(root);
@@ -266,26 +266,26 @@ export function createS3(root, cue) {
     const pT = vis(t, T.bpe - 0.2, T.tiny + 0.2, 0.5, 0.6);
     show(TITLE, pT);
     if (pT > 0) {
-      const mk = p(t, T.byte + 0.3, 1.6);
-      let tw = 0; const gapW = 60;
+      // three word tokens appear as they are spoken, then each collapses to its first letter: B · P · E
+      const gapW = 40;
       const wholeW = tWhole.map(x => x.w);
-      const totalW = wholeW.reduce((s, w) => s + w, 0) + gapW * 2;
+      const totalW = wholeW.reduce((s2, w) => s2 + w, 0) + gapW * 2;
       let x = 960 - totalW / 2;
+      const say = [T.byte, T.pair, T.enc];
+      const col = p(t, T.orBpe - 0.1, 0.7, easeIO);
+      const join = p(t, T.orBpe + 0.5, 0.8, easeOut);
       tWords.forEach((w, wi) => {
         const cx = x + wholeW[wi] / 2;
-        const lx0 = cx - (w.length - 1) * 34;
-        tLetters[wi].forEach((lt, li) => {
-          const k = clamp(mk * 1.4 - wi * 0.2);
-          move(lt.g, lerp(lx0 + li * 68, cx, easeIO(k)), 480);
-          show(lt.g, 1 - clamp((k - 0.6) * 3));
-        });
-        const k2 = clamp(mk * 1.4 - wi * 0.2);
-        move(tWhole[wi].g, cx, 480, lerp(0.6, 1, easeBack(clamp((k2 - 0.6) * 2.5))));
-        show(tWhole[wi].g, clamp((k2 - 0.6) * 3));
+        const inK = p(t, say[wi] - 0.15, 0.45, easeBack);
+        set(tWhole[wi].g, { transform: `translate(${cx} 480) scale(${Math.max(0.01, lerp(0.6, 1, inK) * (1 - col))} ${Math.max(0.01, lerp(0.6, 1, inK))})` });
+        show(tWhole[wi].g, p(t, say[wi] - 0.15, 0.3) * (1 - clamp(col * 1.6)));
+        const fx = 960 + (wi - 1) * 116;
+        move(tInit[wi].g, lerp(cx, fx, join), 480, lerp(0.7, 1, clamp(col * 1.3)));
+        show(tInit[wi].g, clamp(col * 2 - 0.5));
+        set(tInit[wi].glow, { opacity: 0.35 * vis(t, T.orBpe + 1.1, T.tiny, 0.3, 0.4) });
         x += wholeW[wi] + gapW;
       });
-      show(bpeBadge.g, p(t, T.byte + 2.4, 0.5));
-      move(bpeBadge.g, 960, 640, lerp(0.6, 1, p(t, T.byte + 2.4, 0.6, easeBack)));
+      set(bpeHalo, { transform: 'translate(960 480)' }); show(bpeHalo, p(t, T.orBpe + 1.1, 0.4)); draw(bpeHalo, p(t, T.orBpe + 1.1, 0.7));
     }
     // ---------- letters vs bytes ----------
     const pB = vis(t, T.lettersUse - 0.3, T.four - 0.2, 0.5, 0.6);
