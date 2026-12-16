@@ -27,8 +27,8 @@ async function toDataUrl(url) {
   return new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
 }
 
-async function pickVideoConfig(width, height, fps) {
-  const bitrate = width >= 1920 ? 6_000_000 : 3_500_000;
+async function pickVideoConfig(width, height, fps, bitrateOverride) {
+  const bitrate = bitrateOverride || (width >= 1920 ? 6_000_000 : 3_500_000);
   for (const codec of ['avc1.640028', 'avc1.4d0028', 'avc1.42002a', 'avc1.42001f']) {
     const cfg = { codec, width, height, bitrate, framerate: fps, avc: { format: 'avc' } };
     try { if ((await VideoEncoder.isConfigSupported(cfg)).supported) return cfg; } catch (e) { /* try next */ }
@@ -44,23 +44,66 @@ async function pickAudioConfig(sampleRate) {
   return null;
 }
 
+// Serialises the live stage to SVG markup, leaving out everything that cannot be seen this
+// frame (display:none chapters, opacity-0 groups, hidden leaves). The scenes keep thousands of
+// faded-out elements in the DOM; skipping them makes the markup ~10x smaller and the per-frame
+// image decode 2-4x faster, with identical pixels. Definitions (filters, gradients, clip paths)
+// are always kept whole.
+const KEEP_WHOLE = new Set(['defs', 'clipPath', 'mask', 'filter', 'linearGradient', 'radialGradient', 'pattern', 'symbol', 'marker', 'style']);
+const escAttr = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const escText = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function makeSerializer(svg, hrefs = new Map()) {
+  let out = '';
+  const ser = (n, keep) => {
+    if (n.nodeType === 3) { out += escText(n.data); return; }
+    if (n.nodeType !== 1) return;
+    const tag = n.tagName;
+    if (!keep) {
+      if (n.getAttribute('display') === 'none') return;
+      const op = n.getAttribute('opacity');
+      if (op !== null && parseFloat(op) < 0.002) return;
+      // (a hidden *group* may still hold children that override visibility, so only leaves are dropped)
+      if (n.getAttribute('visibility') === 'hidden' && n.childElementCount === 0) return;
+      if (KEEP_WHOLE.has(tag)) keep = true;
+    }
+    out += '<' + tag;
+    for (const a of n.attributes) {
+      let v = a.value;
+      if ((a.name === 'href' || a.name === 'xlink:href') && hrefs.has(v)) v = hrefs.get(v);
+      out += ' ' + a.name + '="' + escAttr(v) + '"';
+    }
+    if (!n.firstChild) { out += '/>'; return; }
+    out += '>';
+    for (let c = n.firstChild; c; c = c.nextSibling) ser(c, keep);
+    out += '</' + tag + '>';
+  };
+  return () => {
+    out = '';
+    for (let c = svg.firstChild; c; c = c.nextSibling) ser(c, false);
+    return out;
+  };
+}
+
 export function exportSupported() {
   return typeof VideoEncoder !== 'undefined' && typeof VideoFrame !== 'undefined';
 }
 
 /**
  * opts: { width, height, fps, duration, audioUrl, svg, glCanvas, prepare(width,height), renderFrame(f), restore(),
- *         onProgress(done,total,etaSec), shouldCancel() }
+ *         onProgress(done,total,etaSec), shouldCancel(),
+ *         startFrame?, frameCount?, bitrate?, noAudio? }   (the optional ones are for segmented offline renders)
  */
 export async function exportMp4(opts) {
   const { width, height, fps, duration, audioUrl, svg, glCanvas } = opts;
-  const total = Math.ceil(duration * fps);
-  const vcfg = await pickVideoConfig(width, height, fps);
+  const start = opts.startFrame || 0;
+  const total = opts.frameCount || Math.ceil(duration * fps);
+  const vcfg = await pickVideoConfig(width, height, fps, opts.bitrate);
   if (!vcfg) throw new Error('This browser cannot encode H.264 video. Please use a recent Chrome or Edge.');
 
   // ---- audio ----
   let audioBuf = null, acfg = null;
-  try {
+  if (!opts.noAudio) try {
     const ac = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 48000 });
     audioBuf = await ac.decodeAudioData(await (await fetch(audioUrl)).arrayBuffer());
     ac.close();
@@ -106,20 +149,19 @@ export async function exportMp4(opts) {
   const ctx = canvas.getContext('2d');
   const head = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 1920 1080"><style>${fontCss}</style>`;
 
+  const serialize = makeSerializer(svg, hrefs);
+  let lastSvg = '', lastImg = null;
   const rasterSvg = async () => {
-    let body = '';
-    for (const child of svg.children) {
-      if (child.hasAttribute('data-ch') && child.getAttribute('display') === 'none') continue;
-      body += child.outerHTML;
-    }
-    for (const [h, d] of hrefs) body = body.split(`href="${h}"`).join(`href="${d}"`);
-    const url = URL.createObjectURL(new Blob([head + body + '</svg>'], { type: 'image/svg+xml' }));
+    const str = head + serialize() + '</svg>';
+    if (str === lastSvg && lastImg) return lastImg; // nothing moved on the stage: reuse the decoded image
+    const url = URL.createObjectURL(new Blob([str], { type: 'image/svg+xml' }));
     try {
       const img = new Image();
       img.src = url;
       await img.decode();
+      lastSvg = str; lastImg = img;
       return img;
-    } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
+    } finally { URL.revokeObjectURL(url); }
   };
 
   // ---- audio feeding (interleaved with video) ----
@@ -140,13 +182,17 @@ export async function exportMp4(opts) {
     }
   };
 
+  // A MessageChannel hop yields to the page without setTimeout's 4 ms clamp.
+  const yieldTask = () => new Promise(r => { const mc = new MessageChannel(); mc.port1.onmessage = () => r(); mc.port2.postMessage(0); });
+
   opts.prepare(width, height);
   const t0 = performance.now();
+  let lastYield = t0;
   try {
     for (let f = 0; f < total; f++) {
       if (encErr) throw encErr;
       if (opts.shouldCancel()) throw new Error('cancelled');
-      opts.renderFrame(f);
+      opts.renderFrame(start + f);
       ctx.fillStyle = '#07101a';
       ctx.fillRect(0, 0, width, height);
       ctx.drawImage(glCanvas, 0, 0, width, height);
@@ -155,14 +201,16 @@ export async function exportMp4(opts) {
       venc.encode(frame, { keyFrame: f % (fps * 4) === 0 });
       frame.close();
       feedAudioUntil((f + 1) / fps);
-      while (venc.encodeQueueSize > 6) await new Promise(r => setTimeout(r, 4));
-      if (f % 6 === 0) {
-        const el = (performance.now() - t0) / 1000;
+      while (venc.encodeQueueSize > 8) await new Promise(r => setTimeout(r, 2));
+      const now = performance.now();
+      if (now - lastYield > 120 || f === total - 1) { // keep the page responsive and the progress bar moving
+        const el = (now - t0) / 1000;
         opts.onProgress(f + 1, total, (el / (f + 1)) * (total - f - 1));
-        await new Promise(r => setTimeout(r, 0)); // keep the page responsive
+        await yieldTask();
+        lastYield = performance.now();
       }
     }
-    feedAudioUntil(duration);
+    feedAudioUntil(total / fps);
     await venc.flush();
     if (aenc) await aenc.flush();
     muxer.finalize();

@@ -7,3 +7,4 @@ renders/
 .env.*
 !.env.example
 __pycache__/
+out/
