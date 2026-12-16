@@ -246,7 +246,12 @@ const dlStatus = document.querySelector('#download-status');
 const dlBar = document.querySelector('#download-bar');
 const dlCancel = document.querySelector('#download-cancel');
 let cancelExport = false;
-const testSeconds = Number(new URLSearchParams(location.search).get('exportSeconds')) || 0; // QA: export a short clip
+const qs = new URLSearchParams(location.search);
+const testSeconds = Number(qs.get('exportSeconds')) || 0; // QA: export a short clip
+// Offline segmented render (scripts/render-llm-deep-dive-mp4.cjs): ?exportStart=<frame>&exportFrames=<n>&exportBitrate=<bps>
+const segStart = Number(qs.get('exportStart')) || 0;
+const segFrames = Number(qs.get('exportFrames')) || 0;
+const segBitrate = Number(qs.get('exportBitrate')) || 0;
 if (!exportSupported()) {
   dlButton.disabled = true;
   dlStatus.textContent = 'MP4 export needs a browser with WebCodecs (recent Chrome or Edge on desktop or Android).';
@@ -264,7 +269,8 @@ dlButton.addEventListener('click', async () => {
     const res = await exportMp4({
       width: w, height: h, fps: FPS, duration: testSeconds || FILM_DURATION,
       audioUrl: audio.currentSrc || audio.src, svg, glCanvas: canvas,
-      fileName: `inside-a-language-model-${h}p.mp4`, preferDisk: !testSeconds,
+      fileName: `inside-a-language-model-${h}p.mp4`, preferDisk: !testSeconds && !segFrames,
+      ...(segFrames ? { startFrame: segStart, frameCount: segFrames, bitrate: segBitrate || undefined, noAudio: true } : {}),
       prepare: (W2, H2) => { renderer.setPixelRatio(1); renderer.setSize(W2, H2, false); },
       restore: () => { exporting = false; resizeWebGL(); },
       renderFrame: f => renderFilm(f / FPS, true),

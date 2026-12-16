@@ -19,6 +19,13 @@ To preview it, run `npm run dev` from the repository root and open `/series/llm-
 - The section rail jumps to each section.
 - Captions show below the frame, not inside it.
 - The **Download MP4** panel renders the whole film in the browser (WebCodecs + mp4-muxer), as in Part 02.
+  Each frame's SVG is serialised without the elements that are invisible in that frame (display:none,
+  opacity 0, hidden leaves), which makes the markup ~14x smaller and the export about 2x faster;
+  frames whose stage did not change reuse the previous decoded image (about 1 in 5 frames).
+- **Offline render (no open tab):** with the dev server running, `node scripts/render-llm-deep-dive-mp4.cjs`
+  drives the same exporter in headless Chromium, renders the film in parallel segments
+  (`?exportStart=&exportFrames=&exportBitrate=`), then joins them with ffmpeg (x264 CRF 18) and muxes
+  `film-mix.mp3`. Options: `--jobs`, `--segments`, `--out`, `--crf`, `--frames` (test with the first N frames).
 
 ## Audio pipeline
 
