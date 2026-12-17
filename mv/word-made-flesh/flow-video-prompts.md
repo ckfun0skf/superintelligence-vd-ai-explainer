@@ -1,0 +1,248 @@
+# Word Made Flesh：Google Flow MV 鏡頭 prompt
+
+首歌用 Google Flow Music 整，MV 畫面就用 **Google Flow**（Veo 模型）逐個鏡頭生成，最後喺剪片軟件（CapCut、DaVinci Resolve、Premiere 都得）跟住首歌剪埋一齊。
+
+下面嘅時間係**計劃中**嘅歌曲時間。首歌真正生成出嚟之後，時間一定會有少少唔同，到時再按實際時間調整。
+
+---
+
+## 0. 開始之前：先整「Ingredients」參考圖
+
+Flow 嘅 Ingredients 功能可以放參考圖，令每個鏡頭入面嘅人物、地方保持一致（每個鏡頭最多 3 個主體、地方或物件，另加一個風格）。先喺 Flow 用圖片模型生成以下幾張圖，揀最好嗰張儲起，之後每個相關鏡頭都加返入去。
+
+**I-1 Mary**
+```
+Portrait of a young Middle Eastern woman in her late teens in first-century Judea, wearing a simple undyed wool robe and a soft faded-blue head covering, gentle and tired but peaceful expression, warm candlelight from the side, dark background, cinematic 35mm film look, shallow depth of field.
+```
+
+**I-2 Baby**
+```
+A newborn baby wrapped snugly in plain linen swaddling cloths, sleeping peacefully on straw in a rough wooden manger, warm golden oil-lamp light, soft shadows, cinematic 35mm film look, shallow depth of field.
+```
+
+**I-3 Stable**
+```
+Interior of a small rough-stone cave stable in ancient Bethlehem at night, a wooden manger filled with straw in the center, two small clay oil lamps, a donkey and an ox resting in the shadows, warm amber light against deep blue darkness, cinematic wide shot, 35mm film look.
+```
+
+**I-4 Modern city**
+```
+A vast modern megacity at night in light rain, glass skyscrapers glowing cold blue and teal, construction cranes on the tallest towers, wet reflective streets, cinematic wide shot, 35mm film look.
+```
+
+**I-5 Style**（風格參考：一張冷暖對比嘅圖）
+```
+A single warm golden light glowing in a vast cold blue night, cinematic color grading with deep teal shadows and candle-gold highlights, soft film grain, reverent and quiet mood.
+```
+
+---
+
+## 1. 寫 prompt 嘅規則
+
+- **一個鏡頭只做一件事**：一個主體加一個動作，鏡頭郁法要慢。抒情歌用慢鏡最好睇。
+- **次序**：主體 → 動作 → 場景 → 鏡頭角度同郁法 → 光線同色調 → 風格。
+- **人臉少啲 close-up**：多用背光剪影、手部、背面同遠景。咁樣人物比較容易保持一致，亦唔容易出現怪異嘅面。
+- **唔好叫 Veo 生成文字**：AI 生成嘅字通常會變成亂碼。片頭 hook、經文、AI 對話框，全部喺剪片軟件自己加。
+- **聲音**：Veo 會連埋聲音一齊生成。剪片時將所有 clip 靜音，淨係用首歌。prompt 入面寫 `No dialogue` 避免啲人物開口講嘢。
+- **每個鏡頭生成 2 至 4 個版本**，揀最好嗰個。
+- **長度**：Veo 每個 clip 通常係 4、6 或者 8 秒。想長啲就用 Flow 嘅 Extend 功能延長。
+- **剪接點**：72 BPM 嘅話，一拍大約 0.83 秒，兩小節大約 6.7 秒。所以一個 6 至 8 秒嘅鏡頭啱啱好夾兩小節。喺鼓聲或者重拍位剪接會最順。
+- **畫面比例**：16:9。另外每個鏡頭盡量留少少位，方便之後裁成 9:16 做 Shorts。
+- **總長**：下面 32 個鏡頭加埋大約 3 分 10 秒，比首歌長少少。剪片時有啲鏡頭剪短到 4 至 5 秒就啱。
+
+---
+
+## 2. 鏡頭表
+
+每條 prompt 都已經包埋風格描述，可以直接貼。方括號入面係建議加入嘅 Ingredients。
+
+### Intro（計劃 0:00–0:10）
+
+**S01｜6 秒｜宇宙**
+```
+A slow, steady forward push through a vast nebula of deep blue and violet gas filled with countless distant stars, the camera drifting gently deeper into space. Cinematic, awe-filled, soft film grain, deep blue palette. No text, no dialogue.
+```
+
+**S02｜4 秒｜一粒星亮起**
+```
+In a dark starfield, one distant star slowly brightens into a brilliant warm golden point of light with soft rays, while the camera keeps drifting toward it. Cinematic, deep blue space with a single gold highlight, soft film grain. No text, no dialogue.
+```
+> 剪片時喺 S01 至 S02 上面打字：*We're racing to build a superintelligence. 2,000 years ago, the greatest Mind chose to become small.*
+
+### Verse 1（計劃 0:10–0:40）
+歌詞：*Before the stars had names… fell quiet in a manger with tears in newborn eyes.*
+
+**S03｜6 秒｜第一道光**
+```
+Total darkness, then a thin line of golden light slowly spreads across the horizon, revealing the curve of an ocean planet at the first dawn of creation. Slow, majestic, extreme wide shot from space, warm gold against deep blue, cinematic film look. No text, no dialogue.
+```
+
+**S04｜6 秒｜海浪**（對應 *The voice that spoke the oceans*）
+```
+Huge ocean waves rolling in slow motion under the first light of sunrise, sea spray glowing gold, low camera angle just above the water moving slowly forward. Cinematic, powerful yet peaceful, teal and gold palette, 35mm film look. No text, no dialogue.
+```
+
+**S05｜6 秒｜日出**（對應 *told the morning where to rise*）
+```
+Time-lapse of the sun rising over rolling desert hills of ancient Judea, long shadows racing across the land, a few olive trees in the foreground. Static wide shot, warm golden light, cinematic 35mm film look. No text, no dialogue.
+```
+
+**S06｜6 秒｜伯利恆夜景** [I-5]
+```
+Aerial night shot slowly descending toward a small ancient stone village of Bethlehem on a hillside, tiny oil lamps glowing in a few windows, one brilliant golden star shining in the deep blue sky above. Quiet, peaceful, cinematic film look, cold blue night with warm gold points of light. No text, no dialogue.
+```
+
+**S07｜6 秒｜馬槽** [I-3]
+```
+Inside a rough-stone stable at night, close-up of a single clay oil lamp flame flickering, then the camera slowly pans right to reveal a wooden manger filled with straw. Warm amber candlelight against deep blue shadows, shallow depth of field, cinematic 35mm film look. No text, no dialogue.
+```
+
+### Chorus 1（計劃 0:40–1:08）
+歌詞：*Word made flesh, heaven in a breath, the hands that hung the stars now reach for Mary's face…*
+
+**S08｜6 秒｜BB 隻手** [I-2, I-3]
+```
+Extreme close-up of a newborn baby's tiny hand slowly opening and closing, resting on plain linen swaddling cloths in a straw-filled wooden manger, soft golden oil-lamp light. Very slow camera push-in, shallow depth of field, tender and reverent, cinematic 35mm film look. No text, no dialogue.
+```
+
+**S09｜6 秒｜Mary 抱起 BB**（剪影） [I-1, I-2, I-3]
+```
+A young mother in a simple robe and soft blue head covering gently lifts a swaddled newborn close to her face, seen in silhouette with warm candlelight behind her creating a golden rim light. Slow orbiting camera, peaceful and intimate, deep blue shadows with gold highlights, cinematic film look. No text, no dialogue.
+```
+
+**S10｜6 秒｜手掂到面**（對應 *now reach for Mary's face*） [I-1, I-2]
+```
+Close-up in soft focus: a newborn's tiny hand reaches up and gently touches his young mother's cheek in warm candlelight, her face mostly in shadow. Very slow camera movement, shallow depth of field, tender, cinematic 35mm film look. No text, no dialogue.
+```
+
+**S11｜8 秒｜馬槽外面** [I-3, I-5]
+```
+Exterior of a small stone stable on a hillside at night, warm golden light spilling softly from its doorway onto the ground, a single brilliant star high in the deep blue sky above. The camera slowly pulls back and rises, revealing how small and quiet the stable is. Cinematic, reverent, 35mm film look. No text, no dialogue.
+```
+
+### Verse 2（計劃 1:08–1:36）
+歌詞：*We build our towers higher, we teach machines to think and speak…*
+
+**S12｜6 秒｜高樓** [I-4]
+```
+Aerial shot rising alongside glowing glass skyscrapers of a vast modern megacity at night in light rain, construction cranes building the tallest tower even higher. Cold blue and teal palette, cinematic, epic scale, 35mm film look. No text, no dialogue.
+```
+
+**S13｜6 秒｜數據中心**（對應 *teach machines to think and speak*）
+```
+A slow dolly forward down an endless data center corridor, rows of server racks with blinking blue and white lights stretching into the distance, cool haze in the air. Cold blue palette, symmetrical composition, cinematic film look. No text, no dialogue.
+```
+
+**S14｜6 秒｜神經網絡**（對應 *chase a power with no end*）
+```
+An abstract glowing neural network made of thin blue light lines and nodes, pulses of data racing through it as it grows larger and more complex, the camera slowly pulling back to reveal its enormous scale in dark space. Cold blue and cyan, cinematic, slightly ominous. No text, no dialogue.
+```
+
+**S15｜6 秒｜城市入面一個人**（對應 *call the humble weak*） [I-4]
+```
+On a crowded rainy city street at night, everyone walks past looking down at glowing phones while one person stops and slowly looks up toward the sky, faces lit cold blue by screens. Slow push-in, shallow depth of field, cinematic 35mm film look. No text, no dialogue.
+```
+
+**S16｜6 秒｜王座變馬槽**（對應 *chose a cradle, not a throne*）
+用 Flow 嘅 **Frames to video**：先生成兩張圖，一張係金色王座做開頭幀，一張係馬槽（I-3）做結尾幀。
+```
+The camera slowly moves forward as a grand empty golden throne in a vast dark hall fades and transforms into a simple wooden manger filled with straw in a humble stone stable, lit by a single warm oil lamp. Smooth, dreamlike transition, cinematic film look. No text, no dialogue.
+```
+
+**S17｜6 秒｜行向遠處嘅光**（對應 *You came to bring us home*）
+```
+Seen from behind, a lone person walks away from the cold blue glow of a rainy city toward a single warm golden light on a distant dark hill. Slow tracking shot, cinematic wide shot, teal and gold contrast, 35mm film look. No text, no dialogue.
+```
+
+### Chorus 2（計劃 1:36–2:02）
+
+**S18｜6 秒｜數據變星光**
+```
+Streams of glowing blue data particles flowing across a night sky slowly change color and soften into drifting warm golden specks of starlight falling gently downward. Slow camera tilt down, magical and peaceful, blue to gold transition, cinematic film look. No text, no dialogue.
+```
+
+**S19｜6 秒｜星光落向伯利恆** [I-5]
+```
+Gentle golden specks of light drift down over the flat stone rooftops of an ancient village at night toward a small stable glowing with warm light. Slow descending crane shot, deep blue night with gold highlights, cinematic 35mm film look. No text, no dialogue.
+```
+
+**S20｜6 秒｜Mary 同 Joseph**（剪影） [I-1, I-2, I-3]
+```
+Inside a stone stable, a young mother gently rocks her swaddled newborn in her arms, while the silhouette of a man in a simple robe stands quietly in the doorway watching over them. Warm oil-lamp light, deep shadows, static wide shot, peaceful, cinematic film look. No text, no dialogue.
+```
+
+**S21｜6 秒｜燭火**（對應 *Oh, Light from Light*）
+```
+Extreme close-up of a small oil lamp flame in slow motion, glowing brighter and brighter, with a blurred manger and straw softly visible behind it. Warm gold light, shallow depth of field, reverent, cinematic macro shot. No text, no dialogue.
+```
+
+### Bridge（計劃 2:02–2:22）
+歌詞：*Who could have predicted a King on a bed of hay?… Emmanuel, God with us.*
+
+**S22｜6 秒｜牧羊人**
+```
+Shepherds in simple wool cloaks on a dark hillside at night, their sheep around a small campfire, slowly look up in awe as a soft column of white-gold light breaks through the clouds above them. Low angle, slow push-in, cinematic, deep blue night with warm firelight. No text, no dialogue.
+```
+
+**S23｜約 4 秒｜AI 對話框**（對應 *Who could have predicted*）
+**呢個鏡頭唔好用 Veo 生成。** 用剪片軟件自己整：黑色背景、一個簡單嘅 AI 對話框，打出 *Who could have predicted…?*，個游標閃兩下，然後成個畫面溶入 S24 嘅星光。
+
+**S24｜6 秒｜屏幕溶成星光**
+```
+A dark glowing screen slowly dissolves into thousands of tiny golden particles that drift upward and gather into a single brilliant star above a quiet ancient village at night. Slow camera tilt up, magical, blue to gold, cinematic film look. No text, no dialogue.
+```
+
+**S25｜6 秒｜熟睡嘅 BB**（對應 *Emmanuel*） [I-2, I-3]
+```
+A slow push-in toward a swaddled newborn sleeping peacefully in a straw-filled wooden manger, the warm light around him gradually growing brighter and more golden. Shallow depth of field, reverent, cinematic 35mm film look. No text, no dialogue.
+```
+
+### Final Chorus（計劃 2:22–2:50）
+
+**S26｜6 秒｜天使詩班**
+```
+The night sky above an ancient village fills with countless radiant figures made of white-gold light, arranged in vast rising tiers like a cathedral in the clouds. The camera tilts up slowly to reveal their enormous scale. Epic, glorious, cinematic, gold and deep blue. No text, no dialogue.
+```
+
+**S27｜6 秒｜牧羊人跪低** [I-3]
+```
+Shepherds kneel at the doorway of a small stone stable, warm golden light from inside falling across their amazed faces and rough cloaks. Slow push-in, low angle, reverent, cinematic 35mm film look. No text, no dialogue.
+```
+
+**S28｜6 秒｜舉起 BB**（剪影） [I-1, I-2]
+```
+In silhouette, a young mother gently raises her swaddled newborn toward a beam of golden light shining down through the stable roof, dust and light rays all around. Slow orbiting camera, majestic yet tender, warm gold against deep shadow, cinematic film look. No text, no dialogue.
+```
+
+**S29｜8 秒｜由馬槽拉上宇宙**（對應 *the greatest Mind that's ever been*，可以用 Extend 延長）
+```
+An epic continuous pull-back: starting just above a glowing stable, the camera rises over the rooftops of Bethlehem, above the clouds, and up to the curve of the Earth at night, with one brilliant golden star shining over the tiny point of light below. Breathtaking, cinematic, deep blue and gold. No text, no dialogue.
+```
+
+**S30｜6 秒｜城市嘅人望向星**（對應 *became a child for me*） [I-4]
+```
+On a rainy modern city street at night, people slowly stop walking, lower their phones and look up at a single brilliant golden star shining above the glass skyscrapers, warm light touching their faces. Slow crane shot rising, hopeful, teal city with gold light, cinematic 35mm film look. No text, no dialogue.
+```
+
+### Outro（計劃 2:50–3:00）
+歌詞：*Before the first word… there was You.*
+
+**S31｜6 秒｜捉住手指** [I-1, I-2]
+```
+Extreme close-up of a newborn's tiny hand gripping his mother's finger in warm candlelight, as the light slowly fades to darkness. Static shot, shallow depth of field, tender and quiet, cinematic 35mm film look. No text, no dialogue.
+```
+
+**S32｜4 秒｜最後一粒星**
+```
+Complete darkness with a single small golden star glowing softly in the center, perfectly still, then slowly fading. Minimal, cinematic. No text, no dialogue.
+```
+> 剪片時喺 S32 上面打字：*"The Word became flesh and dwelt among us." John 1:14*
+
+---
+
+## 3. 封面圖 prompt（用 Flow 嘅圖片模型）
+
+```
+A newborn baby's tiny hand reaching up toward a single glowing golden star, split composition: the left side is a cold blue world of server lights and glowing data streams, the right side is warm golden candlelight of a humble stable with straw. Dramatic cinematic lighting, high contrast, empty space at the top for a title, 16:9, ultra-detailed.
+```
+大字 **THE GREATEST MIND**、細字 *became a child*，喺 Canva 或者 Photoshop 自己加，唔好叫 AI 生成字。
