@@ -1,6 +1,64 @@
-# Word Made Flesh：Google Flow MV 鏡頭 prompt
+# Word Made Flesh：MV prompt
 
-首歌用 Google Flow Music 整，MV 畫面就用 **Google Flow**（Veo 模型）逐個鏡頭生成，最後喺剪片軟件（CapCut、DaVinci Resolve、Premiere 都得）跟住首歌剪埋一齊。
+整 MV 有兩個方法：
+
+- **方法 A（快）**：直接喺 Google Flow Music 嘅 **Music videos** 整。放首歌入去，寫一段導演 brief，佢會自動跟住首歌生成成條 MV。
+- **方法 B（控制多啲）**：用 **Google Flow**（Veo 模型）逐個鏡頭生成，再喺剪片軟件（CapCut、DaVinci Resolve、Premiere 都得）跟住首歌剪埋一齊。
+
+建議先試方法 A。如果出嚟嘅效果唔滿意，或者 MV 唔夠長蓋唔晒成首歌，就用方法 B。
+
+---
+
+## 方法 A：Flow Music 直接整 MV
+
+**步驟（電腦版）：**
+1. 左邊揀 **Music videos**，然後揀 **New music video**。
+2. 將下面段 prompt 貼落 prompt box。
+3. 揀 **Add → Audio**，加你首歌。
+4. 如果可以加圖，就加第 0 節整嘅參考圖：Mary、馬槽同色調風格圖。
+5. 揀 **Make the video**。
+6. 生成完之後，可以直接同 agent 傾偈，叫佢改某一段。
+
+**prompt：**
+```
+Create a cinematic, reverent Christmas music video for this song, "Word Made Flesh", in 16:9 landscape.
+
+Concept: the greatest Mind in the universe chose to become a small, vulnerable baby. Contrast two worlds: a cold blue modern world of glass skyscrapers, server rooms and glowing data that keeps building bigger and more powerful, and the warm golden candlelight of a humble stone stable in ancient Bethlehem.
+
+Story, following the song:
+- Intro: a slow journey through a deep blue nebula until one star brightens into gold.
+- Verse 1: creation imagery (first light over an ocean planet, waves, sunrise over the hills of Judea), then night over the small village of Bethlehem under the star, and an oil lamp revealing a wooden manger.
+- Chorus 1: a newborn's tiny hand, a young mother holding him in candlelit silhouette, the stable glowing quietly under the star.
+- Verse 2: the modern world: skyscrapers and cranes rising higher, endless server corridors, a glowing neural network growing ever larger, crowds staring at their phones while one person stops and looks up at the sky.
+- Chorus 2: blue data streams in the sky soften into golden starlight drifting down over Bethlehem; the mother rocks the baby while Joseph watches from the doorway.
+- Bridge: shepherds on a dark hillside look up as light breaks through the clouds; a glowing screen dissolves into starlight; a slow push-in on the sleeping baby as the light grows.
+- Final chorus: the sky fills with radiant angelic figures of light; shepherds kneel at the stable door; an epic camera pull-back from the stable up to the curve of the Earth with the star shining; people on a rainy city street stop and look up at the star.
+- Outro: the baby's hand grips his mother's finger, and the light fades to a single star in darkness.
+
+Style: cinematic 35mm film look, shallow depth of field, soft film grain, slow and graceful camera moves, cuts that land on the beat. Deep teal and cold blue for the modern world and the night; warm candle-gold and amber for the stable. Reverent, tender and full of wonder, building to a glorious climax in the final chorus.
+
+Rules: no on-screen text or lyrics, no lip-syncing, no one speaking to camera. Keep faces mostly in silhouette, backlit or seen from behind; focus on hands, light and wide shots. Keep Mary, the baby and the stable consistent with the reference images.
+```
+
+**生成完之後可以咁同 agent 講：**
+```
+Make the final chorus more epic: brighter golden light and faster cuts on the beat.
+```
+```
+Remove any text or letters that appear on screen.
+```
+```
+Keep Mary's clothes and the stable the same as the reference images in every scene.
+```
+```
+The section around 1:10 to 1:35 should show the modern city and server rooms, not Bethlehem.
+```
+
+**下載之後**，喺剪片軟件加片頭 hook 同片尾經文（文字見方法 B 嘅 S02 同 S32）。
+
+---
+
+## 方法 B：Google Flow 逐個鏡頭整
 
 下面嘅時間係**計劃中**嘅歌曲時間。首歌真正生成出嚟之後，時間一定會有少少唔同，到時再按實際時間調整。
 
