@@ -15,7 +15,7 @@
 1. 左邊揀 **Music videos**，然後揀 **New music video**。
 2. 將下面段 prompt 貼落 prompt box。
 3. 揀 **Add → Audio**，加你首歌。
-4. 如果可以加圖，就加第 0 節整嘅參考圖：Mary、馬槽同色調風格圖。
+4. 如果可以加圖，就加第 0 節整嘅參考圖：Mary、馬槽、聖誕節嘅現代城市同色調風格圖。
 5. 揀 **Make the video**。
 6. 生成完之後，可以直接同 agent 傾偈，叫佢改某一段。
 
@@ -23,19 +23,19 @@
 ```
 Create a cinematic, reverent Christmas music video for this song, "Word Made Flesh", in 16:9 landscape.
 
-Concept: the greatest Mind in the universe chose to become a small, vulnerable baby. Contrast two worlds: a cold blue modern world of glass skyscrapers, server rooms and glowing data that keeps building bigger and more powerful, and the warm golden candlelight of a humble stone stable in ancient Bethlehem.
+Concept: the greatest Mind in the universe chose to become a small, vulnerable baby. Contrast two worlds: a modern city at Christmas time (snow falling between glass skyscrapers wrapped in Christmas lights, a giant Christmas tree in the plaza, busy shoppers with gift bags, server rooms and glowing data that keep building bigger and more powerful), and the warm golden candlelight of a humble stone stable in ancient Bethlehem.
 
 Story, following the song:
 - Intro: a slow journey through a deep blue nebula until one star brightens into gold.
 - Verse 1: creation imagery (first light over an ocean planet, waves, sunrise over the hills of Judea), then night over the small village of Bethlehem under the star, and an oil lamp revealing a wooden manger.
 - Chorus 1: a newborn's tiny hand, a young mother holding him in candlelit silhouette, the stable glowing quietly under the star.
-- Verse 2: the modern world: skyscrapers and cranes rising higher, endless server corridors, a glowing neural network growing ever larger, crowds staring at their phones while one person stops and looks up at the sky.
-- Chorus 2: blue data streams in the sky soften into golden starlight drifting down over Bethlehem; the mother rocks the baby while Joseph watches from the doorway.
+- Verse 2: the modern city at Christmas: snow falling between skyscrapers wrapped in strings of Christmas lights while cranes build them even higher; endless server corridors with a small Christmas tree blinking beside the racks; a glowing neural network of light that grows into the shape of a giant Christmas tree with an empty, dark space at the top where the star should be; crowds of Christmas shoppers with gift bags staring at their phones while one person stops and looks up at the sky, then walks away from the bright plaza to a small, simple nativity scene glowing in a quiet snowy corner.
+- Chorus 2: blue data streams in the sky above the city turn into softly falling snowflakes that glow gold like starlight and drift down over Bethlehem; the mother rocks the baby while Joseph watches from the doorway.
 - Bridge: shepherds on a dark hillside look up as light breaks through the clouds; a glowing screen dissolves into starlight; a slow push-in on the sleeping baby as the light grows.
-- Final chorus: the sky fills with radiant angelic figures of light; shepherds kneel at the stable door; an epic camera pull-back from the stable up to the curve of the Earth with the star shining; people on a rainy city street stop and look up at the star.
+- Final chorus: the sky fills with radiant angelic figures of light; shepherds kneel at the stable door; an epic camera pull-back from the stable up to the curve of the Earth with the star shining; in the snowy city plaza, carol singers holding candles and shoppers with gift bags stop beneath the giant Christmas tree and look up as the star at its top blazes with the same golden light as the star over Bethlehem.
 - Outro: the baby's hand grips his mother's finger, and the light fades to a single star in darkness.
 
-Style: cinematic 35mm film look, shallow depth of field, soft film grain, slow and graceful camera moves, cuts that land on the beat. Deep teal and cold blue for the modern world and the night; warm candle-gold and amber for the stable. Reverent, tender and full of wonder, building to a glorious climax in the final chorus.
+Style: cinematic 35mm film look, shallow depth of field, soft film grain, slow and graceful camera moves, cuts that land on the beat. The modern city is cold blue and teal, warmed by red and gold Christmas lights and gently falling snow; the stable is warm candle-gold and amber. Reverent, tender and full of wonder, building to a glorious climax in the final chorus.
 
 Rules: no on-screen text or lyrics, no lip-syncing, no one speaking to camera. Keep faces mostly in silhouette, backlit or seen from behind; focus on hands, light and wide shots. Keep Mary, the baby and the stable consistent with the reference images.
 ```
@@ -52,6 +52,9 @@ Keep Mary's clothes and the stable the same as the reference images in every sce
 ```
 ```
 The section around 1:10 to 1:35 should show the modern city and server rooms, not Bethlehem.
+```
+```
+Make every modern city scene feel like Christmas: falling snow, strings of Christmas lights, wreaths on the buildings and a giant Christmas tree in the plaza.
 ```
 
 **下載之後**，喺剪片軟件加片頭 hook 同片尾經文（文字見方法 B 嘅 S02 同 S32）。
@@ -83,9 +86,9 @@ A newborn baby wrapped snugly in plain linen swaddling cloths, sleeping peaceful
 Interior of a small rough-stone cave stable in ancient Bethlehem at night, a wooden manger filled with straw in the center, two small clay oil lamps, a donkey and an ox resting in the shadows, warm amber light against deep blue darkness, cinematic wide shot, 35mm film look.
 ```
 
-**I-4 Modern city**
+**I-4 聖誕節嘅現代城市**
 ```
-A vast modern megacity at night in light rain, glass skyscrapers glowing cold blue and teal, construction cranes on the tallest towers, wet reflective streets, cinematic wide shot, 35mm film look.
+A vast modern megacity on a snowy Christmas night, glass skyscrapers glowing cold blue and teal and wrapped in strings of warm Christmas lights, a giant decorated Christmas tree with red and gold ornaments in a busy plaza, wreaths and garlands on shop fronts, shoppers carrying gift bags, snow gently falling, construction cranes on the tallest towers, cinematic wide shot, 35mm film look.
 ```
 
 **I-5 Style**（風格參考：一張冷暖對比嘅圖）
@@ -181,24 +184,25 @@ Exterior of a small stone stable on a hillside at night, warm golden light spill
 ### Verse 2（計劃 1:08–1:36）
 歌詞：*We build our towers higher, we teach machines to think and speak…*
 
-**S12｜6 秒｜高樓** [I-4]
+**S12｜6 秒｜掛滿聖誕燈嘅高樓** [I-4]
 ```
-Aerial shot rising alongside glowing glass skyscrapers of a vast modern megacity at night in light rain, construction cranes building the tallest tower even higher. Cold blue and teal palette, cinematic, epic scale, 35mm film look. No text, no dialogue.
-```
-
-**S13｜6 秒｜數據中心**（對應 *teach machines to think and speak*）
-```
-A slow dolly forward down an endless data center corridor, rows of server racks with blinking blue and white lights stretching into the distance, cool haze in the air. Cold blue palette, symmetrical composition, cinematic film look. No text, no dialogue.
+Aerial shot rising alongside glass skyscrapers of a vast modern megacity on a snowy Christmas night, the towers wrapped in strings of warm Christmas lights, snow drifting past the camera, construction cranes building the tallest tower even higher. Cold blue and teal palette sparkling with red and gold Christmas lights, cinematic, epic scale, 35mm film look. No text, no dialogue.
 ```
 
-**S14｜6 秒｜神經網絡**（對應 *chase a power with no end*）
+**S13｜6 秒｜數據中心入面嘅細聖誕樹**（對應 *teach machines to think and speak*）
 ```
-An abstract glowing neural network made of thin blue light lines and nodes, pulses of data racing through it as it grows larger and more complex, the camera slowly pulling back to reveal its enormous scale in dark space. Cold blue and cyan, cinematic, slightly ominous. No text, no dialogue.
+A slow dolly forward down an endless data center corridor, rows of server racks with blinking blue and white lights stretching into the distance, cool haze in the air. In the foreground, a small Christmas tree with red and gold fairy lights blinks quietly beside the racks. Cold blue palette with one warm Christmas glow, symmetrical composition, cinematic film look. No text, no dialogue.
 ```
 
-**S15｜6 秒｜城市入面一個人**（對應 *call the humble weak*） [I-4]
+**S14｜6 秒｜神經網絡變成光嘅聖誕樹**（對應 *chase a power with no end*）
+樹頂留空，等到 S30 先由伯利恆之星補返。
 ```
-On a crowded rainy city street at night, everyone walks past looking down at glowing phones while one person stops and slowly looks up toward the sky, faces lit cold blue by screens. Slow push-in, shallow depth of field, cinematic 35mm film look. No text, no dialogue.
+An abstract glowing neural network made of thin blue light lines and nodes, pulses of data racing through it as it grows larger and rises into the shape of a giant cone-shaped Christmas tree made of light, with an empty dark space at its very top where a star should be. The camera slowly pulls back to reveal its enormous scale in dark space. Cold blue and cyan, cinematic, majestic but slightly cold. No text, no dialogue.
+```
+
+**S15｜6 秒｜聖誕購物人潮入面一個人**（對應 *call the humble weak*） [I-4]
+```
+On a crowded city shopping street on a snowy Christmas night, shoppers carrying gift bags hurry past glowing shop windows and Christmas lights, all looking down at their phones, while one person stops and slowly looks up toward the sky as snow falls on their face. Slow push-in, shallow depth of field, cold blue with red and gold Christmas lights, cinematic 35mm film look. No text, no dialogue.
 ```
 
 **S16｜6 秒｜王座變馬槽**（對應 *chose a cradle, not a throne*）
@@ -207,16 +211,16 @@ On a crowded rainy city street at night, everyone walks past looking down at glo
 The camera slowly moves forward as a grand empty golden throne in a vast dark hall fades and transforms into a simple wooden manger filled with straw in a humble stone stable, lit by a single warm oil lamp. Smooth, dreamlike transition, cinematic film look. No text, no dialogue.
 ```
 
-**S17｜6 秒｜行向遠處嘅光**（對應 *You came to bring us home*）
+**S17｜6 秒｜城市角落嘅馬槽擺設**（對應 *You came to bring us home*）
 ```
-Seen from behind, a lone person walks away from the cold blue glow of a rainy city toward a single warm golden light on a distant dark hill. Slow tracking shot, cinematic wide shot, teal and gold contrast, 35mm film look. No text, no dialogue.
+Seen from behind, a lone person walks away from a bright, busy Christmas plaza into a quiet snowy corner of a city park, toward a small, simple nativity scene of wooden figures around a manger, glowing with warm golden light. Slow tracking shot, cinematic wide shot, cold blue snow with a warm gold glow, 35mm film look. No text, no dialogue.
 ```
 
 ### Chorus 2（計劃 1:36–2:02）
 
-**S18｜6 秒｜數據變星光**
+**S18｜6 秒｜數據變成金色雪花**
 ```
-Streams of glowing blue data particles flowing across a night sky slowly change color and soften into drifting warm golden specks of starlight falling gently downward. Slow camera tilt down, magical and peaceful, blue to gold transition, cinematic film look. No text, no dialogue.
+Streams of glowing blue data particles flowing across the night sky above a snowy city slowly soften into gently falling snowflakes that glow warm gold like starlight. Slow camera tilt down, magical and peaceful, blue to gold transition, cinematic film look. No text, no dialogue.
 ```
 
 **S19｜6 秒｜星光落向伯利恆** [I-5]
@@ -277,9 +281,9 @@ In silhouette, a young mother gently raises her swaddled newborn toward a beam o
 An epic continuous pull-back: starting just above a glowing stable, the camera rises over the rooftops of Bethlehem, above the clouds, and up to the curve of the Earth at night, with one brilliant golden star shining over the tiny point of light below. Breathtaking, cinematic, deep blue and gold. No text, no dialogue.
 ```
 
-**S30｜6 秒｜城市嘅人望向星**（對應 *became a child for me*） [I-4]
+**S30｜6 秒｜聖誕樹頂嘅星亮起**（對應 *became a child for me*） [I-4]
 ```
-On a rainy modern city street at night, people slowly stop walking, lower their phones and look up at a single brilliant golden star shining above the glass skyscrapers, warm light touching their faces. Slow crane shot rising, hopeful, teal city with gold light, cinematic 35mm film look. No text, no dialogue.
+In a snowy city plaza on Christmas night, carol singers holding candles and shoppers with gift bags slowly stop, lower their phones and look up as the star at the top of a giant Christmas tree blazes into brilliant golden light, warm light touching their faces. Slow crane shot rising past the tree to the star, hopeful, cold blue city filled with warm gold, cinematic 35mm film look. No text, no dialogue.
 ```
 
 ### Outro（計劃 2:50–3:00）
@@ -301,6 +305,6 @@ Complete darkness with a single small golden star glowing softly in the center, 
 ## 3. 封面圖 prompt（用 Flow 嘅圖片模型）
 
 ```
-A newborn baby's tiny hand reaching up toward a single glowing golden star, split composition: the left side is a cold blue world of server lights and glowing data streams, the right side is warm golden candlelight of a humble stable with straw. Dramatic cinematic lighting, high contrast, empty space at the top for a title, 16:9, ultra-detailed.
+A newborn baby's tiny hand reaching up toward a single glowing golden star, split composition: the left side is a cold blue modern city on a snowy Christmas night with Christmas lights and glowing data streams, the right side is warm golden candlelight of a humble stable with straw. Dramatic cinematic lighting, high contrast, empty space at the top for a title, 16:9, ultra-detailed.
 ```
 大字 **THE GREATEST MIND**、細字 *became a child*，喺 Canva 或者 Photoshop 自己加，唔好叫 AI 生成字。
