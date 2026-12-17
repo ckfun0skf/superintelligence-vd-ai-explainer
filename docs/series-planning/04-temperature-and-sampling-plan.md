@@ -1,6 +1,6 @@
 # Deep Dive 04 — Temperature & Sampling: production plan
 
-**Status:** plan for review (supersedes the outline in [03-temperature-and-sampling.md](./03-temperature-and-sampling.md), which stays as the original brief).
+**Status:** plan approved (decisions below); narration script v1: [temperature-narrator-script.md](./temperature-narrator-script.md) (supersedes the outline in [03-temperature-and-sampling.md](./03-temperature-and-sampling.md), which stays as the original brief).
 **Promised by:** the end of Deep Dive 03 — *"The model gives every possible next token a score — so how does it actually pick one? And why can the same question get a different answer each time? That's where temperature comes in, and it's our next episode."*
 
 ## Working title
@@ -31,14 +31,15 @@ Recurring idea, carried over from Deep Dive 03: **the model never changes during
 - **Real-world example:** a generic AI chat app (no real product branding) asked *"Suggest a name for a cat café in Taipei"* three times → three different answers. This links to the series' Taipei anchor and makes variation feel useful, not broken.
 - **Illustrative scores** (logits) that reproduce the bars at T = 1: mat 5.0, sofa 3.9, floor 3.1, rug 2.5, each tail token far below. The same scores are used for every temperature shown. All numbers on screen are labelled *illustrative*.
 
-Worked temperature table (illustrative; tail modelled as uniform — the final script will use a spread-out tail, which softens the high-T numbers but keeps the shape):
+Worked temperature table (illustrative; 201,084 tail tokens with spread-out low scores, calibrated to 3% at T = 1):
 
 | T | mat | sofa | floor | rug | everything else |
 |---|---|---|---|---|---|
 | 0.2 | 99.5% | 0.4% | ~0 | ~0 | ~0 |
-| 0.5 | 87.5% | 10.0% | 1.8% | 0.6% | ~0 |
+| 0.5 | 87.5% | 10.1% | 1.8% | 0.6% | ~0 |
 | 1.0 | 62% | 21% | 9% | 5% | 3% |
-| 1.5 | 10% | 5% | 3% | 2% | **80%** |
+| 1.3 | 36% | 16% | 8% | 5% | 34% |
+| 1.5 | 17% | 8% | 5% | 3% | **67%** |
 
 The last row is the key "too hot" visual: hundreds of thousands of individually tiny tokens add up and swallow the choice — that is where gibberish comes from.
 
@@ -109,13 +110,15 @@ Motion principles (from the Deep Dive 03 review): no silent gaps longer than ~1.
 7. **Music + SFX** build script → `film-mix.mp3`.
 8. **Export:** offline segmented render (`render-…-mp4.cjs`), then thumbnail, title, description and tags in `youtube/`.
 
-## Decisions needed from you
+## Decisions (agreed 2026-12-17)
 
-1. **Length:** ~14–15 min as planned, or tighter (~10 min, dropping section 7 and merging 9 into 10)?
-2. **Top-k / top-p:** keep section 9 (recommended), or save for a later "decoding tricks" episode?
-3. **Physics "why temperature" section:** keep (recommended — short and very visual) or drop?
-4. **Real-world prompt:** "cat café name in Taipei" (recommended), the original Taipei nature-weekend request, or something else?
-5. **Teaser for Deep Dive 05** at the end. Options:
-   - *How AI uses tools and agents* (DD03 section 9 already planted it),
-   - *From text predictor to assistant: fine-tuning and RLHF*,
-   - *Context windows and memory: what an AI can "remember"*.
+1. **Length:** ~14–15 min target (script v1 runs ~13–14 min before pause tightening).
+2. **Top-k / top-p:** kept as section 9.
+3. **Physics "why temperature" section:** kept as section 7.
+4. **Real-world prompt:** "a name for a cat café in Taipei".
+5. **Teaser for Deep Dive 05:** *Context windows and memory* — what an AI can "remember" within a chat and why a new chat starts empty. If that alone is too short for a full episode, pair it with a related topic (candidates: how apps add "memory" features and retrieval/RAG on top of the context window; why long context costs more; tools and agents).
+
+## Next steps
+
+1. Review script v1 (and Manus review if wanted) → v2.
+2. Voice generation (Charon WAVs per section), then alignment and the preview page `series/temperature-sampling/`.
