@@ -1,9 +1,9 @@
 // Section 10 — More than the dial: T = 0, near-ties, what really changes answers, seeds,
-// takeaways, the recap loop, like & subscribe, and the context-window teaser.
+// takeaways, the recap (each step's picture again), like & subscribe, and the context-window teaser.
 import { el, set, show, move, g, txt, rect, draw, p, vis, lerp, clamp, easeOut, easeBack, easeIO, mix, hash, C } from './engine.js';
 import { modelBox, pill, icon, lockBadge, TILE } from './kit.js';
-import { TOP, probs } from './model.js';
-import { tempGauge, wheel, COLORS, fmtPct } from './kit4.js';
+import { TOP, TAIL, probs, topP } from './model.js';
+import { tempGauge, wheel, spinAngle, COLORS, fmtPct } from './kit4.js';
 
 export function createS10(root, cue) {
   const a = (s, after) => cue.at(s, after);
@@ -100,22 +100,94 @@ export function createS10(root, cue) {
   txt(warn, 0, 2, 'consistent ≠ correct · checking still matters', { size: 30, weight: 800, fill: C.red });
   const thumb = pill(TK, 'rules of thumb · every app has its own settings', { size: 26, color: '#94a3b8' });
 
-  // ================= D: recap loop =================
+  // ================= D: recap — the whole pipeline, each step with its own picture again =================
   const D = g(root);
-  const RC = [['the model scores every token', C.teal], ['temperature reshapes', C.orange], ['softmax → chances', C.amber], ['trimming cuts the tail', C.violet], ['a spin picks one', C.green]];
-  const ring = RC.map(([s, c], i) => {
+  const CX = i => 216 + i * 372, CY = 560;
+  const STEP = [['SCORES', C.teal], ['TEMPERATURE', C.orange], ['SOFTMAX', C.amber], ['TRIM THE TAIL', C.violet], ['SPIN', C.green]];
+  // one example per round: round 0 is the film's own "The cat sat on the …"; later rounds are the next tokens
+  const ROUND_S = [TOP.map(x => x.s), [4.8, 3.2, 3.0, 2.4], [4.1, 3.9, 3.3, 2.0], [5.2, 3.6, 2.7, 2.6]];
+  const probsFor = s => { const w = s.map(x => Math.exp(x)); const tl = TAIL.reduce((acc, [c, v]) => acc + c * Math.exp(v), 0); const z = w.reduce((x, y) => x + y, 0) + tl; return [...w.map(x => x / z), tl / z]; };
+  const ROUND_P = ROUND_S.map(probsFor);
+  const ROUND_K = ROUND_P.map(pr => topP(pr, 0.9));
+  const ROUND_PICK = [0, 0, 1, 0];
+  const WORDS = ['mat', 'and', 'fell', 'asleep'];
+  const lerpA = (A1, A2, k) => A1.map((v, i) => lerp(v, A2[i], k));
+  const atRound = (R, k) => { const i = Math.min(R.length - 1, Math.floor(k)); return lerpA(R[i], R[Math.min(R.length - 1, i + 1)], k - i); };
+
+  const loop = el('path', { d: `M ${CX(4)} 764 C ${CX(4)} 890 ${CX(0)} 890 ${CX(0)} 770`, fill: 'none', stroke: '#4b6b82', 'stroke-width': 4, 'stroke-dasharray': '12 10' }, D);
+  const loopHead = el('path', { d: `M ${CX(0) - 14} 784 L ${CX(0)} 766 L ${CX(0) + 14} 784`, fill: 'none', stroke: '#4b6b82', 'stroke-width': 4, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, D);
+  const chev = [0, 1, 2, 3].map(i => el('path', { d: `M ${CX(i) + 178} ${CY - 16} L ${CX(i) + 194} ${CY} L ${CX(i) + 178} ${CY + 16}`, fill: 'none', stroke: '#8fa6b4', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, D));
+  const cards = STEP.map(([title, col], i) => {
     const gg = g(D);
-    const bg = rect(gg, -215, -44, 430, 88, { r: 44, fill: '#0b1520', stroke: c, sw: 3 });
-    txt(gg, 0, 2, s, { size: 25, weight: 800, fill: c });
-    return { g: gg, bg, c };
+    const glow = rect(gg, -178, -213, 356, 426, { r: 32, fill: col, stroke: 'none', attrs: { opacity: 0, filter: 'url(#glowBig)' } });
+    const bg = rect(gg, -165, -200, 330, 400, { r: 26, fill: '#0b1520', stroke: col, sw: 3 });
+    el('circle', { cx: -130, cy: -162, r: 20, fill: col }, gg);
+    txt(gg, -130, -161, String(i + 1), { size: 24, weight: 800, fill: '#04121a' });
+    txt(gg, -100, -161, title, { size: 25, weight: 800, fill: col, anchor: 'start', ls: '0.05em' });
+    return { g: gg, bg, glow, col };
   });
-  const RX = i => 960 + 470 * Math.sin((i / 5) * Math.PI * 2), RY = i => 520 - 300 * Math.cos((i / 5) * Math.PI * 2);
-  const orbit = el('ellipse', { cx: 960, cy: 520, rx: 470, ry: 300, fill: 'none', stroke: '#35546a', 'stroke-width': 3, 'stroke-dasharray': '10 10' }, D);
-  D.insertBefore(orbit, D.firstChild);
-  const tokDot = el('circle', { r: 14, fill: '#e6fffb', filter: 'url(#glow)' }, D);
-  const grow = txt(D, 960, 500, '', { size: 34, weight: 700, fill: C.ink });
-  const lockL = lockBadge(D, { r: 40 });
-  const learnedTx = txt(D, 960, 590, '', { size: 30, weight: 800, fill: C.amber });
+  // card 1: the model scores every token
+  const rMb = modelBox(cards[0].g, 150, 96, {}); move(rMb.g, 0, -80);
+  const BX = [-105, -35, 35, 105], BASE = 150;
+  const scoreBars = parent => BX.map((x, i) => ({
+    r: rect(parent, x - 23, BASE, 46, 0, { r: 6, fill: TOP[i].color, stroke: 'none' }),
+    n: txt(parent, x, BASE, '', { size: 22, weight: 800, mono: true, fill: TOP[i].color }),
+    l: txt(parent, x, BASE + 26, TOP[i].label, { size: 20, weight: 700, fill: C.dim }),
+  }));
+  const sb1 = scoreBars(cards[0].g);
+  // card 2: temperature reshapes the scores
+  const rGz = tempGauge(cards[1].g, 60); move(rGz.g, -30, -72, 1); show(rGz.name, 0); show(rGz.read, 0);
+  const rGzTx = txt(cards[1].g, 48, -72, '', { size: 26, weight: 800, mono: true, anchor: 'start' });
+  const sb2 = scoreBars(cards[1].g);
+  // card 3: softmax → chances
+  const LAB5 = ['mat', 'sofa', 'floor', 'rug', 'other'];
+  const pr3 = LAB5.map((l, i) => {
+    const y = -108 + i * 58;
+    return {
+      l: txt(cards[2].g, -76, y + 1, l, { size: 22, weight: 800, anchor: 'end', fill: COLORS[i] }),
+      r: rect(cards[2].g, -64, y - 17, 0, 34, { r: 6, fill: COLORS[i], stroke: 'none' }),
+      n: txt(cards[2].g, -56, y + 2, '', { size: 20, weight: 800, mono: true, anchor: 'start' }),
+    };
+  });
+  const sum3 = txt(cards[2].g, 0, 176, 'together: 100%', { size: 20, weight: 700, fill: C.dim });
+  // card 4: trimming cuts the unlikely tail
+  const B4X = [-128, -78, -28, 22], B4B = 118;
+  const hOf4 = v => 190 * Math.sqrt(Math.max(0, v));
+  const b4 = B4X.map((x, i) => ({
+    r: rect(cards[3].g, x - 20, B4B, 40, 0, { r: 6, fill: COLORS[i], stroke: 'none' }),
+    n: txt(cards[3].g, x, B4B, '', { size: 18, weight: 800, mono: true, fill: COLORS[i] }),
+    l: txt(cards[3].g, x, B4B + 22, TOP[i].label, { size: 17, weight: 700, fill: C.dim }),
+  }));
+  const tail4 = Array.from({ length: 9 }, (_, k) => rect(cards[3].g, 54 + k * 11, B4B, 8, 0, { r: 2, fill: '#64748b', stroke: 'none' }));
+  const cut4 = el('line', { x1: -3, y1: -112, x2: -3, y2: -112, stroke: C.amber, 'stroke-width': 4, 'stroke-dasharray': '8 6' }, cards[3].g);
+  const snip4 = txt(cards[3].g, 0, 0, '✂', { size: 34, fill: C.amber });
+  const cutLab = txt(cards[3].g, 0, -126, 'keep the top 90%', { size: 20, weight: 800, fill: C.amber });
+  // card 5: a spin of the wheel picks one
+  const rWh = wheel(cards[4].g, 100, { labelSize: 18 }); move(rWh.g, 0, 22, 1);
+  const rWhLabs = [...rWh.rot.querySelectorAll('text')];
+  const res5 = txt(cards[4].g, 0, 168, '', { size: 30, weight: 800, fill: C.green });
+  // the growing text at the top
+  const BASEW = ['The', 'cat', 'sat', 'on', 'the'];
+  const rowCol = i => TILE[i % 8];
+  const rowPills = [...BASEW, ...WORDS].map((w, i) => pill(D, w, { size: 30, color: rowCol(i), ink: C.ink, weight: 700 }));
+  const slot = g(D);
+  rect(slot, -32, -26, 64, 52, { r: 26, fill: 'none', stroke: C.teal, sw: 3, attrs: { 'stroke-dasharray': '7 6' } });
+  txt(slot, 0, 2, '?', { size: 30, weight: 800, fill: C.teal });
+  const ROWY = 210, GAP = 12;
+  const rowX0 = n => { let w = 0; for (let i = 0; i < 5 + n; i++) w += rowPills[i].w + GAP; return 960 - (w + 64) / 2; };
+  const readBox = rect(D, 0, ROWY - 40, 0, 80, { r: 40, fill: 'none', stroke: C.teal, sw: 4 });
+  const readLab = txt(D, 960, 140, 'the text it reads', { size: 28, weight: 800, fill: C.teal });
+  const repeatPill = pill(D, 'repeat · token after token', { size: 26, color: '#8fa6b4', weight: 800 });
+  const rLock = lockBadge(D, { r: 30 });
+  const learned1 = txt(D, CX(0), 922, 'what it learned', { size: 28, weight: 800, fill: C.amber });
+  const learned2 = txt(D, CX(0), 958, 'never changes', { size: 28, weight: 800, fill: C.amber });
+  const howBr = el('path', { d: `M ${CX(1) - 160} 884 L ${CX(1) - 160} 904 L ${CX(4) + 160} 904 L ${CX(4) + 160} 884`, fill: 'none', stroke: C.teal, 'stroke-width': 4, 'stroke-linejoin': 'round' }, D);
+  const howTx = txt(D, (CX(1) + CX(4)) / 2, 948, 'how each token is chosen', { size: 32, weight: 800, fill: C.teal });
+  {
+    const C0 = T.r6 + 1.0, L = (T.learned - 0.3 - C0) / 3;
+    cue.mark('snip', T.r4 + 0.9); cue.mark('land', T.r5 + 2.1);
+    [1, 2, 3].forEach(c => cue.mark('soft', C0 + (c - 1) * L + 0.82 * L));
+  }
 
   // ================= E: like & subscribe (same choreography as Part 03) =================
   const LIKE = g(root);
@@ -252,21 +324,126 @@ export function createS10(root, cue) {
     show(D, pD);
     if (pD > 0) {
       const at = [T.r1, T.r2, T.r3, T.r4, T.r5];
-      draw(orbit, p(t, T.together, 1.2));
-      ring.forEach((r, i) => {
-        pop(r.g, t, at[i] - 0.2, RX(i), RY(i));
-        const cur = t > T.r6 ? Math.floor(((t - T.r6) * 1.6) % 5) : at.findIndex((x, j) => t >= x && (j === 4 || t < at[j + 1]));
-        set(r.bg, { 'stroke-width': cur === i ? 6 : 3, fill: cur === i ? mix('#0b1520', r.c, 0.25) : '#0b1520' });
+      // rounds 1-3: the loop runs again, one card after another, and each round adds a word
+      const C0 = T.r6 + 1.0, L = (T.learned - 0.3 - C0) / 3;
+      const S = c => C0 + (c - 1) * L, stepAt = (c, k) => S(c) + k * 0.15 * L;
+      const roundK = k => [1, 2, 3].reduce((acc, c) => acc + p(t, stepAt(c, k), 0.3, easeIO), 0);
+      // landing and flying times of each word
+      const land = [T.r5 + 2.1, ...[1, 2, 3].map(c => stepAt(c, 4) + 0.22 * L)];
+      const fly = [[T.r6 + 0.1, 0.7], ...[1, 2, 3].map(c => [S(c) + 0.84 * L, 0.14 * L])];
+      // which card is in focus
+      const win = [];
+      at.forEach((x, i) => win.push([i, x - 0.2, i < 4 ? at[i + 1] - 0.2 : T.r6 + 0.1]));
+      [1, 2, 3].forEach(c => [0, 1, 2, 3, 4].forEach(k => win.push([k, stepAt(c, k), k < 4 ? stepAt(c, k + 1) : S(c) + 0.84 * L])));
+      const focus = [0, 1, 2, 3, 4].map(i => Math.max(0, ...win.filter(w => w[0] === i).map(([, a0, b0]) => vis(t, a0, b0, 0.12, 0.15))));
+      const fLearn = vis(t, T.learned, T.changes, 0.3, 0.3), fHow = p(t, T.changes, 0.4);
+      focus[0] = Math.max(focus[0], fLearn);
+      for (let i = 1; i < 5; i++) focus[i] = Math.max(focus[i], fHow);
+      const anyF = Math.max(...focus);
+      cards.forEach((cd, i) => {
+        // the whole pipeline is laid out (dim) as soon as the recap starts; each card lights up on its line
+        const k = pop(cd.g, t, T.together + 0.3 + i * 0.15, CX(i), CY);
+        if (k > 0.99) move(cd.g, CX(i), CY, 1 + 0.04 * focus[i]);
+        const lit = p(t, at[i] - 0.3, 0.5);
+        set(cd.g, { opacity: clamp(k * 2) * lerp(0.32, 1, lit) * lerp(1, 0.45, anyF * (1 - focus[i])) });
+        set(cd.bg, { 'stroke-width': 3 + 3 * focus[i], fill: mix('#0b1520', cd.col, 0.1 * focus[i]) });
+        set(cd.glow, { opacity: 0.16 * focus[i] });
       });
-      // the token runs round the orbit
-      const ph = t < T.r6 ? (() => { let k = 0; at.forEach((x, j) => { if (t >= x) k = j; }); return k / 5; })() : ((t - T.r6) * 1.6 / 5) % 1;
-      set(tokDot, { cx: 960 + 470 * Math.sin(ph * Math.PI * 2), cy: 520 - 300 * Math.cos(ph * Math.PI * 2) }); show(tokDot, p(t, T.r1, 0.4));
-      const words = 'The cat sat on the mat and fell asleep'.split(' ');
-      const nW = t < T.r6 ? 5 : Math.min(words.length, 5 + Math.floor((t - T.r6) * 1.6 / 5 * 1.0 + 1));
-      set(grow, { text: words.slice(0, nW).join(' ') }); show(grow, p(t, T.r1, 0.5) * (1 - p(t, T.learned - 0.3, 0.4)));
-      lockL.update(t, T.learned + 0.2, 960, 470);
-      set(learnedTx, { text: t > T.changes ? 'changes: the text it reads · how each token is chosen' : t > T.learned ? 'what it learned never changes' : '' });
-      set(learnedTx, { fill: t > T.changes ? C.teal : C.amber });
+      chev.forEach((c, i) => show(c, p(t, T.together + 0.5 + i * 0.15, 0.4) * lerp(0.35, 1, p(t, at[i + 1] - 0.3, 0.4)) * lerp(1, 0.5, anyF)));
+
+      // card 1 — scores
+      const k1 = roundK(0), s1 = atRound(ROUND_S, k1);
+      rMb.think(t, vis(t, T.r1 - 0.2, T.r1 + 1.6, 0.3, 0.6) + 0.3 + 0.7 * Math.max(0, ...[1, 2, 3].map(c => vis(t, stepAt(c, 0), stepAt(c, 1), 0.1, 0.2))));
+      sb1.forEach((b, i) => {
+        const h = 24 * s1[i] * p(t, T.r1 + 0.5 + i * 0.1, 0.5, easeOut);
+        set(b.r, { y: BASE - h, height: h });
+        set(b.n, { y: BASE - h - 16, text: s1[i].toFixed(1) }); show(b.n, p(t, T.r1 + 0.7 + i * 0.1, 0.3));
+        show(b.l, 1 - clamp(k1 * 2));
+      });
+      // card 2 — temperature: the dial swings, the scores stretch and squash; later rounds run at T = 1
+      const KF = [[T.r2 + 0.2, 1], [T.r2 + 0.9, 0.7], [T.r2 + 1.8, 1.4], [T.r2 + 2.6, 1]];
+      let Tv = 1;
+      for (let j = 1; j < KF.length; j++) if (t >= KF[j - 1][0]) Tv = lerp(KF[j - 1][1], KF[j][1], easeIO(clamp((t - KF[j - 1][0]) / (KF[j][0] - KF[j - 1][0]))));
+      rGz.set(Tv);
+      set(rGzTx, { text: `T=${Tv.toFixed(1)}`, fill: mix('#60a5fa', '#fb923c', clamp(Tv / 2)) });
+      const k2 = roundK(1), s2 = atRound(ROUND_S, k2);
+      sb2.forEach((b, i) => {
+        const v = s2[i] / Tv;
+        const h = Math.min(150, 20 * v) * p(t, T.r2 - 0.1 + i * 0.08, 0.4, easeOut);
+        set(b.r, { y: BASE - h, height: h });
+        set(b.n, { y: BASE - h - 16, text: v.toFixed(1) }); show(b.n, p(t, T.r2 + 0.1, 0.3));
+        show(b.l, 1 - clamp(k2 * 2));
+      });
+      // card 3 — softmax
+      const k3 = roundK(2), p3 = atRound(ROUND_P, k3);
+      pr3.forEach((r3, i) => {
+        const g3 = p(t, T.r3 + 0.2 + i * 0.12, 0.5, easeOut);
+        set(r3.r, { width: 180 * p3[i] * g3 });
+        set(r3.n, { x: -56 + 180 * p3[i] * g3, text: fmtPct(p3[i]) }); show(r3.n, p(t, T.r3 + 0.4 + i * 0.12, 0.3));
+        show(r3.l, i === 4 ? 1 : 1 - clamp(k3 * 2));
+      });
+      show(sum3, p(t, T.r3 + 1.3, 0.4));
+      // card 4 — trimming the tail
+      const k4 = roundK(3), p4 = atRound(ROUND_P, k4), kk4 = atRound(ROUND_K, k4);
+      const cutK = p(t, T.r4 + 1.0, 0.6, easeIO);
+      const g4 = p(t, T.r4 - 0.1, 0.5, easeOut);
+      b4.forEach((b, i) => {
+        const kept = kk4[i] > 0.001;
+        const v = kept ? lerp(p4[i], kk4[i], cutK) : p4[i];
+        const h = hOf4(v) * g4;
+        set(b.r, { y: B4B - h, height: h, opacity: kept ? 1 : 1 - 0.8 * cutK });
+        set(b.n, { y: B4B - h - 14, text: fmtPct(v) }); show(b.n, (kept ? 1 : 1 - cutK) * g4);
+        show(b.l, 1 - clamp(k4 * 2));
+      });
+      tail4.forEach((r4, k) => { const h = hOf4(p4[4] / 9 * (1.6 - k * 0.12)) * g4; set(r4, { y: B4B - h, height: h, opacity: 1 - 0.8 * cutK }); });
+      const lc = p(t, T.r4 + 0.3, 0.5, easeOut);
+      set(cut4, { y2: lerp(-112, 150, lc) }); show(cut4, lc > 0 ? 1 : 0);
+      show(cutLab, p(t, T.r4 + 0.3, 0.4));
+      const sn = p(t, T.r4 + 0.7, 0.4);
+      move(snip4, -3, lerp(188, 172, sn), 1 + 0.3 * vis(t, T.r4 + 0.8, T.r4 + 1.1, 0.1, 0.2)); show(snip4, sn);
+      // card 5 — the wheel; round 0 shows its labels, later rounds are next tokens
+      const k5 = roundK(4), kk5 = atRound(ROUND_K, k5);
+      let ang = spinAngle(t, T.r5 + 0.1, 2.0, 0, rWh.angleFor(ROUND_K[0], ROUND_PICK[0], 0.5), 3);
+      [1, 2, 3].forEach(c => {
+        const t0 = stepAt(c, 4);
+        if (t >= t0) ang = spinAngle(t, t0, 0.22 * L, ang % 360, rWh.angleFor(ROUND_K[c], ROUND_PICK[c], 0.5), 1);
+      });
+      rWh.set(kk5, ang);
+      if (k5 > 0.01) rWhLabs.forEach(l => show(l, 1 - clamp(k5 * 3)));
+      const rIdx = land.reduce((acc, x, i) => (t >= x ? i : acc), -1);
+      rWh.hilite(ROUND_PICK[Math.max(0, rIdx)], rIdx >= 0 ? vis(t, land[rIdx], fly[rIdx][0] + fly[rIdx][1], 0.15, 0.2) : 0);
+      set(res5, { text: rIdx >= 0 ? '→ ' + WORDS[rIdx] : '' });
+      show(res5, rIdx >= 0 ? vis(t, land[rIdx], fly[rIdx][0] + 0.05, 0.15, 0.1) : 0);
+
+      // the text grows: each picked word flies up into the row
+      const flyK = fly.map(([f0, d]) => p(t, f0, d, easeIO));
+      const nDone = flyK.reduce((acc, k) => acc + k, 0);
+      const nFull = Math.floor(nDone), frac = nDone - nFull;
+      const x0 = lerp(rowX0(Math.min(4, nFull)), rowX0(Math.min(4, nFull + 1)), frac);
+      const rowIn = p(t, T.together - 0.1, 0.6);
+      let x = x0;
+      rowPills.forEach((rp, i) => {
+        const tx = x + rp.w / 2;
+        if (i < 5) { move(rp.g, tx, ROWY, 1); show(rp.g, rowIn); x += rp.w + GAP; return; }
+        const w = i - 5, k = flyK[w];
+        const sx = CX(4), sy = CY + 168;
+        move(rp.g, lerp(sx, tx, k), lerp(sy, ROWY, k) - Math.sin(k * Math.PI) * 60, lerp(0.8, 1, k));
+        show(rp.g, k > 0 ? clamp(k * 4) : 0);
+        if (k > 0) x += (rp.w + GAP) * k;
+      });
+      move(slot, x + 32, ROWY, 1); show(slot, rowIn * (nDone < 3.98 ? 1 : 1 - p(t, fly[3][0] + fly[3][1], 0.3)));
+      // loop back
+      const lp = p(t, T.r6 + 0.7, 0.6);
+      show(loop, lp); show(loopHead, lp); set(loop, { 'stroke-dashoffset': -t * 30 });
+      pop(repeatPill.g, t, T.repeats, 960, 858);
+      // what never changes · what changes
+      rLock.update(t, T.learned + 0.2, CX(0) + 82, CY - 128);
+      show(learned1, p(t, T.learned + 0.3, 0.4)); show(learned2, p(t, T.learned + 0.5, 0.4));
+      const rb = p(t, T.changes, 0.5, easeOut);
+      const bw = (x - x0) + 64 + 40;
+      set(readBox, { x: lerp(960, x0 - 20, rb), width: bw * rb }); show(readBox, rb > 0.01 ? 1 : 0);
+      show(readLab, p(t, T.changes + 0.2, 0.4));
+      draw(howBr, p(t, T.how - 0.1, 0.5)); show(howTx, p(t, T.how, 0.4));
     }
 
     // ---------------- E: like & subscribe ----------------
