@@ -36,14 +36,17 @@ export function createS8(root, cue) {
     txt(gg, -250, -335, NAME[i], { size: 28, weight: 800, fill: PCOL[i], anchor: 'start', ls: '0.08em' });
     const gauge = tempGauge(gg, 46); move(gauge.g, 205, -318, 0.9);
     show(gauge.name, 0); show(gauge.read, 0); gauge.set(Tv);
-    txt(gg, 140, -316, `T = ${Tv}`, { size: 28, weight: 800, fill: PCOL[i], mono: true, anchor: 'end' });
+    const tLab = txt(gg, 140, -316, `T = ${Tv}`, { size: 28, weight: 800, fill: PCOL[i], mono: true, anchor: 'end' });
     const tp = typingPanel(gg, 520, 300, { title: 'THE MODEL WRITES', lines: 6, size: 28, lh: 40, color: '#35546a' });
     move(tp.g, 0, -110);
     const stat = txt(gg, 0, 74, '', { size: 26, weight: 800, mono: true });
     const wh = wheel(gg, 108, { labelSize: 18 });
     move(wh.g, 0, 262);
     const loopTag = pill(gg, '↻ stuck in a loop', { size: 24, color: C.red });
-    return { g: gg, frame, glow, tp, stat, wh, loopTag };
+    // hot panel: an outer arc that measures the "everything else" slice
+    const crowdArc = el('path', { d: '', fill: 'none', stroke: C.orange, 'stroke-width': 8, 'stroke-linecap': 'round' }, wh.rot);
+    const crowdTx = txt(gg, 0, 0, '≈ two-thirds', { size: 22, weight: 800, fill: C.orange });
+    return { g: gg, frame, glow, tp, stat, wh, loopTag, gauge, tLab, crowdArc, crowdTx };
   });
   const startTag = pill(root, 'same model · same start: “The cat sat on the”', { size: 30, color: C.ink, weight: 700 });
   // closing tags
@@ -58,7 +61,14 @@ export function createS8(root, cue) {
   const coldSpins = [0, 1, 2, 3].map(k => [T.matWins - 0.8 + k * 2.4, 1.4, 0, 0.2 + 0.6 * rnd(k)]);
   const midSpins = [[T.sometimes - 0.3, 1.2, 0, 0.5], [T.sofaQ - 0.4, 1.2, 1, 0.5]];
   const hotSpins = [0, 1, 2, 3, 4, 5, 6].map(k => [T.oneSpin - 0.3 + k * 0.9, 0.8, rnd(k + 9) < 0.17 ? 0 : 4, 0.1 + 0.8 * rnd(k + 3)]);
+  coldSpins.unshift([T.cold + 0.4, 1.4, 0, 0.5]);
+  midSpins.unshift([T.middle + 0.4, 1.3, 0, 0.35]);
   [...coldSpins, ...midSpins, ...hotSpins].forEach(([t0, d]) => cue.mark('land', t0 + d));
+  // after the verdict the three wheels keep sampling quietly, each from its own chances
+  [coldSpins, midSpins, hotSpins].forEach((list, i) => {
+    const pr = i === 2 ? HOT_PR[1] : probs(TS[i]);
+    for (let k = 0; k < 6; k++) { const u = rnd(k * 7 + i * 3 + 1); list.push([T.important + 1.2 + i * 0.85 + k * 2.6, 1.1, pick(pr, u), 0.3 + 0.4 * rnd(k + i)]); }
+  });
   const seqAngle = (wh, pr, list, t) => {
     let ang = 0;
     for (const [t0, d, i, u] of list) {
@@ -76,8 +86,11 @@ export function createS8(root, cue) {
     const shrink = p(t, T.important - 0.2, 1.0, easeIO);
     panels.forEach((pn, i) => {
       const k = p(t, T.see + 0.2 + i * 0.25, 0.6, easeBack);
-      const x = [340, 960, 1580][i], y = lerp(560, 400, shrink);
-      move(pn.g, x, y, Math.max(0.01, k * lerp(1, 0.72, shrink)));
+      const x = [340, 960, 1580][i], y = lerp(560, 410, shrink);
+      move(pn.g, x, y, Math.max(0.01, k * lerp(1, 0.8, shrink)));
+      // the three dials turn from 1.0 to their own temperatures
+      const Tg = lerp(1, TS[i], p(t, T.three - 0.4 + i * 0.25, 1.3, easeIO));
+      pn.gauge.set(Tg); set(pn.tLab, { text: `T = ${Tg.toFixed(1)}` });
       show(pn.g, clamp(k * 2));
       // focus on the panel being talked about
       const on = [[T.cold, T.middle], [T.middle, T.hot], [T.hot, T.important]][i];
@@ -95,6 +108,14 @@ export function createS8(root, cue) {
       const landedFresh = li >= 0 && t < spins[li][0] + spins[li][1] + (i === 2 ? 0.7 : 1.4);
       const hi = landedFresh ? pn.wh.under(ang) : i === 2 ? (vis(t, T.remember, T.oneSpin, 0.3, 0.3) > 0.5 ? 4 : t > T.falls && t < T.crowd ? 0 : -1) : -1;
       pn.wh.hilite(hi, hi >= 0 ? 1 : 0);
+      if (i === 2) {
+        // "that crowd … grabs about two-thirds of the wheel"
+        const ck = vis(t, T.crowd - 0.2, T.oneSpin - 0.2, 0.3, 0.4), dk = p(t, T.crowd - 0.2, 1.4, easeOut);
+        const a0 = (1 - pr[4]) * Math.PI * 2, a1 = a0 + pr[4] * Math.PI * 2 * dk, R = 126;
+        const P = a => `${(R * Math.sin(a)).toFixed(1)} ${(-R * Math.cos(a)).toFixed(1)}`;
+        set(pn.crowdArc, { d: `M ${P(a0)} A ${R} ${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${P(a1)}`, 'stroke-width': 7 + 3 * Math.sin(t * 6), opacity: ck });
+        move(pn.crowdTx, -205, 262, 1); show(pn.crowdTx, ck * p(t, T.grabs, 0.4));
+      } else { show(pn.crowdArc, 0); show(pn.crowdTx, 0); }
       set(pn.wh.hub, { text: hi >= 0 ? fmtPct(pr[hi]) : '' });
       // stats line
       const st = i === 0 ? `mat ${fmtPct(pr[0])}` : i === 1 ? `mat ${fmtPct(pr[0])} · sofa ${fmtPct(pr[1])}` : `mat ${fmtPct(pr[0])} · else ${fmtPct(pr[4])}`;

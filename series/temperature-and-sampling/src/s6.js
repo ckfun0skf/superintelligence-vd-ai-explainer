@@ -64,6 +64,7 @@ export function createS6(root, cue) {
   const smA = el('path', { d: 'M 1180 520 L 1310 520', fill: 'none', stroke: C.amber, 'stroke-width': 6, 'stroke-linecap': 'round' }, sm);
   el('path', { d: 'M 1302 506 L 1324 520 L 1302 534 Z', fill: C.amber }, sm);
   txt(sm, 1245, 480, 'softmax', { size: 26, weight: 800, fill: C.amber, mono: true });
+  const smDots = [0, 1, 2].map(() => el('circle', { r: 6, fill: '#fff4d6' }, sm));
 
   // ---------- the wheel + legend ----------
   const WG = g(root);
@@ -81,7 +82,7 @@ export function createS6(root, cue) {
   const greedyP = pill(WG, '≈ greedy decoding', { size: 30, color: C.cyan, weight: 800 });
   // compared-with-mat panel (shows why "sofa, floor, rug get bigger slices" relative to mat)
   const CMP = g(root);
-  rect(CMP, -270, -90, 540, 190, { r: 20, fill: '#0b1520', stroke: '#35546a', sw: 2 });
+  rect(CMP, -290, -92, 600, 196, { r: 20, fill: '#0b1520', stroke: '#35546a', sw: 2 });
   txt(CMP, 0, -62, 'each slice, compared with mat', { size: 24, weight: 800, fill: C.dim });
   const cmp = [1, 2, 3].map((i, j) => {
     const y = -20 + j * 44;
@@ -96,17 +97,18 @@ export function createS6(root, cue) {
 
   // ---------- callouts ----------
   const CB = g(root);
-  rect(CB, -230, -90, 460, 180, { r: 20, fill: '#120f0b', stroke: C.orange, sw: 3 });
-  const cbL = [0, 1].map(i => txt(CB, -200, -30 + i * 58, '', { size: 32, weight: 800, anchor: 'start', mono: true }));
+  const cbBox = rect(CB, -230, -46, 460, 92, { r: 20, fill: '#120f0b', stroke: C.orange, sw: 3 });
+  const cbL = [0, 1].map(i => txt(CB, -200, 0, '', { size: 32, weight: 800, anchor: 'start', mono: true }));
   const verdict = g(root);
-  const vtx = pill(verdict, 'same scores · reshaped', { size: 30, color: C.teal, weight: 800 });
+  const vtx = pill(verdict, 'nothing new added', { size: 30, color: C.teal, weight: 800 });
+  const vtx2 = pill(verdict, 'favourites: more dominant, or less', { size: 26, color: C.teal, weight: 800 });
   // formula
   const F = g(root);
   const fParts = [['chances = ', C.ink], ['softmax', C.amber], ['( ', C.ink], ['scores ', C.ink], ['÷ T', C.orange], [' )', C.ink]];
   const fT = fParts.map(([s, c]) => el('tspan', { text: s, fill: c }, null));
   const fTx = txt(F, 0, 0, '', { size: 56, weight: 800, mono: true });
   fT.forEach(sp => fTx.appendChild(sp));
-  const fBox = rect(F, -520, -64, 1040, 128, { r: 28, fill: 'none', stroke: '#35546a', sw: 3 });
+  const fBox = rect(F, -600, -64, 1200, 128, { r: 28, fill: 'none', stroke: '#35546a', sw: 3 });
   move(F, 960, 975);
 
   return function update(t) {
@@ -116,6 +118,7 @@ export function createS6(root, cue) {
     move(gauge.g, lerp(-200, GX, clamp(kD)), GY, Math.max(0.01, lerp(0.7, 1, kD)), lerp(-40, 0, clamp(kD)));
     show(gauge.g, clamp(kD * 2));
     gauge.set(Td);
+    set(gauge.needle, { transform: `rotate(${lerp(-120, 120, clamp(Td / 2)) + 0.9 * Math.sin(t * 5.3) + 0.5 * Math.sin(t * 8.1)})` });
     set(gauge.name, { fill: mix(C.orange, '#ffe6c7', vis(t, T.called, T.called + 1.2, 0.2, 0.5)) });
     const hk = vis(t, T.called, T.called + 1.4, 0.2, 0.6);
     set(dialHalo, { r: 170 + 50 * p(t, T.called, 1.2, easeOut), opacity: hk * 0.8 });
@@ -152,6 +155,8 @@ export function createS6(root, cue) {
 
     // softmax arrow + wheel
     show(sm, p(t, T.sofar + 0.8, 0.5));
+    // scores keep flowing through softmax into the wheel
+    smDots.forEach((d, k) => { const u = (t * 0.9 + k / 3) % 1; set(d, { cx: 1180 + u * 125, cy: 520, opacity: Math.sin(u * Math.PI) }); });
     const kW = p(t, T.sofar + 1.2, 0.8, easeBack);
     move(wh.g, WX, WY, Math.max(0.01, lerp(0.6, 1, kW)));
     show(WG, clamp(kW * 2));
@@ -175,7 +180,7 @@ export function createS6(root, cue) {
     const kC = vis(t, T.slices - 0.4, T.formulas - 0.2, 0.5, 0.5);
     show(CMP, kC);
     if (kC > 0) {
-      move(CMP, WX, 960, Math.max(0.01, p(t, T.slices - 0.4, 0.5, easeBack)));
+      move(CMP, WX, 950, Math.max(0.01, p(t, T.slices - 0.4, 0.5, easeBack)));
       cmp.forEach(c => {
         const r = pr[c.i] / pr[0];
         set(c.b, { width: 360 * clamp(r) });
@@ -193,12 +198,19 @@ export function createS6(root, cue) {
       else if (t < T.jumps) { l0 = 'mat  5.0 ÷ 0.5 = 10'; l1 = t > T.sofa ? 'sofa 3.9 ÷ 0.5 = 7.8' : ''; }
       else { l0 = 'mat  5.0 ÷ 1.3 = 3.8'; l1 = t > T.shrinks + 1.2 ? 'sofa 3.9 ÷ 1.3 = 3.0' : ''; }
       set(cbL[0], { text: l0, fill: C.teal }); set(cbL[1], { text: l1, fill: l1 === 'no change' ? C.dim : C.cyan });
+      // the box grows to fit the second line
+      const on2 = t < T.half ? T.nothing : t < T.jumps ? T.sofa : T.shrinks + 1.2;
+      const k2 = p(t, on2, 0.35, easeOut);
+      const h = lerp(92, 156, k2);
+      set(cbBox, { y: -h / 2, height: h });
+      set(cbL[0], { y: lerp(2, -28, k2) }); set(cbL[1], { y: 32, opacity: k2 });
     }
 
     // verdict, then formula
     const kV = vis(t, T.noNew, T.formulas, 0.4, 0.4);
-    move(verdict, 300, 830, Math.max(0.01, p(t, T.noNew, 0.4, easeBack))); show(verdict, kV);
-    set(vtx.tx, { text: t > T.dominant ? 'favourites: more dominant, or less' : 'nothing new added' });
+    move(verdict, 330, 830, Math.max(0.01, p(t, T.noNew, 0.4, easeBack))); show(verdict, kV);
+    const sw2 = p(t, T.dominant - 0.1, 0.4);
+    show(vtx.g, 1 - sw2); show(vtx2.g, sw2); move(vtx2.g, 0, 0, lerp(0.85, 1, sw2));
     const kF = p(t, T.formulas, 0.6);
     show(F, kF);
     if (kF > 0) {

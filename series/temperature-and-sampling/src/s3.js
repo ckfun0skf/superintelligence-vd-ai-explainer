@@ -85,7 +85,7 @@ export function createS3(root, cue) {
   const MAG = g(root);
   const magRing = el('circle', { r: 150, fill: '#0b1520', stroke: '#94a3b8', 'stroke-width': 5 }, MAG);
   const hair = Array.from({ length: 70 }, (_, i) => el('line', { x1: -120 + i * 3.5, y1: -60, x2: -120 + i * 3.5, y2: 60, stroke: mix('#475569', '#cbd5e1', hash(i * 3.1)), 'stroke-width': 1.4 }, MAG));
-  const magTx = txt(MAG, 0, 100, 'each < 1 in a million', { size: 24, weight: 800, fill: C.ink });
+  const magTx = txt(MAG, 0, 100, 'each < 1 in a million', { size: 21, weight: 800, fill: C.ink });
   const magHandle = el('path', { d: 'M 104 104 L 170 170', stroke: '#94a3b8', 'stroke-width': 14, 'stroke-linecap': 'round' }, MAG);
   const magLink = el('path', { d: '', fill: 'none', stroke: '#94a3b8', 'stroke-width': 3, 'stroke-dasharray': '6 6' }, root);
   const eye = g(root);
@@ -101,7 +101,11 @@ export function createS3(root, cue) {
     const pH = vis(t, 0, T.second + 0.2, 0.5, 0.6);
     show(HEAD, pH);
     if (pH > 0) {
-      net.think(t, 0.3 * (1 - p(t, T.job, 0.6)), 1);
+      // the header starts large and centred, then lifts to the top when the bars arrive
+      const lift = p(t, T.takes - 1.0, 1.0, easeIO), hs = lerp(1.3, 1, lift);
+      const fx = lerp(250, 700, p(t, T.next - 0.3, 1.0, easeIO)), fy = lerp(300, 280, p(t, T.next - 0.3, 1.0, easeIO));
+      set(HEAD, { transform: `translate(${lerp(960 - fx * 1.3, 0, lift)} ${lerp(520 - fy * 1.3, 0, lift)}) scale(${hs})` });
+      net.think(t, 0.3 * (1 - p(t, T.job, 0.6)) + 0.5 * vis(t, 0, T.job + 0.3, 0.3, 0.5), 1);
       move(done.g, 250, 440); show(done.g, p(t, T.job + 0.3, 0.4, easeBack));
       draw(arrow, p(t, T.next, 0.6)); show(arrowHead, p(t, T.next + 0.5, 0.2));
       const dk = p(t, T.decoding - 0.2, 0.6, easeBack);
@@ -172,8 +176,14 @@ export function createS3(root, cue) {
     show(MAG, pM);
     const tailX = 960 + 750 - 1500 * P1[4] / 2;
     if (pM > 0) {
-      move(MAG, 1500, 880, lerp(0.4, 1, p(t, T.each - 0.2, 0.7, easeBack)));
-      hair.forEach((h, i) => set(h, { opacity: 0.4 + 0.6 * vis(t, T.sliver + i * 0.02, T.end, 0.2, 0.2) }));
+      move(MAG, 1500, 880 + 5 * Math.sin(t * 1.3), lerp(0.4, 1, p(t, T.each - 0.2, 0.7, easeBack)));
+      // the slivers shimmer one by one, then slide together into one visible block ("together ≈ 3%")
+      const gather = p(t, T.so + 1.0, 1.6, easeIO);
+      hair.forEach((h, i) => {
+        const x = lerp(-120 + i * 3.5 + 1.5 * Math.sin(t * 2 + i), -52 + i * 1.5, gather);
+        const tw = 0.5 + 0.5 * Math.sin(t * 3 + i * 0.7);
+        set(h, { x1: x, x2: x, y1: lerp(-60, -40, gather), y2: lerp(60, 40, gather), stroke: gather > 0.5 ? mix('#cbd5e1', C.amber, (gather - 0.5) * 2) : mix('#475569', '#cbd5e1', hash(i * 3.1)), opacity: (0.4 + 0.6 * vis(t, T.sliver + i * 0.02, T.end, 0.2, 0.2)) * lerp(0.55 + 0.45 * tw, 1, gather) });
+      });
       set(magTx, { text: t > T.so ? 'together ≈ 3%' : 'each < 1 in a million', fill: t > T.so ? C.amber : C.ink });
     }
     set(magLink, { d: `M ${tailX} ${SY + 58} L ${1500 + 60} ${880 - 140}` }); show(magLink, pM * 0.8);

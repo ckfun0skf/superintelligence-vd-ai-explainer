@@ -13,11 +13,14 @@ function slider(parent, label, w, color) {
   txt(gg, -w / 2, -30, label, { size: 26, weight: 800, fill: color, anchor: 'start' });
   rect(gg, -w / 2, -6, w, 12, { r: 6, fill: '#1c2f3e', stroke: 'none' });
   const fill = rect(gg, -w / 2, -6, 0, 12, { r: 6, fill: color, stroke: 'none' });
+  const halo = el('circle', { r: 16, fill: 'none', stroke: color, 'stroke-width': 3, opacity: 0 }, gg);
   const knob = el('circle', { r: 16, fill: C.ink, stroke: color, 'stroke-width': 4 }, gg);
   const read = txt(gg, w / 2, -30, '', { size: 26, weight: 800, fill: C.ink, anchor: 'end', mono: true });
   return {
-    g: gg, read, knob, fill,
-    set(v, text) { set(fill, { width: w * clamp(v) }); set(knob, { cx: -w / 2 + w * clamp(v) }); set(read, { text }); },
+    g: gg, read, knob, fill, halo,
+    set(v, text) { set(fill, { width: w * clamp(v) }); set(knob, { cx: -w / 2 + w * clamp(v) }); set(halo, { cx: -w / 2 + w * clamp(v) }); set(read, { text }); },
+    // expanding ripple around the knob (ph in 0..1), k = overall strength
+    ripple(ph, k) { set(halo, { r: 16 + 26 * ph, opacity: k * (1 - ph) * 0.8 }); },
   };
 }
 
@@ -124,7 +127,7 @@ export function createS9(root, cue) {
   const mLock = lockBadge(CW, { r: 34 });
   const notTx = txt(CW, 400, 760, '', { size: 28, weight: 800, fill: C.red });
   const scoresAr = el('path', { d: 'M 560 500 L 820 500', fill: 'none', stroke: C.teal, 'stroke-width': 5 }, CW);
-  txt(CW, 690, 470, 'scores', { size: 24, weight: 800, fill: C.teal });
+  const scoresLab = txt(CW, 690, 470, 'scores', { size: 24, weight: 800, fill: C.teal });
   const cwh = wheel(CW, 130, { labelSize: 20 }); move(cwh.g, 980, 500);
   const PANEL = g(CW);
   rect(PANEL, -330, -150, 660, 300, { r: 26, fill: '#120f0b', stroke: C.orange, sw: 3 });
@@ -230,7 +233,7 @@ export function createS9(root, cue) {
         show(m.g, clamp(k * 2) * (t > T.two + 0.8 ? 1 : 0) * (1 - p(t, T.either - 0.2, 0.4)));
       });
       // chart
-      const pC = vis(t, T.because - 0.2, T.either + 0.3, 0.6, 0.5);
+      const pC = vis(t, T.because - 0.2, T.either + 0.1, 0.6, 0.35);
       show(CH, pC);
       if (pC > 0) {
         const kTopk = vis(t, T.drop - 0.4, T.topp, 0.5, 0.5);
@@ -240,7 +243,7 @@ export function createS9(root, cue) {
           set(b, { y: BASE - h, height: h, opacity: 1 - 0.75 * kTopp * (i === 3 ? 1 : 0) });
         });
         tailBars.forEach((b, j) => {
-          const h = hOf(tailP(j) / z) * p(t, T.because + 0.4 + j * 0.008, 0.4, easeOut);
+          const h = hOf(tailP(j) / z) * p(t, T.because + 0.4 + j * 0.008, 0.4, easeOut) * (1 + 0.07 * Math.sin(t * 2.2 + j * 0.9));
           set(b, { y: BASE - h, height: h, opacity: 1 - 0.8 * Math.max(kTopk * (j >= 36 ? 1 : 0), kTopp) });
         });
         rankTx.forEach((r, i) => show(r, p(t, T.keepK, 0.4)));
@@ -255,7 +258,7 @@ export function createS9(root, cue) {
         set(cutLab, { x: cx + 26, y: 360, text: t > T.keep - 0.3 ? 'top-p = 90%: keep 3' : 'top-k = 40' }); show(cutLab, on);
       }
       // running total
-      const pR = vis(t, T.works, T.either + 0.3, 0.5, 0.5);
+      const pR = vis(t, T.works, T.either + 0.1, 0.5, 0.35);
       show(RT, pR);
       if (pR > 0) {
         move(RT, 960, 245);
@@ -272,7 +275,7 @@ export function createS9(root, cue) {
       }
       minis.forEach((m, i) => { const k = p(t, i ? T.unsure : T.sure, 0.45, easeBack); move(m, i ? 1580 : 1020, 600, Math.max(0.01, k * 0.82)); show(m, clamp(k * 2) * (1 - p(t, T.either - 0.2, 0.4))); });
       // share 100% again
-      const pSh = vis(t, T.either + 0.2, T.journey - 0.3, 0.5, 0.5);
+      const pSh = vis(t, T.either + 0.45, T.journey - 0.3, 0.5, 0.5);
       show(SH, pSh);
       if (pSh > 0) {
         const cutOnly = P1.map((v, i) => (i < 3 ? v : 0));
@@ -343,26 +346,33 @@ export function createS9(root, cue) {
       set(cardA.ti, { text: t > T.example + 0.6 ? 'gpt-oss' : 'from the model’s makers' });
       set(cardA.su, { text: t > T.example + 0.6 ? 'recommended by its makers' : t > T.tested ? 'the settings they tested with' : 'a recommended starting point' });
       pop(cardB.g, t, T.lock - 0.3, 1360, 540);
-      pop(noTrimP.g, t, T.noTrim - 0.2, 560, 780);
       cLock.update(t, T.lock + 0.6, 1360 + 300, 540 - 150);
       const kb = vis(t, T.builders, T.example - 0.6, 0.4, 0.4);
-      set(cardA.a1.read, { text: t > T.example ? '1.0' : '' }); set(cardA.a2.read, { text: t > T.example + 1.5 ? '1.0' : '' });
+      // the makers try values while testing, then settle on what they recommend
+      const settle1 = p(t, T.example, 0.7, easeIO), settle2 = p(t, T.example + 1.5, 0.7, easeIO);
+      const try1 = 0.5 + 0.28 * Math.sin((t - T.builders) * 1.5), try2 = 0.8 + 0.15 * Math.sin((t - T.builders) * 1.1 + 1);
+      const v1 = lerp(try1, 0.5, settle1), v2 = lerp(try2, 1, settle2);
+      cardA.a1.set(v1, settle1 > 0.99 ? '1.0' : (v1 * 2).toFixed(1)); cardA.a2.set(v2, settle2 > 0.99 ? '1.0' : v2.toFixed(1));
+      // once settled, the recommended values pulse so the eye stays on them
+      cardA.a1.ripple(((t - T.example) / 1.4) % 1, p(t, T.example + 0.7, 0.4) * (t < T.noTrim - 0.2 ? 1 : 0.35));
+      cardA.a2.ripple(((t - T.example - 0.7) / 1.4) % 1, p(t, T.example + 2.2, 0.4));
+const kn = p(t, T.noTrim - 0.2, 0.45, easeBack); set(noTrimP.g, { transform: `translate(560 ${780 + 5 * Math.sin((t - T.noTrim) * 1.8)}) scale(${Math.max(0.01, kn)})` }); show(noTrimP.g, p(t, T.noTrim - 0.2, 0.2));
     }
     const pL = vis(t, T.app - 0.2, T.chatgpt - 0.2, 0.5, 0.5);
     show(LANES, pL);
     if (pL > 0) {
       const at = [T.app + 0.3, T.most - 0.2, T.programmers - 0.2];
       lanes.forEach((l, i) => { pop(l.g, t, at[i], 560, 300 + i * 230); draw(l.ar, p(t, at[i] + 0.4, 0.6)); });
-      pop(eyeOff, t, T.never2 - 0.4, 860, 530);
-      styleSw.forEach((s2, i) => pop(s2.g, t, T.precise - 0.2 + i * 0.6, 680 + i * 190, 600));
+      pop(eyeOff, t, T.never2 - 0.4, 880, 492);
+      styleSw.forEach((s2, i) => pop(s2.g, t, T.precise - 0.2 + i * 0.6, 640 + i * 200, 578));
       [0, 1].forEach(i => set(styleSw[i].r, { 'stroke-width': 2 + 3 * (Math.floor((t - T.precise) / 1.2) % 2 === i && t > T.precise ? 1 : 0) }));
-      pop(formBox.g, t, T.themselves - 0.6, 700, 830);
-      pop(laptop, t, T.ownPC - 0.2, 900, 830);
+      pop(formBox.g, t, T.themselves - 0.6, 650, 806);
+      pop(laptop, t, T.ownPC - 0.2, 862, 772);
       set(lapK, { cx: 25 * Math.sin(t * 1.5) });
       set(formBox.tx, { text: `temperature: ${(0.7 + 0.5 * Math.sin(t * 0.9)).toFixed(1)}` });
       pop(PANEL, t, -1, 1480, 530);
       show(PANEL, vis(t, T.app, T.chatgpt - 0.2, 0.5, 0.5));
-      if (t > T.app) { show(CW, 1); [whoTx, model.g, mDial, notTx, scoresAr, cwh.g, wire, mLock.g, ...reqs.map(r => r.g)].forEach(n => show(n, 0)); sT.set(0.35 + 0.15 * Math.sin(t * 0.9), (0.7 + 0.5 * Math.sin(t * 0.9)).toFixed(1)); }
+      if (t > T.app) { show(CW, 1); [whoTx, model.g, mDial, notTx, scoresAr, scoresLab, cwh.g, wire, mLock.g, ...reqs.map(r => r.g)].forEach(n => show(n, 0)); sT.set(0.35 + 0.15 * Math.sin(t * 0.9), (0.7 + 0.5 * Math.sin(t * 0.9)).toFixed(1)); }
     }
 
     // ---------------- D: ChatGPT app vs API ----------------
@@ -374,16 +384,16 @@ export function createS9(root, cue) {
     pop(sheet, t, T.noSetting, 0, 0);
     show(noTemp, p(t, T.noSetting + 1.6, 0.4));
     pop(setBy.g, t, T.behind, 0, 270);
-    pop(dModel.g, t, T.build - 0.2, 960, 840); show(dModel.label, 1 - p(t, T.sameModel - 0.3, 0.3)); dModel.think(t, 0.5);
+    pop(dModel.g, t, T.build - 0.2, 900, 860); show(dModel.label, 1 - p(t, T.sameModel - 0.3, 0.3)); dModel.think(t, 0.5);
     pop(appWin, t, T.build + 0.5, 1180, 300);
     const kF = p(t, T.sends, 0.6, easeBack);
-    move(FORM, 1240, 590, Math.max(0.01, lerp(0.3, 0.85, kF))); show(FORM, clamp(kF * 2) * (1 - p(t, T.newer - 0.4, 0.4)) + 0);
+    move(FORM, 1300, 585, Math.max(0.01, lerp(0.3, 0.85, kF))); show(FORM, clamp(kF * 2) * (1 - p(t, T.newer - 0.4, 0.4)) + 0);
     const tv = t > T.box + 2.4 ? lerp(0.2, 1.2, p(t, T.box + 2.4, 0.8)) : 0.2;
     set(tTx, { text: t > T.box - 0.2 ? `temperature: ${tv.toFixed(1)}` : 'temperature: ' });
     set(tBox, { 'stroke-width': 3 + 4 * vis(t, T.box, T.values, 0.3, 0.4), opacity: p(t, T.box - 0.2, 0.4) });
     // the form flies down to the model
     const fl = clamp((t - (T.values - 1.2)) / 1.0);
-    set(flyDot, { cx: lerp(1240, 1000, fl), cy: lerp(700, 820, fl) }); show(flyDot, fl > 0 && fl < 1 ? 1 : 0);
+    set(flyDot, { cx: lerp(1300, 1000, fl), cy: lerp(700, 830, fl) }); show(flyDot, fl > 0 && fl < 1 ? 1 : 0);
     const kO = pop(other, t, T.newer - 0.2, 1340, 600);
     set(greyBox, { 'stroke-width': 2 + 3 * vis(t, T.default, T.sameModel, 0.3, 0.4) });
     pop(dEnd.g, t, T.sameModel, 960, 1010);

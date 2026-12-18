@@ -177,7 +177,7 @@ export function createS7(root, cue) {
       move(sameP.g, 960, 790, Math.max(0.01, p(t, T.same + 0.2, 0.5, easeBack))); show(sameP.g, p(t, T.same + 0.2, 0.4));
     }
     // analogy only
-    const pA = vis(t, T.analogy - 0.2, T.carries + 0.6, 0.5, 0.5);
+    const pA = vis(t, T.analogy - 0.2, T.carries + 0.1, 0.5, 0.4);
     show(A, pA);
     if (pA > 0) {
       move(mb.g, 820, 520); mb.think(t, 0.6);
@@ -187,12 +187,12 @@ export function createS7(root, cue) {
       move(anP.g, 960, 820, Math.max(0.01, p(t, T.analogy, 0.5, easeBack))); show(anP.g, p(t, T.analogy, 0.4));
     }
     // low vs high
-    const pE = vis(t, T.carries + 0.3, T.end + 1, 0.5, 0.4);
+    const pE = vis(t, T.carries + 0.5, T.end + 1, 0.5, 0.4);
     show(E, pE);
     if (pE > 0) {
       panels.forEach((pn, i) => {
         const at = i ? T.high : T.low;
-        const k = p(t, i ? T.high - 0.3 : T.carries + 0.3, 0.6, easeBack);
+        const k = p(t, i ? T.high - 0.3 : T.carries + 0.5, 0.6, easeBack);
         move(pn.g, i ? 1440 : 480, 520, Math.max(0.01, lerp(0.85, 1, k))); show(pn.g, clamp(k * 2));
         pn.s.update(t, i ? { cold: -10, hot: -5 } : { cold: -10, hot: 1e9 });
         show(pn.cap, p(t, at, 0.5));
