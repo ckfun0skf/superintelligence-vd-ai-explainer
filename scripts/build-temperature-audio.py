@@ -28,7 +28,7 @@ CACHE = os.path.join(tempfile.gettempdir(), 'temperature-raw-align.json')
 FINAL_CACHE = os.path.join(tempfile.gettempdir(), 'temperature-film-align.json')
 SR = 24000
 
-SPEED = float(os.environ.get('VOICE_SPEED', 0.93))  # voice speed after stretching (1 = as rendered, no stretch)
+SPEED = float(os.environ.get('VOICE_SPEED', 1.0))  # 1 = voice exactly as rendered (no stretch); <1 slows it (sounded processed)
 FORMANTS = os.environ.get('VOICE_FORMANTS', '1') == '1'
 LEAD_IN = 1.2         # silence before the first word
 TAIL = 3.0            # silence after the last word
