@@ -62,7 +62,8 @@ export function createS3(root, cue) {
   const insLab2 = txt(INS, 0, 0, '×2.7', { size: 40, weight: 800, fill: C.orange, mono: true });
   const insBr = el('path', { d: `M ${-150 + 3 * 75} 122 L ${-150 + 4 * 75} 122 M ${-150 + 4 * 75 + 14} ${110 - Math.exp(3) * 4.1} L ${-150 + 4 * 75 + 14} ${110 - Math.exp(4) * 4.1}`, fill: 'none', stroke: C.ink, 'stroke-width': 3 }, INS);
   move(INS, 1650, 480);
-  const posTag = pill(root, 'all positive now', { size: 28, color: C.green });
+  // "every value becomes positive": a green wave runs along the crowd as it flips up
+  const posTag = { g: g(root) };
 
   // ---------- the 100% strip ----------
   const S = g(root);
@@ -80,7 +81,10 @@ export function createS3(root, cue) {
     return { g: gg, lead, num, lab };
   });
   const pours = TOP.map((tk, i) => rect(S, 0, 0, 10, 10, { r: 8, fill: tk.color, stroke: 'none' }));
-  const totalTag = pill(S, 'add up → share 100%', { size: 28, color: C.cyan });
+  // "add up → share 100%": a bracket spans the whole strip and the frame glows once it's full
+  const totalTag = { g: g(S) };
+  const totBr = el('path', { d: `M ${X0} ${SY + 112} L ${X0} ${SY + 128} L ${X0 + 1500} ${SY + 128} L ${X0 + 1500} ${SY + 112}`, fill: 'none', stroke: C.cyan, 'stroke-width': 4, 'stroke-linejoin': 'round' }, totalTag.g);
+  const totGlow = rect(totalTag.g, X0 - 10, SY - 65, 1520, 130, { r: 20, fill: 'none', stroke: C.cyan, sw: 5, attrs: { opacity: 0, filter: 'url(#glow)' } });
   // tail magnifier
   const MAG = g(root);
   const magRing = el('circle', { r: 150, fill: '#0b1520', stroke: '#94a3b8', 'stroke-width': 5 }, MAG);
@@ -164,7 +168,8 @@ export function createS3(root, cue) {
       crowdBars.forEach(c => {
         const neg = -c.s * SC * p(t, T.takes - 0.4, 1.2);
         const h = lerp(neg, -3, pos);
-        set(c.el, { y: h >= 0 ? ZERO : ZERO + h, height: Math.abs(h), opacity: (1 - pour) * crowdOn });
+        const dl = c.i / NC * 0.9, wave = vis(t, T.positive - 0.3 + dl, T.positive + 0.7 + dl, 0.2, 0.6);
+        set(c.el, { y: h >= 0 ? ZERO : ZERO + h, height: Math.abs(h), opacity: (1 - pour) * crowdOn, fill: mix(mix('#475569', '#94a3b8', hash(c.i * 7.7)), C.green, wave) });
       });
       draw(axis, p(t, T.takes - 0.4, 0.6)); set(axis, { opacity: 1 - pour });
       show(crowdLab, p(t, T.takes, 0.5) * (1 - pour) * crowdOn);
@@ -218,7 +223,7 @@ export function createS3(root, cue) {
     // small score gap → big size gap
     const kg = p(t, T.big - 0.3, 0.45, easeBack);
     move(gapTag.g, 800, 470, Math.max(0.01, kg)); show(gapTag.g, clamp(kg * 2) * (1 - p(t, T.second - 0.3, 0.4)));
-    move(posTag.g, 1460, 790); show(posTag.g, vis(t, T.positive, T.second, 0.4, 0.4));
+
 
     // ---------- the strip ----------
     const pS = vis(t, T.added + 0.2, T.end + 1, 0.5, 0.4);
@@ -235,7 +240,9 @@ export function createS3(root, cue) {
         show(b.lab, p(t, T.result + 0.4, 0.4) * (i === 4 ? p(t, T.else, 0.4) : 1));
         show(b.lead, i >= 2 ? k : 0);
       });
-      move(totalTag.g, 960, 760); show(totalTag.g, vis(t, T.share - 0.3, T.result + 1.5, 0.4, 0.4));
+      show(totalTag.g, vis(t, T.share - 0.3, T.result + 1.5, 0.4, 0.4));
+      draw(totBr, p(t, T.added + 0.6, 1.2, easeIO));
+      set(totGlow, { opacity: 0.8 * vis(t, T.added + 1.7, T.added + 2.8, 0.1, 0.7) });
       pours.forEach(pp => show(pp, 0));
     }
     // magnifier over the thin tail slice

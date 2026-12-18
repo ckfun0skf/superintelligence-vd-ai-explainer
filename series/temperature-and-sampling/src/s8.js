@@ -1,8 +1,8 @@
 // Section 8 — Too cold, too hot: the same start written at T = 0.2, 0.8 and 1.5.
 import { el, set, show, move, g, txt, rect, draw, p, vis, lerp, clamp, easeOut, easeBack, easeIO, mix, hash, C } from './engine.js';
-import { pill } from './kit.js';
-import { probs, pick, rnd } from './model.js';
-import { wheel, typingPanel, tempGauge, COLORS, fmtPct } from './kit4.js';
+import { pill, lockBadge } from './kit.js';
+import { probs, pick, rnd, TOP } from './model.js';
+import { wheel, typingPanel, tempGauge, probStrip, COLORS, fmtPct } from './kit4.js';
 
 const TS = [0.2, 0.8, 1.5];
 const PCOL = ['#60a5fa', '#a3e635', '#fb923c'];
@@ -42,20 +42,38 @@ export function createS8(root, cue) {
     const stat = txt(gg, 0, 74, '', { size: 26, weight: 800, mono: true });
     const wh = wheel(gg, 108, { labelSize: 18 });
     move(wh.g, 0, 262);
-    const loopTag = pill(gg, '↻ stuck in a loop', { size: 24, color: C.red });
+    const loopTag = { g: g(gg) };   // a spinning red loop arrow (no words)
+    el('circle', { r: 30, fill: '#1f0f10', stroke: C.red, 'stroke-width': 3 }, loopTag.g);
+    loopTag.ic = g(loopTag.g);
+    el('path', { d: 'M 14 -10 A 17 17 0 1 0 17 6', fill: 'none', stroke: C.red, 'stroke-width': 5, 'stroke-linecap': 'round' }, loopTag.ic);
+    el('path', { d: 'M 6 -18 L 15 -10 L 6 -2', fill: 'none', stroke: C.red, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, loopTag.ic);
     // hot panel: an outer arc that measures the "everything else" slice
     const crowdArc = el('path', { d: '', fill: 'none', stroke: C.orange, 'stroke-width': 8, 'stroke-linecap': 'round' }, wh.rot);
     const crowdTx = txt(gg, 0, 0, '≈ two-thirds', { size: 22, weight: 800, fill: C.orange });
     return { g: gg, frame, glow, tp, stat, wh, loopTag, gauge, tLab, crowdArc, crowdTx };
   });
-  const startTag = pill(root, 'same model · same start: “The cat sat on the”', { size: 30, color: C.ink, weight: 700 });
+  // the one shared start, copied into all three panels
+  const startTag = pill(root, 'The cat sat on the', { size: 30, color: C.ink, weight: 700 });
+  const startCopies = [0, 1, 2].map(() => pill(root, 'The cat sat on the', { size: 30, color: C.ink, weight: 700 }));
   // closing tags
+  // closing diagram: fixed scores (locked) → one dial → chances that reshape
   const TAGS = g(root);
-  const NO = ['more knowledge', 'guaranteed creative', 'more accurate', 'better'];
-  const YES = ['more variety', 'reshapes the chances'];
-  const noTags = NO.map(s => { const pl = pill(TAGS, s, { size: 30, color: C.red }); const x = el('line', { x1: -pl.w / 2 + 14, y1: 2, x2: pl.w / 2 - 14, y2: 2, stroke: C.red, 'stroke-width': 5, 'stroke-linecap': 'round' }, pl.g); return { ...pl, x }; });
-  const yesTags = YES.map(s => pill(TAGS, '✓ ' + s, { size: 32, color: C.teal, weight: 800 }));
-  const ruleTx = txt(TAGS, 960, 1010, 'same scores · only the chances change', { size: 30, weight: 700, fill: C.dim });
+  const SBX = 330, SBY = 1010;
+  const scBox = rect(TAGS, SBX - 250, 770, 500, 280, { r: 22, fill: '#0b1520', stroke: '#35546a', sw: 2 });
+  txt(TAGS, SBX - 222, 806, 'scores', { size: 24, weight: 800, fill: C.dim, anchor: 'start' });
+  const scBars = TOP.map((tk, i) => {
+    const x = SBX - 150 + i * 100;
+    const b = rect(TAGS, x - 30, SBY - tk.s * 30, 60, tk.s * 30, { r: 6, fill: tk.color, stroke: 'none' });
+    txt(TAGS, x, SBY + 26, tk.label, { size: 20, weight: 800, fill: tk.color });
+    return b;
+  });
+  const ghost = rect(TAGS, SBX + 250 - 70, SBY, 50, 0, { r: 6, fill: 'none', stroke: C.red, sw: 3, attrs: { 'stroke-dasharray': '6 5' } });
+  const ghostQ = txt(TAGS, SBX + 250 - 45, SBY - 10, '+', { size: 34, weight: 800, fill: C.red });
+  const scLock = lockBadge(TAGS, { r: 26 });
+  const dial = tempGauge(TAGS, 62); show(dial.name, 0);
+  const flowAr = [0, 1].map(i => el('path', { d: i ? 'M 1050 905 L 1100 905' : 'M 600 905 L 860 905', fill: 'none', stroke: '#5b7a90', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-dasharray': '10 8' }, TAGS));
+  const chStrip = probStrip(TAGS, 600, 70, { size: 22 }); move(chStrip.g, 1430, 905); chStrip.ends.forEach(e2 => show(e2, 0));
+  txt(TAGS, 1130, 846, 'chances', { size: 24, weight: 800, fill: C.dim, anchor: 'start' });
 
   // spin sequences per panel: [start, duration, slice index, u]
   const coldSpins = [0, 1, 2, 3].map(k => [T.matWins - 0.8 + k * 2.4, 1.4, 0, 0.2 + 0.6 * rnd(k)]);
@@ -122,36 +140,53 @@ export function createS8(root, cue) {
       set(pn.stat, { text: st, fill: i === 2 && t > T.crowd ? C.orange : C.ink });
       show(pn.stat, p(t, i === 0 ? T.zero : i === 1 ? T.variety : T.remember, 0.5));
       // writing
-      if (i === 0) pn.tp.text(t < T.matWins ? 'The cat sat on the' : COLD_TX, t < T.matWins ? 1 : p(t, T.matWins + 0.2, T.loop + 1.6 - T.matWins, x => x), 26);
-      if (i === 1) {
+      const landed = t > T.start + 1.4 + i * 0.12 ? 1 : 0;
+      if (!landed) pn.tp.text('', 1, 26);
+      if (landed && i === 0) pn.tp.text(t < T.matWins ? 'The cat sat on the' : COLD_TX, t < T.matWins ? 1 : p(t, T.matWins + 0.2, T.loop + 1.6 - T.matWins, x => x), 26);
+      if (landed && i === 1) {
         if (t < T.sofaQ + 0.6) pn.tp.text(t < T.sometimes + 0.6 ? 'The cat sat on the' : MID_TX[0], t < T.sometimes + 0.6 ? 1 : p(t, T.sometimes + 0.6, 1.6, x => x), 26);
         else pn.tp.text(MID_TX[1], lerp(18 / MID_TX[1].length, 1, p(t, T.line + 0.9, T.lineEnd - T.line - 0.7, x => x)), 26);
       }
-      if (i === 2) pn.tp.text(t < T.oneSpin ? 'The cat sat on the' : HOT_TX, t < T.oneSpin ? 1 : lerp(18 / HOT_TX.length, 1, p(t, T.oneSpin, 6.2, x => x)), 26);
+      if (landed && i === 2) pn.tp.text(t < T.oneSpin ? 'The cat sat on the' : HOT_TX, t < T.oneSpin ? 1 : lerp(18 / HOT_TX.length, 1, p(t, T.oneSpin, 6.2, x => x)), 26);
       set(pn.tp.frame, { stroke: i === 2 ? mix('#35546a', C.orange, p(t, T.nonsense, 0.6)) : '#35546a' });
       if (i === 2) pn.tp.lines.forEach((ln, j) => set(ln, { fill: j > 0 && t > T.oneSpin ? mix(C.ink, C.orange, 0.6) : C.ink }));
       const lk = i === 0 ? p(t, T.loop, 0.4, easeBack) : 0;
-      move(pn.loopTag.g, 120, 18, Math.max(0.01, lk)); show(pn.loopTag.g, clamp(lk * 2) * (1 - shrink));
+      move(pn.loopTag.g, 220, -230, Math.max(0.01, lk)); show(pn.loopTag.g, clamp(lk * 2) * (1 - shrink));
+      move(pn.loopTag.ic, 0, 0, 1, -((t - T.loop) * 300) % 360);
+      if (i === 0) pn.tp.lines.forEach((ln, j) => set(ln, { fill: mix(C.ink, '#fca5a5', p(t, T.loop, 0.4) * (1 - shrink) * Math.max(0, Math.sin((t - T.loop) * 4 - j * 1.2))) }));
+      // "doesn't guarantee more creative / accurate / better": the hot panel's output flashes red each time
+      if (i === 2) {
+        const fl = [T.creative, T.accurate, T.better].reduce((m, c) => Math.max(m, vis(t, c - 0.05, c + 0.5, 0.08, 0.35)), 0);
+        set(pn.tp.frame, { stroke: fl > 0 ? mix(C.orange, C.red, fl) : (t > T.nonsense ? C.orange : '#35546a'), 'stroke-width': 3 + 4 * fl });
+        set(pn.glow, { opacity: Math.max(0.18 * focus, 0.4 * fl), fill: fl > 0 ? C.red : PCOL[2] });
+      }
     });
-    const ks = vis(t, T.same, T.cold - 0.3, 0.5, 0.4);
-    move(startTag.g, 960, 1020, Math.max(0.01, p(t, T.same, 0.5, easeBack))); show(startTag.g, ks);
+    const ks = vis(t, T.same - 0.1, T.start + 1.0, 0.4, 0.3);
+    move(startTag.g, 960, 1000, Math.max(0.01, p(t, T.same - 0.1, 0.5, easeBack) * (1 + 0.05 * vis(t, T.start, T.start + 0.6, 0.1, 0.3)))); show(startTag.g, ks);
+    startCopies.forEach((c, i) => {
+      const u = p(t, T.start + 0.5 + i * 0.12, 0.9, easeIO);
+      const tx = [340, 960, 1580][i] - 232 + startTag.w / 2 * 0.85, ty = 560 - 168;
+      move(c.g, lerp(960, tx, u), lerp(1000, ty, u) - Math.sin(u * Math.PI) * 120, lerp(1, 0.85, u));
+      show(c.g, u > 0 && u < 1 ? 1 : 0);
+    });
 
     // closing
     const pT = p(t, T.important + 0.6, 0.5);
     show(TAGS, pT);
     if (pT > 0) {
-      const noAt = [T.knowledge + 0.5, T.creative, T.accurate, T.better];
-      noTags.forEach((tg, i) => {
-        const k = p(t, noAt[i] - 0.1, 0.4, easeBack);
-        move(tg.g, 960 + (i - 1.5) * 370, 830, Math.max(0.01, k)); show(tg.g, clamp(k * 2));
-        draw(tg.x, p(t, noAt[i] + 0.5, 0.4));
-      });
-      const yesAt = [T.variety2, T.reshapes];
-      yesTags.forEach((tg, i) => {
-        const k = p(t, yesAt[i], 0.4, easeBack);
-        move(tg.g, 960 + (i - 0.5) * 480, 935, Math.max(0.01, k)); show(tg.g, clamp(k * 2));
-      });
-      show(ruleTx, p(t, T.scores, 0.5));
+      // the scores never change — a new bar tries to grow in and is pushed back out
+      move(scLock.g, 0, 0, 1); scLock.update(t, T.knowledge + 0.2, SBX + 220, 790);
+      const gk = vis(t, T.knowledge + 0.6, T.knowledge + 2.2, 0.5, 0.4), gh = 130 * gk;
+      const rej = vis(t, T.knowledge + 1.1, T.knowledge + 2.2, 0.1, 0.4);
+      set(ghost, { y: SBY - gh, height: gh, opacity: gk, transform: `translate(${8 * Math.sin(t * 40) * rej} 0)` });
+      set(ghostQ, { y: SBY - gh - 10, opacity: gk });
+      scBars.forEach((b, i) => set(b, { opacity: 0.85 + 0.15 * Math.sin(t * 2 + i) }));
+      // one dial: up for "more variety", then sweeping — only the chances reshape
+      const Tv = t < T.variety2 ? 1 : t < T.reshapes ? lerp(1, 1.5, p(t, T.variety2, 1.2, easeIO)) : 1.5 + (0.95 * (Math.cos((t - T.reshapes) * 1.3) - 1) / 2) * 1.3;
+      dial.set(Math.max(0.2, Tv)); move(dial.g, 955, 905, Math.max(0.01, p(t, T.important + 0.8, 0.5, easeBack)));
+      const pr = probs(Math.max(0.2, Tv));
+      chStrip.set(pr, p(t, T.important + 1.0, 0.8), true);
+      flowAr.forEach(f => set(f, { 'stroke-dashoffset': -t * 40 }));
     }
   };
 }

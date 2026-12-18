@@ -1,7 +1,7 @@
 // Section 10 — More than the dial: T = 0, near-ties, what really changes answers, seeds,
 // takeaways, the recap (each step's picture again), like & subscribe, and the context-window teaser.
 import { el, set, show, move, g, txt, rect, draw, p, vis, lerp, clamp, easeOut, easeBack, easeIO, mix, hash, C } from './engine.js';
-import { modelBox, pill, icon, lockBadge, TILE } from './kit.js';
+import { modelBox, pill, icon, lockBadge, TILE, tile } from './kit.js';
 import { TOP, TAIL, probs, topP } from './model.js';
 import { tempGauge, wheel, spinAngle, COLORS, fmtPct } from './kit4.js';
 
@@ -31,7 +31,7 @@ export function createS10(root, cue) {
   const sw = g(A);
   rect(sw, -150, -46, 300, 92, { r: 46, fill: '#0b1520', stroke: C.cyan, sw: 3 });
   const swKnob = el('circle', { r: 34, fill: C.cyan }, sw);
-  txt(sw, 0, 80, 'switch → greedy', { size: 28, weight: 800, fill: C.cyan });
+  txt(sw, 0, 80, 'greedy', { size: 28, weight: 800, fill: C.cyan });
   const answers = ['A cosy, quiet café for cat lovers.', 'A cosy, peaceful café for cat lovers.'].map((s, i) => {
     const gg = g(A);
     rect(gg, -360, -56, 720, 112, { r: 22, fill: '#0f2530', stroke: i ? C.violet : C.teal, sw: 3 });
@@ -41,7 +41,10 @@ export function createS10(root, cue) {
     [parts[0], i ? 'peaceful' : 'quiet', parts[1]].forEach((x, k) => el('tspan', { text: x, fill: k === 1 ? C.amber : C.ink, 'font-weight': k === 1 ? 800 : 700 }, t1));
     return gg;
   });
-  const almost = pill(A, 'almost the same — not guaranteed', { size: 28, color: C.amber, weight: 800 });
+  // "almost the same": an amber ≈ between the two tries, and the one word that differs lights up
+  const almost = { g: g(A) };
+  const approx = txt(almost.g, 0, 0, '≈', { size: 84, weight: 800, fill: C.amber });
+  const diffHi = [0, 1].map(i => rect(A, 0, 0, 0, 0, { r: 10, fill: C.amber, stroke: 'none', attrs: { opacity: 0 } }));
   const TIE = g(A);
   const tieBars = [['quiet', 0.401, C.teal], ['peaceful', 0.400, C.violet]].map(([l, v, c], i) => {
     const gg = g(TIE);
@@ -62,10 +65,13 @@ export function createS10(root, cue) {
     return { b, tx };
   });
   const grLab = txt(GR, 210, -70, 'chance of each next word', { size: 24, weight: 700, fill: C.dim });
-  const grPick = pill(GR, 'always picks “mat”', { size: 26, color: C.teal, weight: 800 });
+  // greedy: every pick is "mat" — tiles drop out of the top bar one after another
+  const grPick = { g: g(GR) };
+  const grTiles = [0, 1, 2, 3, 4].map(i => tile(grPick.g, 'mat', { size: 24, color: TOP[0].color }));
   const server = g(A);
   [0, 1, 2].forEach(i => { rect(server, -70, -80 + i * 54, 140, 44, { r: 8, fill: '#0b1520', stroke: '#5b7a90', sw: 2 }); el('circle', { cx: 46, cy: -58 + i * 54, r: 6, fill: C.green }, server); });
-  const wobble = txt(server, 0, 110, 'tiny rounding differences', { size: 24, weight: 700, fill: C.dim });
+  // the last digits of a sum flicker between runs
+  const wobble = txt(server, 0, 116, '', { size: 28, weight: 800, mono: true, fill: C.dim });
 
   // ================= B: what really changes answers =================
   const B = g(root);
@@ -92,7 +98,12 @@ export function createS10(root, cue) {
   const rngAr = el('path', { d: 'M 900 540 L 1130 540', fill: 'none', stroke: C.green, 'stroke-width': 5, 'stroke-dasharray': '10 8' }, SEED);
   const CHECK = ['seed', 'settings', 'input', 'model version', 'computers'];
   const checks = CHECK.map(s => { const gg = g(SEED); const ic = icon(gg, 'check', 0.5, C.green); move(ic, -20, 0, 0.5); txt(gg, 10, 2, 'same ' + s, { size: 28, weight: 700, anchor: 'start' }); return gg; });
-  const samePicks = pill(SEED, '→ often the same picks again', { size: 30, color: C.green, weight: 800 });
+  // two runs with the same seed: the picks land the same, pair by pair
+  const samePicks = { g: g(SEED) };
+  const RUNW = ['mat', 'and', 'fell', 'asleep'];
+  const runs = [0, 1].map(r => RUNW.map((w, i) => tile(samePicks.g, w, { size: 24, color: [C.teal, C.cyan, C.violet, C.amber][i] })));
+  const runLab = [0, 1].map(r => txt(samePicks.g, -40, r * 110, `run ${r + 1}`, { size: 22, weight: 700, fill: C.dim, mono: true, anchor: 'end' }));
+  const eqs = RUNW.map(() => txt(samePicks.g, 0, 0, '=', { size: 34, weight: 800, fill: C.green }));
 
   // ================= C: takeaways =================
   const TK = g(root);
@@ -110,15 +121,24 @@ export function createS10(root, cue) {
       const mk = txt(r, 280, 2, '', { size: 26, weight: 800, anchor: 'end' });
       return { g: r, bg, v, mk };
     });
-    const res = txt(gg, 0, 290, '', { size: 30, weight: 800, fill: C.ink });
+    const res = g(gg); show(res, 0);
     return { g: gg, its, res, gz: gz2, Tv, tries, frame };
   };
   const cA = tcard('ONE RIGHT ANSWER', ['facts', 'code', 'data'], 0.3, C.cyan);
   const cB = tcard('BRAINSTORMS · STORIES', ['ideas', 'names', 'stories'], 1.3, C.orange);
+  // checking: a magnifier sweeps the low-temperature tries and catches the repeated mistake
   const warn = g(TK);
-  rect(warn, -400, -50, 800, 100, { r: 24, fill: '#1f0f10', stroke: C.red, sw: 3 });
-  txt(warn, 0, 2, 'consistent ≠ correct · checking still matters', { size: 30, weight: 800, fill: C.red });
-  const thumb = pill(TK, 'rules of thumb · every app has its own settings', { size: 26, color: '#94a3b8' });
+  const magRing = el('circle', { r: 30, fill: 'rgba(248,113,113,0.12)', stroke: C.ink, 'stroke-width': 6 }, warn);
+  el('line', { x1: 22, y1: 22, x2: 46, y2: 46, stroke: C.ink, 'stroke-width': 8, 'stroke-linecap': 'round' }, warn);
+  // every app runs its own settings: three little apps, three different dials
+  const thumb = { g: g(TK) };
+  const apps = [0, 1, 2].map(i => {
+    const gg = g(thumb.g); move(gg, (i - 1) * 210, 0);
+    rect(gg, -90, -62, 180, 124, { r: 16, fill: '#0b1520', stroke: '#5b7a90', sw: 2 });
+    [0, 1, 2].forEach(k => el('circle', { cx: -70 + k * 14, cy: -46, r: 4, fill: '#5b7a90' }, gg));
+    const gd = tempGauge(gg, 34); show(gd.name, 0); show(gd.read, 0); move(gd.g, 0, 10, 1);
+    return { g: gg, gd };
+  });
   const tkTitle = txt(TK, 960, 96, 'WHAT TO TAKE AWAY', { size: 34, weight: 800, fill: C.ink, ls: '0.14em' });
   const tkLine = el('line', { x1: 960, y1: 122, x2: 960, y2: 122, stroke: C.teal, 'stroke-width': 4, 'stroke-linecap': 'round' }, TK);
   const B_NAMES = ['Whiskers & Oolong', 'Nine Lives Tea House', 'The Sleepy Tabby'];
@@ -200,12 +220,16 @@ export function createS10(root, cue) {
   const rowX0 = n => { let w = 0; for (let i = 0; i < 5 + n; i++) w += rowPills[i].w + GAP; return 960 - (w + 64) / 2; };
   const readBox = rect(D, 0, ROWY - 40, 0, 80, { r: 40, fill: 'none', stroke: C.teal, sw: 4 });
   const readLab = txt(D, 960, 140, 'the text it reads', { size: 28, weight: 800, fill: C.teal });
-  const repeatPill = pill(D, 'repeat · token after token', { size: 26, color: '#8fa6b4', weight: 800 });
+  // the loop keeps turning: a circling arrow on the return path
+  const repeatPill = { g: g(D) };
+  el('circle', { r: 34, fill: '#0b1520', stroke: '#8fa6b4', 'stroke-width': 3 }, repeatPill.g);
+  const repIc = g(repeatPill.g);
+  el('path', { d: 'M 0 -20 A 20 20 0 1 1 -20 0', fill: 'none', stroke: '#cbd5e1', 'stroke-width': 5, 'stroke-linecap': 'round' }, repIc);
+  el('path', { d: 'M -28 -8 L -20 2 L -11 -8', fill: 'none', stroke: '#cbd5e1', 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, repIc);
   const rLock = lockBadge(D, { r: 30 });
-  const learned1 = txt(D, CX(0), 922, 'what it learned', { size: 28, weight: 800, fill: C.amber });
-  const learned2 = txt(D, CX(0), 958, 'never changes', { size: 28, weight: 800, fill: C.amber });
+  const learned1 = g(D), learned2 = g(D);
   const howBr = el('path', { d: `M ${CX(1) - 160} 884 L ${CX(1) - 160} 904 L ${CX(4) + 160} 904 L ${CX(4) + 160} 884`, fill: 'none', stroke: C.teal, 'stroke-width': 4, 'stroke-linejoin': 'round' }, D);
-  const howTx = txt(D, (CX(1) + CX(4)) / 2, 948, 'how each token is chosen', { size: 32, weight: 800, fill: C.teal });
+  const howTx = el('circle', { r: 9, fill: '#e0fffb', filter: 'url(#glow)' }, D);
   {
     const C0 = T.r6 + 1.0, L = (T.learned - 0.3 - C0) / 3;
     cue.mark('snip', T.r4 + 0.9); cue.mark('land', T.r5 + 2.1);
@@ -251,8 +275,16 @@ export function createS10(root, cue) {
   const tenAgo = pill(F, '10 messages ago', { size: 24, color: C.amber });
   const win = rect(F, -540, 0, 1080, 0, { r: 24, fill: 'none', stroke: C.teal, sw: 5 });
   const winLab = txt(F, 0, 0, 'THE CONTEXT WINDOW', { size: 30, weight: 800, fill: C.teal, ls: '0.12em' });
-  const winSub = txt(F, 0, 0, 'the text the model is given to read right now', { size: 26, weight: 600, fill: C.dim });
-  const newChat = pill(F, '+ new chat → starts from scratch', { size: 26, color: C.cyan });
+  // "given to read right now": a reading line sweeps down the window
+  const winSub = rect(F, 0, 0, 1040, 6, { r: 3, fill: C.teal, stroke: 'none', attrs: { filter: 'url(#glow)', opacity: 0 } });
+  // a new chat: a fresh, empty window with only a blinking cursor
+  const newChat = { g: g(F) };
+  rect(newChat.g, -150, -190, 300, 380, { r: 22, fill: '#0b1520', stroke: C.cyan, sw: 3 });
+  const ncBtn = g(newChat.g); move(ncBtn, 0, -140);
+  const ncBtnR = rect(ncBtn, -60, -24, 120, 48, { r: 24, fill: mix('#0b1520', C.cyan, 0.2), stroke: C.cyan, sw: 3 });
+  txt(ncBtn, 0, 3, '+', { size: 36, weight: 800, fill: C.cyan });
+  const ncOld = [0, 1, 2, 3].map(i => rect(newChat.g, i % 2 ? -10 : -120, -80 + i * 52, 130, 34, { r: 14, fill: i % 2 ? '#12303a' : '#1e3a5f', stroke: 'none' }));
+  const ncCur = rect(newChat.g, -120, 130, 4, 34, { r: 2, fill: C.cyan, stroke: 'none' });
   const qTx = txt(F, 960, 130, '', { size: 34, weight: 700, fill: C.ink });
 
   const pop = (n, t, at, x, y, s = 1) => { const k = p(t, at, 0.45, easeBack); move(n, x, y, Math.max(0.01, k * s)); show(n, clamp(k * 2)); return k; };
@@ -279,12 +311,29 @@ export function createS10(root, cue) {
           const v = lerp(pr[i], i === 0 ? 1 : 0, grd) * p(t, T.zero + 0.4 + i * 0.1, 0.5, easeOut);
           set(gb.b, { width: 420 * v }); set(gb.tx, { x: 420 * v + 12, text: fmtPct(v) });
         });
-        pop(grPick.g, t, T.greedy, 210, 330);
-        set(grPick.r, { 'stroke-width': 3 + 2 * Math.max(0, Math.sin((t - T.greedy) * 4)) });
+        show(grPick.g, 1); move(grPick.g, 0, 0, 1);
+        grTiles.forEach((gt, i) => {
+          const t0 = T.greedy - 0.2 + i * 0.35, k = p(t, t0, 0.45, easeOut);
+          // each pick drops out of the "mat" bar and lands in a row below
+          move(gt.g, lerp(300, 30 + i * 96, k), lerp(0, 330, k) - Math.sin(k * Math.PI) * 50, Math.max(0.01, k));
+          show(gt.g, k > 0.01 ? 1 : 0);
+          set(gt.glow, { opacity: 0.5 * vis(t, t0 + 0.4, t0 + 0.9, 0.05, 0.4) });
+        });
+        if (t > T.greedy) set(grBars[0].b, { opacity: 0.8 + 0.2 * Math.cos((t - T.greedy + 0.2) * Math.PI * 2 / 0.35) });
       }
       set(swKnob, { cx: lerp(-100, 100, p(t, T.switch + 0.6, 0.3, easeOut)), fill: mix('#5b7a90', C.cyan, p(t, T.switch + 0.6, 0.3)) });
       answers.forEach((an, i) => pop(an, t, T.will + 0.4 + i * 0.6, 1100, 260 + i * 140));
-      pop(almost.g, t, T.usually, 1100, 510);
+      pop(almost.g, t, T.usually, 700, 352);
+      set(approx, { transform: `rotate(${6 * Math.sin(t * 3)})` });
+      // light up the one word that differs between the two tries
+      answers.forEach((an, i) => {
+        const ts = an.querySelector('text:nth-of-type(2) tspan:nth-of-type(2)');
+        const hk = vis(t, T.usually + 0.3, T.tied, 0.3, 0.4);
+        if (ts && hk > 0) {
+          let b; try { b = ts.getBBox(); } catch (e) { b = null; }
+          if (b && b.width) set(diffHi[i], { x: 1100 - 6 + b.x, y: 260 + i * 140 - 6 + b.y, width: b.width + 12, height: b.height + 12, opacity: 0.22 * hk * (0.7 + 0.3 * Math.sin(t * 6)) });
+        } else set(diffHi[i], { opacity: 0 });
+      });
       show(TIE, p(t, T.tied - 0.2, 0.5)); move(TIE, 920, 680);
       tieBars.forEach((tb, i) => {
         const wob = vis(t, T.servers + 0.6, T.end, 0.4, 0.4) * 0.0025 * Math.sin(t * 5 + i * Math.PI);
@@ -294,6 +343,8 @@ export function createS10(root, cue) {
       });
       pop(server, t, T.servers, 440, 760);
       show(wobble, p(t, T.servers + 1, 0.4));
+      const fl = Math.floor(t * 7);
+      set(wobble, { text: `0.4${hash(fl * 1.7) > 0.5 ? '0' : '1'}${Math.floor(hash(fl * 3.1) * 10)}${Math.floor(hash(fl * 5.3) * 10)}`, fill: mix(C.dim, C.amber, 0.5 + 0.5 * Math.sin(t * 9)) });
     }
 
     // ---------------- B ----------------
@@ -338,7 +389,14 @@ export function createS10(root, cue) {
       set(rngAr, { d: `M ${lerp(900, 650, shift)} ${lerp(540, 300, shift)} L ${lerp(1130, 1350, shift)} ${lerp(540, 300, shift)}` });
       const cat = [T.ifSeed, T.settings, T.input, T.version, T.computers];
       checks.forEach((c, i) => pop(c, t, cat[i], 760, 470 + i * 70));
-      pop(samePicks.g, t, T.again - 0.3, 960, 860);
+      pop(samePicks.g, t, T.again - 0.5, 1260, 640);
+      runs.forEach((row, r) => row.forEach((tl, i) => {
+        const k = p(t, T.again - 0.3 + r * 0.9 + i * 0.18, 0.4, easeBack);
+        move(tl.g, i * 120 + 40, r * 110, Math.max(0.01, k)); show(tl.g, clamp(k * 2));
+        set(tl.glow, { opacity: 0.45 * vis(t, T.again + 0.75 + i * 0.18, T.again + 1.5 + i * 0.18, 0.08, 0.4) });
+      }));
+      runLab.forEach((l, r) => show(l, p(t, T.again - 0.4 + r * 0.9, 0.3)));
+      eqs.forEach((e, i) => { move(e, i * 120 + 40, 55, 1); show(e, p(t, T.again + 0.75 + i * 0.18, 0.3)); });
     }
 
     // ---------------- C ----------------
@@ -350,10 +408,11 @@ export function createS10(root, cue) {
       const tl = p(t, T.takeaway + 0.3, 0.8, easeIO); set(tkLine, { x1: 960 - 170 * tl, x2: 960 + 170 * tl });
       pop(cA.g, t, T.oneRight - 0.2, 520, 480);
       cA.its.forEach((it, i) => pop(it.g, t, T.facts + i * 0.7, -220 + i * 220, 20));
-      set(cA.res, { text: t > T.consistent ? 'more consistent from try to try' : '' }); show(cA.res, p(t, T.consistent, 0.4));
+      // consistent: the three answers pulse together, in lock-step
+      const lock = vis(t, T.consistent + 0.4, T.notCorrect, 0.3, 0.3);
       pop(cB.g, t, T.brain - 0.2, 1400, 480);
       cB.its.forEach((it, i) => pop(it.g, t, T.brain + 0.4 + i * 0.4, -220 + i * 220, 20));
-      set(cB.res, { text: t > T.variety ? 'more variety' : '' }); show(cB.res, p(t, T.variety, 0.4));
+
       // dials breathe a little around their setting
       [cA, cB].forEach((c, j) => c.gz.set(c.Tv + 0.04 * Math.sin(t * 1.3 + j * 2), c.Tv < 1 ? 'lower' : 'higher'));
       // low temperature: three tries, the same answer — and, later, the same mistake
@@ -362,7 +421,7 @@ export function createS10(root, cue) {
         const k = p(t, T.consistent - 1.2 + i * 0.5, 0.4, easeOut);
         set(r.g, { transform: `translate(${(1 - k) * 40} ${110 + i * 50})`, opacity: k });
         const w = wrong(i);
-        set(r.v, { text: 'total = 42', fill: mix(C.ink, '#fca5a5', w) });
+        set(r.v, { text: 'total = 42', fill: mix(mix(C.ink, C.cyan, lock * (0.5 + 0.5 * Math.sin(t * 6))), '#fca5a5', w) });
         set(r.mk, { text: w > 0.5 ? '✗' : '✓', fill: w > 0.5 ? C.red : C.green });
         set(r.bg, { fill: mix('#0f1d28', '#2a1214', w), stroke: w > 0.01 ? C.red : 'none', 'stroke-width': 2 * w });
       });
@@ -373,12 +432,19 @@ export function createS10(root, cue) {
         set(r.g, { transform: `translate(${(1 - k) * 40} ${110 + i * 50})`, opacity: k });
         set(r.v, { text: B_NAMES[i], fill: [C.amber, C.orange, C.violet][i] });
         set(r.mk, { text: '✦', fill: [C.amber, C.orange, C.violet][i] });
-        move(r.mk, 0, 3 * Math.sin(t * 3 + i * 2));
+        // variety: each name twinkles on its own beat
+        const tw = vis(t, T.variety - 0.2, T.rules, 0.3, 0.4);
+        move(r.mk, 0, 3 * Math.sin(t * 3 + i * 2), 1 + 0.25 * tw * Math.max(0, Math.sin(t * 4 + i * 2.1)));
       });
-      const kw = pop(warn, t, T.notCorrect, 520, 900, 0.9);
-      set(warn, { opacity: clamp(kw * 2) });
-      set(warn, { transform: `translate(520 900) scale(${Math.max(0.01, 0.9 * kw * (1 + 0.025 * vis(t, T.checking, T.checking + 1.2, 0.3, 0.6) * Math.sin((t - T.checking) * 12)))})` });
-      pop(thumb.g, t, T.rules, 1400, 900);
+      // the magnifier checks each try in turn: down the three rows of card A
+      const mk = p(t, T.checking - 0.3, 2.2, easeIO), row = Math.min(2, mk * 3);
+      const ri = Math.floor(row), rf = row - ri;
+      move(warn, lerp(330, 690, rf), 590 + Math.min(2, row) * 50, 1.1);
+      show(warn, vis(t, T.checking - 0.4, T.brain - 0.3, 0.3, 0.4));
+      set(magRing, { stroke: mix(C.ink, C.red, 0.5 + 0.5 * Math.sin(rf * Math.PI)) });
+      // three little apps, three different dial settings
+      pop(thumb.g, t, T.rules, 1400, 905);
+      apps.forEach((a, i) => { a.gd.set([0.5, 1.0, 1.4][i] + 0.12 * Math.sin(t * 1.4 + i * 2)); set(a.g, { opacity: p(t, T.rules + i * 0.25, 0.4) }); });
     }
 
     // ---------------- D ----------------
@@ -498,14 +564,18 @@ export function createS10(root, cue) {
       const lp = p(t, T.r6 + 0.7, 0.6);
       show(loop, lp); show(loopHead, lp); set(loop, { 'stroke-dashoffset': -t * 30 });
       pop(repeatPill.g, t, T.repeats, 960, 858);
+      set(repIc, { transform: `rotate(${t * 220})` });
       // what never changes · what changes
       rLock.update(t, T.learned + 0.2, CX(0) + 82, CY - 128);
-      show(learned1, p(t, T.learned + 0.3, 0.4)); show(learned2, p(t, T.learned + 0.5, 0.4));
+
       const rb = p(t, T.changes, 0.5, easeOut);
       const bw = (x - x0) + 64 + 40;
       set(readBox, { x: lerp(960, x0 - 20, rb), width: bw * rb }); show(readBox, rb > 0.01 ? 1 : 0);
       show(readLab, p(t, T.changes + 0.2, 0.4));
-      draw(howBr, p(t, T.how - 0.1, 0.5)); show(howTx, p(t, T.how, 0.4));
+      draw(howBr, p(t, T.how - 0.1, 0.5));
+      // a light runs along the bracket, under the four "how it's chosen" steps
+      const hu = ((t - T.how) / 1.6) % 1, hx0 = CX(1) - 160, hx1 = CX(4) + 160;
+      set(howTx, { cx: lerp(hx0, hx1, hu), cy: 904 }); show(howTx, t > T.how + 0.4 ? p(t, T.how + 0.4, 0.3) : 0);
     }
 
     // ---------------- E: like & subscribe ----------------
@@ -573,9 +643,15 @@ export function createS10(root, cue) {
       move(tenAgo.g, 520, Math.max(160, yTen), Math.max(0.01, kTen)); show(tenAgo.g, clamp(kTen * 2) * clamp((yTen - 150) / 50));
       set(win, { y: lerp(y1, y0, wk), height: (y1 - y0) * wk }); show(win, wk > 0.01 ? 1 : 0);
       set(winLab, { x: 960, y: y1 + 44 }); show(winLab, p(t, T.ctx + 0.4, 0.4));
-      set(winSub, { x: 960, y: y1 + 86 }); show(winSub, p(t, T.right - 0.4, 0.4));
+      const su = ((t - T.right + 0.4) / 1.8) % 1;
+      set(winSub, { x: 960 - 520, y: lerp(y0 + 14, y1 - 20, su), opacity: t > T.right - 0.4 ? 0.7 * Math.sin(su * Math.PI) : 0 });
       set(win, { x: 960 - 540 });
-      pop(newChat.g, t, T.fresh + 0.6, 960, 1010); show(newChat.g, vis(t, T.fresh + 0.6, T.next - 0.3, 0.4, 0.4));
+      pop(newChat.g, t, T.fresh + 0.4, 1700, 560); show(newChat.g, vis(t, T.fresh + 0.4, T.next - 0.3, 0.4, 0.4));
+      // the "+" is pressed; the old messages fly off; only a blinking cursor is left
+      const press = vis(t, T.fresh + 1.1, T.fresh + 1.35, 0.08, 0.15);
+      move(ncBtn, 0, -140, 1 - 0.1 * press); set(ncBtnR, { 'stroke-width': 3 + 4 * press });
+      ncOld.forEach((m, i) => { const k = p(t, T.fresh + 1.3 + i * 0.08, 0.5, easeIO); set(m, { transform: `translate(${k * 260} ${-k * 40})`, opacity: 1 - k }); });
+      show(ncCur, t > T.fresh + 1.8 ? (Math.floor(t * 2) % 2 ? 1 : 0.15) : 0);
     }
   };
 }

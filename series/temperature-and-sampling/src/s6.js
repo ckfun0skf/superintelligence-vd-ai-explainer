@@ -79,7 +79,10 @@ export function createS6(root, cue) {
     move(gg, WX + (i - 2) * 134, 790);
     return { g: gg, n, ring };
   });
-  const greedyP = pill(WG, '≈ greedy decoding', { size: 30, color: C.cyan, weight: 800 });
+  // "basically greedy again": the greedy crown from earlier returns, and every quick spin lands on mat
+  const crownG = g(WG);
+  el('path', { d: 'M -30 16 L -34 -18 L -14 0 L 0 -26 L 14 0 L 34 -18 L 30 16 Z', fill: C.amber, stroke: '#07101a', 'stroke-width': 3 }, crownG);
+  const crownGlow = el('circle', { r: 46, fill: C.amber, opacity: 0.25, filter: 'url(#glowBig)' }, crownG);
   // compared-with-mat panel (shows why "sofa, floor, rug get bigger slices" relative to mat)
   const CMP = g(root);
   rect(CMP, -290, -92, 600, 196, { r: 20, fill: '#0b1520', stroke: '#35546a', sw: 2 });
@@ -100,8 +103,7 @@ export function createS6(root, cue) {
   const cbBox = rect(CB, -230, -46, 460, 92, { r: 20, fill: '#120f0b', stroke: C.orange, sw: 3 });
   const cbL = [0, 1].map(i => txt(CB, -200, 0, '', { size: 32, weight: 800, anchor: 'start', mono: true }));
   const verdict = g(root);
-  const vtx = pill(verdict, 'nothing new added', { size: 30, color: C.teal, weight: 800 });
-  const vtx2 = pill(verdict, 'favourites: more dominant, or less', { size: 26, color: C.teal, weight: 800 });
+
   // formula
   const F = g(root);
   const fParts = [['chances = ', C.ink], ['softmax', C.amber], ['( ', C.ink], ['scores ', C.ink], ['÷ T', C.orange], [' )', C.ink]];
@@ -161,7 +163,8 @@ export function createS6(root, cue) {
     move(wh.g, WX, WY, Math.max(0.01, lerp(0.6, 1, kW)));
     show(WG, clamp(kW * 2));
     const pr = probs(Tp);
-    wh.set(pr, 0);
+    const gSpin = -360 * 3 * easeOut(p(t, T.greedy - 0.1, 2.2));
+    wh.set(pr, gSpin);
     const pulse = [T.n62, T.n21, T.n9, T.n5];
     leg.forEach((l, i) => {
       set(l.n, { text: fmtPct(pr[i]).replace('100%', '≈100%') });
@@ -174,7 +177,8 @@ export function createS6(root, cue) {
     });
     wh.hilite(-1, 0);
     const kG = vis(t, T.greedy - 0.1, T.up, 0.4, 0.4);
-    move(greedyP.g, WX, WY - 280, Math.max(0.01, p(t, T.greedy - 0.1, 0.4, easeBack))); show(greedyP.g, kG);
+    move(crownG, WX, WY - 285 + 4 * Math.sin(t * 4), Math.max(0.01, p(t, T.greedy - 0.1, 0.45, easeBack))); show(crownG, kG);
+    set(crownGlow, { opacity: 0.2 + 0.15 * Math.sin(t * 5) });
 
     // compared-with-mat panel
     const kC = vis(t, T.slices - 0.4, T.formulas - 0.2, 0.5, 0.5);
@@ -207,10 +211,7 @@ export function createS6(root, cue) {
     }
 
     // verdict, then formula
-    const kV = vis(t, T.noNew, T.formulas, 0.4, 0.4);
-    move(verdict, 330, 830, Math.max(0.01, p(t, T.noNew, 0.4, easeBack))); show(verdict, kV);
-    const sw2 = p(t, T.dominant - 0.1, 0.4);
-    show(vtx.g, 1 - sw2); show(vtx2.g, sw2); move(vtx2.g, 0, 0, lerp(0.85, 1, sw2));
+    show(verdict, 0);
     const kF = p(t, T.formulas, 0.6);
     show(F, kF);
     if (kF > 0) {
