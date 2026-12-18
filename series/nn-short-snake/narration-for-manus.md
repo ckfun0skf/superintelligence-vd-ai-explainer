@@ -2,7 +2,7 @@
 
 **Voice:** friendly, confident storyteller, like the narrator of a "you invent it step by step" 3D explainer.
 Upbeat but not salesy. English.
-**Pace:** about 160–170 words per minute (Shorts pace), **total about 2:10–2:20**.
+**Pace:** about 160–170 words per minute (Shorts pace), **total about 2:20–2:30**.
 **Pauses:** short. About 0.3 s between sentences, about 0.6 s at each `//` (a new beat), and about 0.8 s at a `…`.
 Never more than ~1 s.
 **Emphasis:** the words in *italics*. Read only the text inside the block.
@@ -31,6 +31,7 @@ So you add a switch at the end. It only fires when the total is big enough.
 //
 Now copy that machine. Stack the copies into layers, and wire every layer to the next.
 Hundreds of random numbers, all working together.
+Congratulations. You've just built a *neural network*.
 //
 But there's another problem. Nudging only works when you know the right answer.
 What if all you get is a *score*?
@@ -43,6 +44,7 @@ Copy it, change a few of its numbers at random, and run them all again.
 But maybe the best one was just *lucky*.
 So each one plays a few rounds, and you keep the best average.
 Generation after generation, the score *climbs*.
+Congratulations. You've just built a network that *evolves by itself*. This is called *neuroevolution*.
 //
 So what was the task? *Snake.*
 In the first generation, the snakes crash almost instantly.
@@ -52,8 +54,11 @@ By generation thirty, they chase the food like they mean it.
 The numbers going in? Where the food is, and where the walls are.
 The numbers coming out? Turn left, go straight, or turn right.
 //
-Congratulations. You've just built a *neural network*: an AI that plays Snake.
+Now your network plays Snake, a little better every generation.
+And when it finally scores *perfectly*…
+congratulations. You've just built an *AI* that plays Snake perfectly.
+//
 Want the full story? Watch the complete video on neural networks.
 ```
 
-(About 360 words.) Please send the file back as-is; I will time every animation beat and caption to it.
+(About 390 words.) Please send the file back as-is; I will time every animation beat and caption to it.

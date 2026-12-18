@@ -1,7 +1,7 @@
 # Short — Build an AI that plays Snake (plan: script + 3D storyboard)
 
-Vertical 1080×1920, target **about 2:10–2:20** (Shorts allow up to 3 min). Links back to [Deep Dive 02 — How Neural Networks Work](../neural-networks/).
-Status: **plan for review (v3: mystery opening, longer story).** The narration audio will be generated in
+Vertical 1080×1920, target **about 2:20–2:30** (Shorts allow up to 3 min). Links back to [Deep Dive 02 — How Neural Networks Work](../neural-networks/).
+Status: **plan for review (v4: three "Congratulations" milestones).** The narration audio will be generated in
 Manus from `narration-for-manus.md`; the scenes will then be timed to that audio by forced alignment.
 
 ## Reference style (from the user's example: a 3D "how a 4-stroke engine works" Short)
@@ -26,14 +26,16 @@ What we copy is the *way it explains*, not its content or assets:
 - Numbers are chunky 3D blocks (JetBrains Mono shapes) that drop, bounce and slide.
 - **Snake game (original look):** a 3D tabletop board of light glass tiles on the plaza, the snake made of glossy
   teal capsules with two small eyes, and the food a spinning amber crystal. Not a copy of any existing game's art.
+- Every "Congratulations" line gets the same milestone treatment (hero shot, confetti, chime) so the viewer feels each level-up.
 - Safe area: key objects between y ≈ 250 and y ≈ 1400; captions at y ≈ 1450; nothing important below y ≈ 1600.
 - Something moves on every line; no still frame longer than ~1.5 s.
 
 ## Script + storyboard
 
-**Mystery rule:** the film never says what is being built until the end. The words "AI" and "neural network"
-are held back for the payoff line; the task (Snake) is hidden under a cloth until 1:42. The viewer stays to find out
-what the machine becomes.
+**Mystery rule:** the film never says up front what is being built. Each stage ends on a reference-style
+"Congratulations, you've just built…" milestone that names what the viewer has made:
+1. one weight (0:31), 2. a **neural network** (1:04), 3. a network that **evolves by itself** = neuroevolution (1:41),
+4. the payoff: an **AI that plays Snake perfectly** (2:15). The task (Snake) stays hidden under a cloth until ~1:45 (all times shift slightly with the extra lines; the final timing follows the audio).
 
 Times are estimates at ~165 words per minute; the final timing follows the Manus audio.
 
@@ -55,6 +57,7 @@ Times are estimates at ~165 words per minute; the final timing follows the Manus
 | | 0:51 | So you add a switch at the end. It only fires when the total is big enough. | A lever switch snaps onto the chute: a small total → the lever stays down; a big total → it flips and a light turns on. The laser line bends into a curve that separates the dots. |
 | 7 | 0:56 | Now copy that machine. Stack the copies into layers, and wire every layer to the next. | The machine shrinks into a glossy teal sphere. Copies drop in row by row (4 → 6 → 6 → 3); teal tubes snap between every pair of layers. The camera rises. |
 | | 1:02 | Hundreds of random numbers, all working together. | Light pulses race through the tubes; every tube's small amber dial flickers. Slow orbit. |
+| | 1:04 | Congratulations. You've just built a neural network. | **Milestone 2.** The camera swings round to a hero view of the glowing network; confetti; a short chime. |
 | 8 | 1:05 | But there's another problem. Nudging only works when you know the right answer. | The green flag sinks into the floor under a red ring. |
 | | 1:10 | What if all you get is a score? | A big 3D score counter rolls up beside the network: no target, just a number. |
 | | 1:12 | So you build lots of these, each with its own random numbers, and let them all try the same task at once. | The network multiplies into 16 copies in a 4×4 grid on the plaza, each with different tube thicknesses. Each has a small screen in front **covered with a cloth** (the task stays hidden) and a score bar rising at its own speed. |
@@ -64,14 +67,17 @@ Times are estimates at ~165 words per minute; the final timing follows the Manus
 | 10 | 1:28 | But maybe the best one was just lucky. | Zoom on the winner's bar: a lucky spike, then a dice tumbles past. |
 | | 1:31 | So each one plays a few rounds, and you keep the best average. | Each bar splits into three short bars that merge into one average bar; the ranking reshuffles. |
 | | 1:35 | Generation after generation, the score climbs. | A 3D chart rises out of the floor behind the grid: the best score climbs while a **GEN 1 → 30** counter spins. |
+| | 1:38 | Congratulations. You've just built a network that evolves by itself. This is called neuroevolution. | **Milestone 3.** The chart's line reaches the top; the grid of networks pulses in sync like a living population; confetti. |
 | 11 | 1:39 | So what was the task? Snake. | The cloth flies off one screen; the camera pushes into it and lands over the 3D snake board on the plaza. |
 | | 1:42 | In the first generation, the snakes crash almost instantly. | A 3×3 set of small **GEN 1** boards: each snake turns once or twice and hits a wall (red flash, the capsules scatter). |
 | | 1:46 | By generation ten, they survive, but they just go around in circles. | **GEN 10** boards: the snakes loop in safe circles while the crystal sits untouched. |
 | | 1:50 | By generation thirty, they chase the food like they mean it. | One big **GEN 30** board: the snake curves straight to each amber crystal, eats it with a pop and grows; the score rolls up. |
 | 12 | 1:54 | The numbers going in? Where the food is, and where the walls are. | The network floats above the board; glowing lines run from the crystal and the walls into its input spheres. |
 | | 1:58 | The numbers coming out? Turn left, go straight, or turn right. | Three output spheres labelled **←  ↑  →**; the brightest one steers the snake's head on every turn. |
-| 13 | 2:02 | Congratulations. You've just built a neural network: an AI that plays Snake. | **Payoff.** The camera pulls back to show everything built so far: the network wired to the snake board on the plaza. Confetti. |
-| | 2:07 | Want the full story? Watch the complete video on neural networks. | End card (holds ~4 s): a framed thumbnail of the full Deep Dive 02 video standing on the plaza, with a play button and a red arrow pointing at it. |
+| 13 | 2:06 | Now your network plays Snake, a little better every generation. | A fast montage of one board: the snake gets longer generation by generation (GEN counter runs up), the board filling. |
+| | 2:10 | And when it finally scores perfectly… | The snake fills the entire board; every tile turns teal; the score counter hits its maximum and turns gold. |
+| | 2:13 | congratulations. You've just built an AI that plays Snake perfectly. | **Payoff (milestone 4).** The camera pulls back to show everything built so far: the network wired to the full board on the plaza. Big confetti. |
+| 14 | 2:18 | Want the full story? Watch the complete video on neural networks. | End card (holds ~4 s): a framed thumbnail of the full Deep Dive 02 video standing on the plaza, with a play button and a red arrow pointing at it. |
 
 The switch from nudging (beats 1–4, like gradient descent) to evolution (beats 8–10) is the reference's own
 "another problem → so you…" move at 1:05.
