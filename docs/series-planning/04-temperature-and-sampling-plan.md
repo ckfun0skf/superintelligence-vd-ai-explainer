@@ -1,6 +1,6 @@
 # Deep Dive 04 — Temperature & Sampling: production plan
 
-**Status:** plan approved (decisions below); narration script v1: [temperature-narrator-script.md](./temperature-narrator-script.md) (supersedes the outline in [03-temperature-and-sampling.md](./03-temperature-and-sampling.md), which stays as the original brief).
+**Status:** plan approved (decisions below); narration script v2 (after the Manus technical review): [temperature-narrator-script.md](./temperature-narrator-script.md) (supersedes the outline in [03-temperature-and-sampling.md](./03-temperature-and-sampling.md), which stays as the original brief).
 **Promised by:** the end of Deep Dive 03 — *"The model gives every possible next token a score — so how does it actually pick one? And why can the same question get a different answer each time? That's where temperature comes in, and it's our next episode."*
 
 ## Working title
@@ -17,7 +17,7 @@ Alternatives:
 2. **Temperature.** What the dial actually does (divide the scores by T before softmax), shown on one fixed set of scores so viewers see only the dial's effect, and why it is called "temperature".
 3. **Why answers vary — and what else makes them vary.** Sampling, the snowball effect of one early pick, top-k / top-p filters, and the things temperature does *not* control (context, tools, model version, servers).
 
-Recurring idea, carried over from Deep Dive 03: **the model never changes during any of this — only the way we choose from its scores does.**
+Recurring idea: **what the model learned (its weights) never changes; the text it reads grows one token at a time, so the scores are recalculated each step; the decoding settings decide how each token is picked from those scores.**
 
 ## Audience and format
 
@@ -31,15 +31,15 @@ Recurring idea, carried over from Deep Dive 03: **the model never changes during
 - **Real-world example:** a generic AI chat app (no real product branding) asked *"Suggest a name for a cat café in Taipei"* three times → three different answers. This links to the series' Taipei anchor and makes variation feel useful, not broken.
 - **Illustrative scores** (logits) that reproduce the bars at T = 1: mat 5.0, sofa 3.9, floor 3.1, rug 2.5, each tail token far below. The same scores are used for every temperature shown. All numbers on screen are labelled *illustrative*.
 
-Worked temperature table (illustrative; 201,084 tail tokens with spread-out low scores, calibrated to 3% at T = 1):
+Worked temperature table — every number comes from one fixed example score set, reproducible with `python3 scripts/temperature-example-numbers.py` (named tokens as above; "everything else" = 84 tokens at −3.0, 1,000 at −7.0, 200,000 at −11.5):
 
 | T | mat | sofa | floor | rug | everything else |
 |---|---|---|---|---|---|
-| 0.2 | 99.5% | 0.4% | ~0 | ~0 | ~0 |
-| 0.5 | 87.5% | 10.1% | 1.8% | 0.6% | ~0 |
-| 1.0 | 62% | 21% | 9% | 5% | 3% |
-| 1.3 | 36% | 16% | 8% | 5% | 34% |
-| 1.5 | 17% | 8% | 5% | 3% | **67%** |
+| 0.2 | 99.6% | 0.4% | 0.0% | 0.0% | 0.0% |
+| 0.5 | 87.7% | 9.7% | 2.0% | 0.6% | 0.0% |
+| 1.0 | 62.0% | 20.6% | 9.3% | 5.1% | 3.0% |
+| 1.3 | 37.1% | 15.9% | 8.6% | 5.4% | 33.0% |
+| 1.5 | 16.6% | 8.0% | 4.7% | 3.1% | **67.7%** |
 
 The last row is the key "too hot" visual: hundreds of thousands of individually tiny tokens add up and swallow the choice — that is where gibberish comes from.
 
@@ -55,7 +55,7 @@ The last row is the key "too hot" visual: hundreds of thousands of individually 
 | 6 | **The temperature dial** | 2:10 | Before softmax, divide every score by the temperature T. T = 1 changes nothing; T < 1 widens the gaps (the favourite takes over); T > 1 shrinks them (outsiders get a chance). T near 0 ≈ greedy. Formula appears only after the intuition: `softmax(scores ÷ T)`. | The DD03 TEMPERATURE dial again: one fixed set of scores, bars and wheel slices resize live as the needle moves; the score labels visibly get divided ("5.0 ÷ 0.5 = 10"). Table rows above flash at T = 0.2 / 0.5 / 1 / 1.5. |
 | 7 | **Why "temperature"?** | 0:50 | The name comes from physics: in a cold system particles settle into the lowest, most likely state; heat lets them jump into unlikely ones. The softmax-with-temperature is the same maths. | Particles in a landscape of valleys (valleys = likely tokens): cold → all in the deepest valley; heat → particles jitter and spill into the others. |
 | 8 | **Too cold, too hot** | 1:40 | Same prompt at T = 0.2 / 0.8 / 1.5: safe and repetitive → varied and sensible → the long tail takes over and the text falls apart. Temperature does not add knowledge, accuracy or intelligence — it only reshapes the odds over the same scores. | Three live-typing panels side by side, each with a little thermometer; the hot one's wheel shows the tail slice growing until most spins land in junk. |
-| 9 | **Cutting the tail: top-k and top-p — and who sets the dials** | 3:00 | Most apps also trim the list before spinning. Top-k: keep only the k best. Top-p: keep the smallest set whose chances add up to p (e.g. 90%). The kept chances are rescaled to 100%. Full pipeline: scores → ÷T → trim → softmax → spin → append → repeat. Who sets the dials: not the model (not a weight, never chosen by the model) but the software running it, per request — model makers recommend defaults (gpt-oss: T = 1.0, top-p = 1.0; some models lock them), apps pick hidden defaults or offer style switches, developers and local users set it themselves. Concrete example: the ChatGPT app has no temperature control for users (OpenAI sets it), while OpenAI's API lets the caller send temperature 0–2 per request (some reasoning models accept only the default). | A scissor line slides across the bars (top-k); a running total fills up to 90% (top-p); survivors re-stretch to 100%. Pipeline assembles as a row of labelled stations. |
+| 9 | **Cutting the tail: top-k and top-p — and who sets the dials** | 3:00 | Most apps also trim the list before spinning. Top-k: keep only the k best. Top-p: keep the smallest set whose chances add up to p (e.g. 90%). The kept chances are rescaled to 100%. Full pipeline: logits → ÷T → softmax → top-k/top-p trim → renormalise → sample → append → repeat (with fresh scores). Who sets the dials: not the model (not a weight, never chosen by the model) but the software running it, per request — model makers recommend defaults (gpt-oss: T = 1.0, top-p = 1.0; some models lock them), apps pick hidden defaults or offer style switches, developers and local users set it themselves. Concrete example: the ChatGPT app has no temperature control for users (OpenAI sets it), while OpenAI's API lets the caller send temperature 0–2 per request (some reasoning models accept only the default). | A scissor line slides across the bars (top-k); a running total fills up to 90% (top-p); survivors re-stretch to 100%. Pipeline assembles as a row of labelled stations. |
 | 10 | **More than the dial — and the big picture** | 1:40 | Is T = 0 always identical? Usually close, but not guaranteed: ties, server-side number effects, and — far more often — a different context: system instructions, chat history, today's date, tool or search results, model updates. Random seed: same seed + exactly the same everything → same picks. Takeaway: low for exact tasks (extraction, code, facts), higher for brainstorming — rules of thumb, since apps differ. Recap; like & subscribe; next-episode teaser. | "What else changes the answer" checklist flies in around the chat window; a seed dice locks. Final recap strip of the pipeline; animated like/subscribe/bell (reuse DD03 CTA + click sounds). |
 
 Total ≈ 15:20 of narration + holds (trim in the script pass towards ~14–15 min).
