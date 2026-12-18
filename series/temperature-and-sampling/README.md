@@ -1,21 +1,21 @@
 # Deep Dive 04 — Why AI Gives Different Answers (Temperature and Sampling)
 
-Animated explainer synced to the narration. It has ten sections and runs about 15.9 minutes.
+Animated explainer synced to the narration. It has ten sections and runs about 15 minutes.
 Script: `docs/series-planning/temperature-narrator-script.md` (v3). Every percentage on screen comes
 from one fixed, illustrative score set (`scripts/temperature-example-numbers.py`, mirrored in `src/model.js`).
 
 | # | Section | Starts | Length |
 |---|---------|--------|--------|
-| 1 | Same question, different answers | 0:00 | 1:06 |
-| 2 | Scores, not answers | 1:06 | 1:05 |
-| 3 | Turning scores into chances | 2:12 | 1:12 |
-| 4 | Picking one: greedy or sampling | 3:24 | 1:20 |
-| 5 | One pick changes the whole answer | 4:45 | 1:00 |
-| 6 | The temperature dial | 5:46 | 1:43 |
-| 7 | Why "temperature"? | 7:29 | 0:54 |
-| 8 | Too cold, too hot | 8:24 | 1:24 |
-| 9 | Cutting the tail: top-k and top-p | 9:48 | 3:12 |
-| 10 | More than the dial | 13:01 | 2:50 |
+| 1 | Same question, different answers | 0:00 | 1:04 |
+| 2 | Scores, not answers | 1:04 | 1:02 |
+| 3 | Turning scores into chances | 2:06 | 1:09 |
+| 4 | Picking one: greedy or sampling | 3:14 | 1:16 |
+| 5 | One pick changes the whole answer | 4:31 | 0:58 |
+| 6 | The temperature dial | 5:28 | 1:38 |
+| 7 | Why "temperature"? | 7:06 | 0:52 |
+| 8 | Too cold, too hot | 7:58 | 1:19 |
+| 9 | Cutting the tail: top-k and top-p | 9:17 | 3:02 |
+| 10 | More than the dial | 12:19 | 2:40 |
 
 To preview it, run `npm run dev` from the repository root and open `/series/temperature-and-sampling/`.
 The player, captions, section rail and **Download MP4** panel work as in Deep Dive 03.
@@ -27,7 +27,7 @@ muxes `film-mix.mp3` (options as in `scripts/render-llm-deep-dive-mp4.cjs`).
 ## Audio pipeline
 
 The source narration is `public/series/temperature-and-sampling/audio/narration-v1.wav` (13:24).
-It was read at about 162 words per minute with almost no pauses, so it is reshaped rather than re-recorded:
+It was read at about 162 words per minute with almost no pauses, so pauses are added rather than re-recorded:
 
 ```bash
 pip install pocketsphinx scipy pedalboard
@@ -36,12 +36,13 @@ python3 scripts/build-temperature-audio.py      # → audio/film.mp3 and src/tim
 
 - Forced alignment of the raw take against the script (`scripts/align_temperature.py`, text from
   `scripts/temperature_script_text.py`).
-- Time-stretch to 93 % speed (Rubber Band via `pedalboard`, pitch kept).
+- The voice itself is left at its original speed. A 93 % time-stretch was tried and sounded processed;
+  `VOICE_SPEED=0.93` still enables it (Rubber Band via `pedalboard`).
 - Silence inserted from the script structure: ≥ 0.85 s after sentences, ≥ 1.3 s after paragraphs,
   the script's `HOLD ~N s` cues honoured (1.6–2.6 s), 2.2 s between sections.
 - The finished mp3 is aligned again, so the word timings in `src/timing-data.js` have no drift.
 
-Result: 15:52, about 135 words per minute overall (the same pace as Deep Dive 03).
+Result: 14:59, about 143 words per minute overall.
 
 ## Music and sound effects
 
