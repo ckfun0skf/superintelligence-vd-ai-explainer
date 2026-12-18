@@ -1,7 +1,7 @@
 # Short — Build an AI that plays Snake (plan: script + 3D storyboard)
 
-Vertical 1080×1920, target **70–80 s**. Links back to [Deep Dive 02 — How Neural Networks Work](../neural-networks/).
-Status: **plan for review (v2, after the user's reference video).** The narration audio will be generated in
+Vertical 1080×1920, target **about 2:10–2:20** (Shorts allow up to 3 min). Links back to [Deep Dive 02 — How Neural Networks Work](../neural-networks/).
+Status: **plan for review (v3: mystery opening, longer story).** The narration audio will be generated in
 Manus from `narration-for-manus.md`; the scenes will then be timed to that audio by forced alignment.
 
 ## Reference style (from the user's example: a 3D "how a 4-stroke engine works" Short)
@@ -31,35 +31,50 @@ What we copy is the *way it explains*, not its content or assets:
 
 ## Script + storyboard
 
+**Mystery rule:** the film never says what is being built until the end. The words "AI" and "neural network"
+are held back for the payoff line; the task (Snake) is hidden under a cloth until 1:42. The viewer stays to find out
+what the machine becomes.
+
 Times are estimates at ~165 words per minute; the final timing follows the Manus audio.
 
 | # | ≈Time | Narration | 3D picture and camera |
 |---|-------|-----------|-----------------------|
-| 1 | 0:00 | Let's build an AI from scratch. | Empty sunny plaza. A metal box drops from the sky and lands with a thud and a puff of dust. |
-| | 0:02 | Take a machine. Put a number into it. | A funnel screws onto the top and a chute onto the bottom. A heavy **2** block falls into the funnel. |
-| | 0:05 | The machine multiplies it by a random number, and out comes an answer. | Cutaway: the front panel slides away. An amber dial inside spins like a slot reel and clunks onto **×0.4**. A **0.8** block rolls out of the chute. |
-| 2 | 0:10 | But the answer is wrong. The right answer is six. | A long ruler (0 to 8) drops onto the floor. The 0.8 block slides to its mark; a green flag rises at **6**. A red ring flashes around the gap. |
-| | 0:14 | So you nudge the random number up, just a little. | Close-up on the dial; a red arrow points up and the dial turns to **×0.7**. |
-| | 0:17 | Try again. A bit closer. | The 2 drops in again; **1.4** comes out and slides along the ruler; the gap shrinks. |
-| 3 | 0:19 | Do that a thousand times… | Time-lapse: the camera orbits, blocks stream through the machine, the dial jitters and settles, a try counter flies 1 → 1000, and the output block creeps to the flag. |
-| | 0:22 | and congratulations: you've found the weight for one single question. | The dial locks on **×3.0** with a green glow; **6.0** lands on the flag. Confetti. |
-| 4 | 0:26 | But one number can only answer one question. | The camera pulls back: the machine looks small and alone on the plaza. |
-| | 0:29 | So you give the machine more inputs, each with its own random number. | The machine morphs into a teal sphere (a neuron). Three more input spheres drop in, and teal tubes connect them, each tube with its own small amber dial. |
-| | 0:33 | Then you stack them into layers, and wire every layer to the next. | Layers of spheres drop in one row at a time (4 → 6 → 6 → 3), and tubes snap between every pair of layers. The camera rises. |
-| | 0:37 | You have invented a neural network. | Light pulses race through the tubes; slow orbit around the finished network. |
-| 5 | 0:39 | But there's another problem. Nudging only works when you know the right answer. What if all you get is a score? | The green flag sinks into the floor (red ring on it). A big 3D score counter rolls up next to the network: no target, only a number. |
-| | 0:46 | So you make lots of networks, each with its own random numbers, and let them all try the same task at once. | The network multiplies into 16 copies in a 4×4 grid on the plaza, every copy with different tube thicknesses. Each has a small screen in front, covered with a cloth, and a score bar rising at its own speed. |
-| 6 | 0:53 | Keep the best one. | The others sink into the floor; the winner rises onto a pedestal under a red ring callout. |
-| | 0:55 | Copy it, change a few of its numbers at random, and run them all again. | The winner splits into 16 copies again. On each copy two or three tubes glow red and change thickness (mutations). The bars refill, higher on average. |
-| | 0:59 | Generation after generation, the score climbs. | A 3D chart rises out of the floor behind the grid: the best score climbs while a **GEN 1 → 30** counter spins. |
-| 7 | 1:02 | And the task? Snake. | The cloth flies off one screen; the camera pushes into it and lands over the 3D snake board on the plaza. |
-| | 1:04 | The first snakes crash almost instantly. | A 3×3 set of small **GEN 1** boards: each snake turns once or twice and hits a wall (red flash, the capsules scatter). |
-| | 1:07 | Later ones chase the food like they mean it. | One big **GEN 30** board, close view: the snake curves straight to each amber crystal, eats it with a pop and grows; its score rolls up. |
-| 8 | 1:10 | Congratulations, you've just built an AI that plays Snake. | The camera pulls up: the trained network floats above the board, its tubes wired to the snake's head, pulses firing on every turn. Confetti. |
-| | 1:14 | Want the full story? Watch the complete video on neural networks. | End card (holds ~4 s): a framed thumbnail of the full Deep Dive 02 video standing on the plaza, with a play button and a red arrow pointing at it. |
+| 1 | 0:00 | Put a number into a machine. | Cold open, no title. A metal box drops from the sky onto the sunny plaza with a thud and dust; a funnel screws on; a heavy **2** block falls in. |
+| | 0:02 | The machine multiplies it by a random number, and out comes an answer. | Cutaway: the front panel slides away. An amber dial spins like a slot reel and clunks onto **×0.4**. A **0.8** block rolls out of the chute. |
+| 2 | 0:07 | But the answer is wrong. The right answer is six. | A ruler (0 to 8) drops onto the floor; the 0.8 block slides to its mark; a green flag rises at **6**; a red ring flashes on the gap. |
+| | 0:11 | So you nudge the random number up, just a little. | Close-up on the dial; a red arrow points up; the dial turns to **×0.7**. |
+| | 0:14 | Try again. A bit closer. | The 2 drops in again; **1.4** comes out and slides along the ruler; the gap shrinks. |
+| 3 | 0:16 | But how big should each nudge be? | The camera pulls back to the ruler; the gap glows red. |
+| | 0:18 | Nudge too hard, and you fly right past the answer. | A big shove: the output block shoots past the flag to **8.4** and wobbles (red flash). |
+| | 0:21 | So you nudge in proportion to how wrong you are: a big miss, a big nudge. A near miss, a tiny one. | Split view: a long red gap → the dial turns a lot; a short gap → the dial barely moves. The gap length visibly drives the size of the turn. |
+| 4 | 0:28 | Now do that a thousand times… | Time-lapse: the camera orbits, blocks stream through the machine, a try counter flies 1 → 1000, the dial settles, the output creeps to the flag. |
+| | 0:31 | and congratulations: you've found the right number for one single question. | The dial locks on **×3.0** with a green glow; **6.0** lands on the flag. Confetti. |
+| 5 | 0:36 | But real questions have more than one clue. | Three new number blocks drop around the machine with nowhere to go (red question ring). |
+| | 0:39 | So you give the machine more inputs, each with its own random number, and add up the results. | Three more funnels screw onto the top, each with its own little amber dial; the four products slide into a summing tray and merge into one block. |
+| 6 | 0:45 | But a machine that only multiplies and adds is too simple. It can only draw straight lines. | A floor panel shows dots of two colours; the machine's answer is drawn as a straight laser line that cannot separate them (red flash). |
+| | 0:51 | So you add a switch at the end. It only fires when the total is big enough. | A lever switch snaps onto the chute: a small total → the lever stays down; a big total → it flips and a light turns on. The laser line bends into a curve that separates the dots. |
+| 7 | 0:56 | Now copy that machine. Stack the copies into layers, and wire every layer to the next. | The machine shrinks into a glossy teal sphere. Copies drop in row by row (4 → 6 → 6 → 3); teal tubes snap between every pair of layers. The camera rises. |
+| | 1:02 | Hundreds of random numbers, all working together. | Light pulses race through the tubes; every tube's small amber dial flickers. Slow orbit. |
+| 8 | 1:05 | But there's another problem. Nudging only works when you know the right answer. | The green flag sinks into the floor under a red ring. |
+| | 1:10 | What if all you get is a score? | A big 3D score counter rolls up beside the network: no target, just a number. |
+| | 1:12 | So you build lots of these, each with its own random numbers, and let them all try the same task at once. | The network multiplies into 16 copies in a 4×4 grid on the plaza, each with different tube thicknesses. Each has a small screen in front **covered with a cloth** (the task stays hidden) and a score bar rising at its own speed. |
+| 9 | 1:19 | Most of them are terrible. | Most bars barely move; a few networks sputter (red puffs). |
+| | 1:21 | Keep the best one. | The others sink into the floor; the winner rises onto a pedestal under a red ring callout. |
+| | 1:23 | Copy it, change a few of its numbers at random, and run them all again. | The winner splits into 16 copies; on each copy two or three tubes glow red and change thickness (mutations). The bars refill, higher on average. |
+| 10 | 1:28 | But maybe the best one was just lucky. | Zoom on the winner's bar: a lucky spike, then a dice tumbles past. |
+| | 1:31 | So each one plays a few rounds, and you keep the best average. | Each bar splits into three short bars that merge into one average bar; the ranking reshuffles. |
+| | 1:35 | Generation after generation, the score climbs. | A 3D chart rises out of the floor behind the grid: the best score climbs while a **GEN 1 → 30** counter spins. |
+| 11 | 1:39 | So what was the task? Snake. | The cloth flies off one screen; the camera pushes into it and lands over the 3D snake board on the plaza. |
+| | 1:42 | In the first generation, the snakes crash almost instantly. | A 3×3 set of small **GEN 1** boards: each snake turns once or twice and hits a wall (red flash, the capsules scatter). |
+| | 1:46 | By generation ten, they survive, but they just go around in circles. | **GEN 10** boards: the snakes loop in safe circles while the crystal sits untouched. |
+| | 1:50 | By generation thirty, they chase the food like they mean it. | One big **GEN 30** board: the snake curves straight to each amber crystal, eats it with a pop and grows; the score rolls up. |
+| 12 | 1:54 | The numbers going in? Where the food is, and where the walls are. | The network floats above the board; glowing lines run from the crystal and the walls into its input spheres. |
+| | 1:58 | The numbers coming out? Turn left, go straight, or turn right. | Three output spheres labelled **←  ↑  →**; the brightest one steers the snake's head on every turn. |
+| 13 | 2:02 | Congratulations. You've just built a neural network: an AI that plays Snake. | **Payoff.** The camera pulls back to show everything built so far: the network wired to the snake board on the plaza. Confetti. |
+| | 2:07 | Want the full story? Watch the complete video on neural networks. | End card (holds ~4 s): a framed thumbnail of the full Deep Dive 02 video standing on the plaza, with a play button and a red arrow pointing at it. |
 
-The switch from nudging (beats 1–3, like gradient descent) to evolution (beats 5–6) is the reference's own
-"another problem → so you…" move at 0:39.
+The switch from nudging (beats 1–4, like gradient descent) to evolution (beats 8–10) is the reference's own
+"another problem → so you…" move at 1:05.
 
 ## Sound (built after the Manus audio arrives)
 
