@@ -11,7 +11,7 @@
 
 **Recurring idea:** the model never changes during any of this. Only the way we choose from its scores does.
 
-**Length:** about 1,670 spoken words plus ~55 s of marked holds — roughly 13–14 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
+**Length:** about 1,800 spoken words plus ~60 s of marked holds — roughly 14 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
 **Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs that much silence after the sentence so the animation can finish. Every new idea is shown on screen before (or while) it is named, never after. All percentages are illustrative.
 
 ---
@@ -126,7 +126,11 @@ Either way, the tokens that survive share the full hundred percent again, and th
 
 So here's the full journey of one token. The model gives scores. The scores are divided by the temperature. The list is trimmed. Softmax turns what's left into chances. One token is picked, added to the text, and the whole thing starts again. [Visual — HOLD ~5 s: a row of stations assembles left to right — SCORES → ÷ TEMPERATURE → TRIM → SOFTMAX → PICK → ADD TO TEXT — and loops back to the start.]
 
-The exact settings differ from product to product. For example, the makers of gpt-oss recommend a temperature of one, with top-p also set to one, which means no trimming at all. [Visual: a small settings card: "gpt-oss · recommended: temperature 1.0 · top-p 1.0".][1]
+So who sets these dials? Not the model. Temperature isn't one of its learned weights, and the model never chooses it. It's a setting in the software that runs the model, and it can be different for every request. [Visual: the model box, its dials locked, on one side; a separate control panel labelled DECODING SETTINGS, with temperature and top-p sliders, wired to the wheel — not to the model.]
+
+The people who build a model often recommend a starting point, because that's how they tested it. For example, the makers of gpt-oss recommend a temperature of one, with top-p also set to one, which means no trimming at all. Some models even lock these settings. [Visual: a settings card: "gpt-oss · recommended: temperature 1.0 · top-p 1.0"; a second, generic model card with a small lock on its sliders.][1]
+
+Then the app decides what you actually get. In most chat apps, the company picks these settings behind the scenes, and you never see them. Some apps offer a style choice, like "more precise" or "more creative", which may change the temperature along with other things. And developers using a model through an API, or people running a model on their own computer, can usually set the temperature themselves, request by request. [Visual — HOLD ~4 s: three lanes feed the control panel — MODEL MAKER (recommended default), APP (hidden default or a style switch), DEVELOPER / YOU (a "temperature": 0.7 field in a request, a slider in a local app).][7][8]
 
 ## 10. More than the dial
 
@@ -166,6 +170,7 @@ One more question. If the model only reads the text in front of it, how does it 
   Reference values (illustrative): T = 0.2 → mat 99.5%; T = 0.5 → mat 87.5%, sofa 10%; T = 1 → 62 / 21 / 9 / 5, tail 3%; T = 1.3 → mat ~36%, tail ~34%; T = 1.5 → mat ~17%, tail ~67%.
 - **Section 4:** the greedy loop is a caricature of the repetition problem documented for greedy and beam search; label it "can happen", not "always happens".[2]
 - **Section 9:** top-p numbers come from the same bars (62 + 21 + 9 = 92% ≥ 90%); survivors renormalise to 67 / 23 / 10.
+- **Section 9, who sets the dial:** temperature is a per-request decoding parameter, never a model weight. Allowed ranges and defaults differ between APIs (for example 0–2 in some, 0–1 in others) and some reasoning models fix it; keep the narration generic and show no real product names or branding in the three lanes.
 - **Section 10:** keep the T = 0 caveat short and non-technical; do not name specific products' temperature ranges.
 - **Through-line:** the wheel appears in sections 4, 5, 6, 8 and 9; the "?" slot from Deep Dive 03 appears in sections 1, 5 and 10.
 - **Music:** in sections 6–8 the rhythm layer's note choice follows the on-screen temperature (steady at low T, scattered at high T), kept quiet under the voice.
@@ -178,3 +183,5 @@ One more question. If the model only reads the text in front of it, how does it 
 [4]: https://arxiv.org/abs/1805.04833 "Fan, Lewis & Dauphin, Hierarchical Neural Story Generation (2018): top-k sampling"
 [5]: https://arxiv.org/abs/1904.09751 "Holtzman et al. (2019): top-p (nucleus) sampling"
 [6]: https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/ "Thinking Machines Lab, Defeating Nondeterminism in LLM Inference (2025)"
+[7]: https://platform.openai.com/docs/api-reference/chat/create "OpenAI API reference: temperature and top_p as per-request parameters (temperature 0–2)"
+[8]: https://docs.anthropic.com/en/api/messages "Anthropic Messages API: temperature as a per-request parameter (0–1)"
