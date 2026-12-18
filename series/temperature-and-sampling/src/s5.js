@@ -36,7 +36,8 @@ export function createS5(root, cue) {
   const tokAt = i => (i < K0 ? -1 : T.once + 0.4 + (i - K0) * DT + DT * 0.75);
   SENT.forEach((_, i) => { if (i >= K0) cue.mark('soft', tokAt(i)); });
   const bracket = el('path', { d: '', fill: 'none', stroke: C.teal, 'stroke-width': 4, 'stroke-linecap': 'round' }, A);
-  const brLab = txt(A, 0, 0, 'the text the model reads next', { size: 28, weight: 800, fill: C.teal });
+  // a reading scanner sweeps the text the model will read next (replaces a caption)
+  const scan = rect(A, 0, 390, 110, 80, { r: 18, fill: C.teal, stroke: 'none', attrs: { opacity: 0, filter: 'url(#glowBig)' } });
   const feed = el('path', { d: '', fill: 'none', stroke: C.amber, 'stroke-width': 4, 'stroke-dasharray': '10 8' }, A);
   const RY = 430;
   const labsW = [...wh.rot.querySelectorAll('text')];
@@ -61,7 +62,9 @@ export function createS5(root, cue) {
   const forkRing = el('circle', { r: 30, fill: 'none', stroke: C.amber, 'stroke-width': 5 }, forkG);
   el('circle', { r: 10, fill: C.amber }, forkG);
   move(forkG, FX - 40, FY);
-  const forkLab = pill(B, 'one different pick', { size: 28, color: C.amber, weight: 800 });
+  // after the fork, the whole future lights up along each branch
+  const sweepU = rect(B, FX + 110, 330, 0, 100, { r: 24, fill: COLORS[0], stroke: 'none', attrs: { opacity: 0.16 } });
+  const sweepD = rect(B, FX + 110, 650, 0, 100, { r: 24, fill: COLORS[1], stroke: 'none', attrs: { opacity: 0.16 } });
   const ripple = Array.from({ length: 2 }, (_, i) => el('circle', { r: 0, fill: 'none', stroke: C.amber, 'stroke-width': 3 }, B));
   const MATC = 'and fell asleep in the sun.', SOFAC = ', waiting for its owner to come home.';
 
@@ -77,7 +80,13 @@ export function createS5(root, cue) {
   const n2 = tile(B2, 'The', { size: 36, color: C.violet }); move(n2.g, 800 + n2.w / 2 + 10, 900);
   const r1 = txt(B2, 800 + n1.w + 30, 762, '', { size: 38, weight: 700, anchor: 'start' });
   const r2 = txt(B2, 800 + n2.w + 30, 902, '', { size: 38, weight: 700, anchor: 'start' });
-  const tags2 = [pill(B2, 'one time', { size: 24, color: C.teal }), pill(B2, 'the next', { size: 24, color: C.violet })];
+  // a regenerate button between the two answers
+  const regen = g(B2);
+  el('circle', { r: 34, fill: '#0b1520', stroke: '#5b7a90', 'stroke-width': 3 }, regen);
+  const regenIc = g(regen);
+  el('path', { d: 'M 14 -10 A 17 17 0 1 0 17 6', fill: 'none', stroke: C.ink, 'stroke-width': 5, 'stroke-linecap': 'round' }, regenIc);
+  el('path', { d: 'M 6 -18 L 15 -10 L 6 -2', fill: 'none', stroke: C.ink, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, regenIc);
+  const regenRing = el('circle', { r: 34, fill: 'none', stroke: C.violet, 'stroke-width': 4, opacity: 0 }, regen);
 
   // ---------- C: what did and didn't change ----------
   const CC = g(root);
@@ -85,7 +94,7 @@ export function createS5(root, cue) {
   const model = modelBox(CC, 360, 280, { label: 'SAME MODEL' });
   move(model.g, 960, 600);
   const lock = lockBadge(CC, { r: 38 });
-  const learned = pill(CC, '✓ everything it learned · unchanged', { size: 28, color: C.amber });
+  const lockRings = [0, 1, 2].map(() => el('circle', { r: 40, fill: 'none', stroke: C.amber, 'stroke-width': 4, opacity: 0 }, CC));
   const ins = [['…sat on the', 'mat'], ['…sat on the', 'sofa']].map(([s, w], i) => {
     const gg = g(CC);
     rect(gg, -270, -46, 540, 92, { r: 22, fill: '#0f2530', stroke: COLORS[i], sw: 3 });
@@ -110,7 +119,9 @@ export function createS5(root, cue) {
     el('path', { d: `M 610 ${620 + (i ? 160 : -160)} C 700 ${620 + (i ? 160 : -160)}, 700 ${600 + (i ? 40 : -40)}, 780 ${600 + (i ? 40 : -40)}`, fill: 'none', stroke: COLORS[i], 'stroke-width': 4 }, CC),
     el('path', { d: `M 1140 ${600 + (i ? 40 : -40)} C 1220 ${600 + (i ? 40 : -40)}, 1260 ${620 + (i ? 160 : -160)}, 1350 ${620 + (i ? 160 : -160)}`, fill: 'none', stroke: COLORS[i], 'stroke-width': 4 }, CC),
   ]);
-  const endPill = pill(CC, 'same model · different starting point', { size: 34, color: C.teal, weight: 800 });
+  // pulses flow from each starting text, through the same model, to its own scores
+  const pulses = [0, 1].flatMap(i => [0, 1, 2].map(k => ({ i, k, d: el('circle', { r: 9, fill: COLORS[i], filter: 'url(#glowBig)' }, CC), c: el('circle', { r: 6, fill: '#fff' }, CC) })));
+  const lenOf = w => { try { return w.getTotalLength(); } catch { return 300; } };
 
   return function update(t) {
     // ---------- A ----------
@@ -147,8 +158,9 @@ export function createS5(root, cue) {
       const nOn = Math.max(K0, lastLanded + 1);
       const xl = tx[0] - toks[0].w / 2, xr = tx[nOn - 1] + toks[nOn - 1].w / 2;
       set(bracket, { d: `M ${xl} ${RY + 52} L ${xl} ${RY + 66} L ${xr} ${RY + 66} L ${xr} ${RY + 52}` });
-      show(bracket, p(t, T.each - 0.2, 0.5)); show(brLab, p(t, T.each, 0.5));
-      set(brLab, { x: (xl + xr) / 2, y: RY + 104 });
+      show(bracket, p(t, T.each - 0.2, 0.5));
+      const su = (((t - T.each) / 1.8) % 1 + 1) % 1;
+      set(scan, { x: lerp(xl - 20, xr - 90, easeIO(su)), y: RY - 40, opacity: t > T.each ? 0.28 * Math.sin(su * Math.PI) : 0 });
       // dashed feed from the wheel to the newest token
       if (lastLanded >= K0) {
         const fx = tx[lastLanded];
@@ -173,7 +185,8 @@ export function createS5(root, cue) {
       // one different choice: fork glows, both futures light up
       const fk = vis(t, T.one - 0.1, T.notice, 0.4, 0.4);
       show(forkG, fk); set(forkGlow, { opacity: 0.2 + 0.25 * Math.sin(t * 4) ** 2 });
-      move(forkLab.g, FX - 40, FY + 80, Math.max(0.01, p(t, T.one, 0.4, easeBack))); show(forkLab.g, fk);
+      const sw = p(t, T.one + 0.2, 1.6, easeIO);
+      set(sweepU, { width: 1080 * sw, opacity: 0.16 * fk }); set(sweepD, { width: 1140 * sw, opacity: 0.16 * fk });
       ripple.forEach((r, i) => {
         const ph = ((((t - T.one) * 0.8 + i * 0.5) % 1) + 1) % 1;
         set(r, { cx: FX - 40, cy: FY, r: 30 + ph * 120, opacity: t > T.one ? 0.6 * (1 - ph) * fk : 0 });
@@ -192,10 +205,11 @@ export function createS5(root, cue) {
       move(n2.g, 800 + n2.w / 2 + 10, 900, Math.max(0.01, k2)); show(n2.g, clamp(k2 * 2));
       set(r1, { text: typed('& Oolong', p(t, T.whiskers + 0.4, 0.8, x => x)), fill: C.teal });
       set(r2, { text: typed('Sleepy Tabby', p(t, T.sleepy + 0.3, 0.8, x => x)), fill: C.violet });
-      tags2.forEach((tg, i) => {
-        const k = p(t, i ? T.next : T.whiskers + 1.2, 0.4, easeBack);
-        move(tg.g, 1460 + i * 40, i ? 900 : 760, Math.max(0.01, k)); show(tg.g, clamp(k * 2));
-      });
+      const kr = p(t, T.whiskers + 0.8, 0.4, easeBack), press = vis(t, T.sleepy - 0.45, T.sleepy - 0.25, 0.06, 0.15);
+      move(regen, 1500, 830, Math.max(0.01, kr * (1 - 0.15 * press))); show(regen, clamp(kr * 2));
+      move(regenIc, 0, 0, 1, -360 * easeIO(p(t, T.sleepy - 0.4, 0.7)));
+      const rr = clamp((t - (T.sleepy - 0.3)) / 0.6);
+      set(regenRing, { r: 34 + 50 * rr, opacity: t > T.sleepy - 0.3 ? 0.8 * (1 - rr) : 0 });
     }
 
     // ---------- C ----------
@@ -208,7 +222,10 @@ export function createS5(root, cue) {
     move(model.g, 960, 600, Math.max(0.01, km)); show(model.g, clamp(km * 2));
     model.think(t, 0.4 + 0.6 * vis(t, T.textChanged, T.end, 0.4, 0.4));
     lock.update(t, T.same, 960 + 180, 600 - 140);
-    move(learned.g, 960, 300, Math.max(0.01, p(t, T.learned, 0.5, easeBack))); show(learned.g, p(t, T.learned, 0.4));
+    lockRings.forEach((r, k) => {
+      const ph = clamp((t - T.learned - k * 0.35) / 1.1);
+      set(r, { cx: 960 + 180, cy: 600 - 140, r: 40 + 90 * easeOut(ph), opacity: t > T.learned + k * 0.35 ? 0.8 * (1 - ph) : 0 });
+    });
     ins.forEach((gg, i) => {
       const k = p(t, (i ? T.textChanged : T.once2) - 0.1, 0.5, easeBack);
       move(gg, 340, 620 + (i ? 160 : -160), Math.max(0.01, k)); show(gg, clamp(k * 2));
@@ -221,8 +238,15 @@ export function createS5(root, cue) {
       o.bars.forEach(([b, v], j) => set(b, { width: 320 * v / 0.5 * p(t, T.scores + 0.4 + i * 0.3 + j * 0.1, 0.6) }));
     });
     show(outLab, p(t, T.scores + 0.2, 0.4));
-    const kE = p(t, T.sameModel, 0.5, easeBack);
-    move(endPill.g, 960, 960, Math.max(0.01, kE)); show(endPill.g, clamp(kE * 2));
-    set(endPill.r, { 'stroke-width': 2 + 2 * vis(t, T.start, T.end, 0.3, 0.3) });
+    // pulses: input → model → its own scores, both through the one model
+    const pk = p(t, T.scores + 0.6, 0.5);
+    pulses.forEach(pu => {
+      const ph = (((t - T.scores) * 0.55 + pu.k / 3 + pu.i * 0.17) % 1 + 1) % 1;
+      const w = ph < 0.42 ? wires[pu.i * 2] : ph > 0.58 ? wires[pu.i * 2 + 1] : null;
+      let x = 960, y = 600 + (pu.i ? 40 : -40), o = 1;
+      if (w) { const u = ph < 0.42 ? ph / 0.42 : (ph - 0.58) / 0.42; const L = lenOf(w), pt = w.getPointAtLength(u * L); x = pt.x; y = pt.y; }
+      else { x = lerp(780, 1140, (ph - 0.42) / 0.16); o = 0.35; }
+      [pu.d, pu.c].forEach(n => set(n, { cx: x, cy: y, opacity: pk * o }));
+    });
   };
 }

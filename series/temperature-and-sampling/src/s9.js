@@ -61,7 +61,10 @@ export function createS9(root, cue) {
   const tailBars = Array.from({ length: 160 }, (_, j) => rect(CH, XT + j * 7, BASE, 4, 0, { r: 1, fill: mix('#475569', '#94a3b8', hash(j * 3.3)), stroke: 'none' }));
   const rankTx = [1, 2, 3, 4].map((r, i) => txt(CH, 250 + i * 100, BASE + 30, String(r), { size: 22, weight: 700, fill: C.dim, mono: true }));
   const r40 = txt(CH, XT + 35 * 7 + 2, BASE + 30, '40', { size: 22, weight: 700, fill: C.cyan, mono: true });
-  const crowdTx = txt(CH, 1180, BASE - 140, 'the long crowd of unlikely tokens →', { size: 28, weight: 700, fill: '#94a3b8' });
+  // the long crowd: a bracket under it and a glint that runs its whole length (no caption)
+  const crowdTx = g(CH);
+  const crowdBr = el('path', { d: `M ${XT} ${BASE + 22} L ${XT} ${BASE + 36} L ${XT + 160 * 7} ${BASE + 36} L ${XT + 160 * 7} ${BASE + 22}`, fill: 'none', stroke: '#94a3b8', 'stroke-width': 3 }, crowdTx);
+  const glint = rect(crowdTx, XT, BASE - 120, 70, 120, { r: 10, fill: '#cbd5e1', stroke: 'none', attrs: { opacity: 0, filter: 'url(#glowBig)' } });
   const cut = g(CH);
   const cutLine = el('line', { x1: 0, y1: 330, x2: 0, y2: BASE + 50, stroke: C.amber, 'stroke-width': 4, 'stroke-dasharray': '12 8' }, cut);
   const sc = txt(cut, 0, 300, '✂', { size: 52, fill: C.amber });
@@ -95,7 +98,8 @@ export function createS9(root, cue) {
   const stripB = probStrip(SH, 900, 80, { size: 26 }); move(stripB.g, 620, 470);
   const stripA = probStrip(SH, 900, 80, { size: 26 }); move(stripA.g, 620, 690);
   txt(SH, 170, 400, 'after the cut', { size: 26, weight: 800, fill: C.dim, anchor: 'start' });
-  txt(SH, 170, 620, 'share 100% again', { size: 26, weight: 800, fill: C.teal, anchor: 'start' });
+  const fullFlash = rect(SH, 170 - 6, 690 - 46, 912, 92, { r: 16, fill: 'none', stroke: C.teal, sw: 4, attrs: { opacity: 0 } });
+  const stretchAr = el('path', { d: 'M 0 -18 L 18 0 L 0 18', fill: 'none', stroke: C.teal, 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, SH);
   const wh = wheel(SH, 200, { labelSize: 26 });
   move(wh.g, 1490, 580);
 
@@ -113,7 +117,9 @@ export function createS9(root, cue) {
   const SX = i => 180 + i * 260, SY = 500;
   const links = ST.slice(1).map((_, i) => el('path', { d: `M ${SX(i) + 114} ${SY} L ${SX(i + 1) - 116} ${SY}`, fill: 'none', stroke: '#5b7a90', 'stroke-width': 4 }, B));
   const loopBack = el('path', { d: `M ${SX(6)} ${SY + 64} C ${SX(6)} ${SY + 260}, ${SX(0)} ${SY + 260}, ${SX(0)} ${SY + 64}`, fill: 'none', stroke: C.teal, 'stroke-width': 5, 'stroke-dasharray': '14 10' }, B);
-  const loopTx = txt(B, 960, SY + 230, 'and again, with fresh scores', { size: 30, weight: 800, fill: C.teal });
+  // fresh scores each lap: four little bars that re-roll every time the token comes round
+  const loopTx = g(B);
+  const freshBars = TOP.map((tk, i) => rect(loopTx, 960 - 90 + i * 48, SY + 300, 36, 0, { r: 6, fill: tk.color, stroke: 'none' }));
   const dot = el('circle', { r: 14, fill: '#e6fffb', filter: 'url(#glow)' }, B);
   const jTitle = txt(B, 960, 250, 'The journey of one token', { size: 48, weight: 800 });
 
@@ -125,7 +131,7 @@ export function createS9(root, cue) {
   const mg = tempGauge(mDial, 44); show(mg.name, 0); show(mg.read, 0); mg.set(1);
   const mX = el('line', { x1: -50, y1: 50, x2: 50, y2: -50, stroke: C.red, 'stroke-width': 8, 'stroke-linecap': 'round' }, mDial);
   const mLock = lockBadge(CW, { r: 34 });
-  const notTx = txt(CW, 400, 760, '', { size: 28, weight: 800, fill: C.red });
+  const notTx = el('rect', { x: 400 - 182, y: 500 - 132, width: 364, height: 264, rx: 26, fill: 'none', stroke: C.red, 'stroke-width': 6, opacity: 0, filter: 'url(#glow)' }, CW);
   const scoresAr = el('path', { d: 'M 560 500 L 820 500', fill: 'none', stroke: C.teal, 'stroke-width': 5 }, CW);
   const scoresLab = txt(CW, 690, 470, 'scores', { size: 24, weight: 800, fill: C.teal });
   const cwh = wheel(CW, 130, { labelSize: 20 }); move(cwh.g, 980, 500);
@@ -151,7 +157,12 @@ export function createS9(root, cue) {
   };
   const cardA = card('gpt-oss', 'recommended by its makers', false);
   const cardB = card('another model', 'settings locked', true);
-  const noTrimP = pill(CARDS, 'top-p 1.0 = no trimming', { size: 26, color: C.violet, weight: 800 });
+  // top-p 1.0: every token stays in — the scissors never cut
+  const noTrimP = { g: g(CARDS) };
+  rect(noTrimP.g, -300, -70, 600, 140, { r: 18, fill: '#0b1520', stroke: '#35546a', sw: 2 });
+  const ntBars = MINI[1].map((v, i) => rect(noTrimP.g, -250 + i * 36, 50, 26, 0, { r: 4, fill: COLORS[Math.min(i, 4)], stroke: 'none' }));
+  const ntSc = txt(noTrimP.g, 230, -20, '✂', { size: 46, fill: C.violet });
+  const ntX = el('line', { x1: 200, y1: -46, x2: 262, y2: 8, stroke: C.red, 'stroke-width': 6, 'stroke-linecap': 'round' }, noTrimP.g);
   const cLock = lockBadge(CARDS, { r: 40, color: '#94a3b8' });
   // three lanes
   const LANES = g(root);
@@ -189,8 +200,16 @@ export function createS9(root, cue) {
     txt(sheet, -140, -120 + i * 56, s, { size: 24, weight: 600, fill: C.dim, anchor: 'start' });
     rect(sheet, 90, -134 + i * 56, 50, 28, { r: 14, fill: '#1c2f3e', stroke: 'none' });
   });
-  const noTemp = txt(sheet, 0, 130, 'no temperature setting', { size: 24, weight: 800, fill: C.red });
-  const setBy = pill(phone, 'locked · set by OpenAI', { size: 24, color: '#94a3b8' });
+  // where a temperature row would be: an empty dashed slot, searched and found missing
+  const noTemp = g(sheet);
+  const slotR = rect(noTemp, -150, 104, 300, 44, { r: 12, fill: 'none', stroke: C.red, sw: 3, attrs: { 'stroke-dasharray': '8 6' } });
+  const mag = g(sheet);
+  el('circle', { r: 20, fill: 'none', stroke: C.ink, 'stroke-width': 5 }, mag);
+  el('line', { x1: 14, y1: 14, x2: 30, y2: 30, stroke: C.ink, 'stroke-width': 6, 'stroke-linecap': 'round' }, mag);
+  // behind the scenes: a hidden dial with a lock (the company sets it)
+  const setBy = { g: g(phone) };
+  const hidDial = tempGauge(setBy.g, 46); show(hidDial.name, 0); show(hidDial.read, 0); set(hidDial.g, { opacity: 0.55 });
+  const hidLock = lockBadge(setBy.g, { r: 22, color: '#94a3b8' });
   const dModel = modelBox(D, 300, 200, { label: 'SAME MODELS' });
   const appWin = g(D);
   rect(appWin, -220, -80, 440, 160, { r: 22, fill: '#0b1520', stroke: C.amber, sw: 3 });
@@ -199,7 +218,7 @@ export function createS9(root, cue) {
   const FORM = g(D);
   const formBg = rect(FORM, -260, -200, 520, 400, { r: 14, fill: '#f3efe3', stroke: '#cfc6ad', sw: 3 });
   txt(FORM, 0, -158, 'ORDER FORM', { size: 30, weight: 800, fill: '#3b3326', ls: '0.12em' });
-  txt(FORM, 0, -122, 'API = an order form between programs', { size: 22, weight: 700, fill: '#7a6e55' });
+
   txt(FORM, -220, -60, 'message:', { size: 26, weight: 800, fill: '#3b3326', anchor: 'start', mono: true });
   txt(FORM, -60, -60, '“Name my cat café…”', { size: 24, weight: 600, fill: '#3b3326', anchor: 'start' });
   txt(FORM, -220, 10, 'model:', { size: 26, weight: 800, fill: '#3b3326', anchor: 'start', mono: true });
@@ -209,10 +228,21 @@ export function createS9(root, cue) {
   const flyDot = el('circle', { r: 12, fill: C.amber, filter: 'url(#glow)' }, D);
   const other = g(D);
   rect(other, -230, -80, 460, 160, { r: 22, fill: '#0b1520', stroke: '#64748b', sw: 3 });
-  txt(other, 0, -40, 'a step-by-step "thinking" model', { size: 24, weight: 800, fill: '#94a3b8' });
+  // a step-by-step model: thought steps tick along; its temperature box only takes the default
+  const thinkSteps = [0, 1, 2, 3].map(i => { const c = el('circle', { cx: -150 + i * 56, cy: -36, r: 12, fill: '#94a3b8' }, other); return c; });
+  const thinkLinks = [0, 1, 2].map(i => el('line', { x1: -138 + i * 56, y1: -36, x2: -106 + i * 56, y2: -36, stroke: '#64748b', 'stroke-width': 4 }, other));
+  const thinkIc = modelBox(other, 90, 64, {}); move(thinkIc.g, 150, -36);
   const greyBox = rect(other, -190, -4, 380, 56, { r: 10, fill: '#1c2530', stroke: '#475569', sw: 2 });
-  txt(other, 0, 26, 'temperature: default only', { size: 24, weight: 800, fill: '#64748b', mono: true });
-  const dEnd = pill(D, 'same model · different temperatures · depends who’s asking', { size: 28, color: C.teal, weight: 800 });
+  const greyTx = txt(other, -170, 26, 'temperature: 1.0', { size: 24, weight: 800, fill: '#64748b', mono: true, anchor: 'start' });
+  const greyLock = lockBadge(other, { r: 18, color: '#94a3b8' });
+  // ending: the same models feed three places, each running its own temperature
+  const dEnd = { g: g(D) };
+  const endDials = [[720, 380], [1000, 480], [1340, 830]].map(([x, y], i) => {
+    const gd = tempGauge(dEnd.g, 44); show(gd.name, 0); move(gd.g, x, y, 1);
+    const w = el('path', { d: i === 1 ? `M 960 760 L ${x} ${y + 50}` : i === 2 ? `M 1050 860 Q 1170 850 ${x - 50} ${y}` : `M ${x < 900 ? 850 : 950} 760 Q ${x} 760 ${x} ${y + 50}`, fill: 'none', stroke: C.teal, 'stroke-width': 4, 'stroke-dasharray': '10 8', opacity: 0.7 }, dEnd.g);
+    dEnd.g.insertBefore(w, dEnd.g.firstChild);
+    return { gd, w };
+  });
 
   cue.mark('snip', T.forty + 0.8); cue.mark('snip', T.keep + 0.2); cue.mark('land', T.spun + 2.2);
   const pop = (n, t, at, x, y, s = 1) => { const k = p(t, at, 0.45, easeBack); move(n, x, y, Math.max(0.01, k * s)); show(n, clamp(k * 2)); return k; };
@@ -249,6 +279,9 @@ export function createS9(root, cue) {
         rankTx.forEach((r, i) => show(r, p(t, T.keepK, 0.4)));
         show(r40, vis(t, T.forty - 0.2, T.topp, 0.3, 0.4));
         show(crowdTx, vis(t, T.because + 0.8, T.topk, 0.5, 0.4));
+        draw(crowdBr, p(t, T.because + 0.8, 1.0, easeOut));
+        const gu = ((t - T.because - 1) / 2.2) % 1;
+        set(glint, { x: XT + gu * 160 * 7 - 35, opacity: t > T.because + 1 ? 0.35 * Math.sin(gu * Math.PI) : 0 });
         // the cut line: top-k slides in after #40, top-p snaps in after "floor"
         const xk = XT + 35.5 * 7 + 3, xp = 210 + 2.5 * 100 + 30;
         const kIn = p(t, T.forty - 0.1, 0.9, easeOut);
@@ -283,6 +316,11 @@ export function createS9(root, cue) {
         const st = p(t, T.share, 1.2, easeIO);
         stripA.set(cutOnly.map((v, i) => lerp(v, kept[i], st)), 1, true);
         show(stripA.g, p(t, T.share - 0.2, 0.4));
+        // the survivors stretch to fill the whole bar again
+        const sumCut = cutOnly.reduce((a2, b2) => a2 + b2, 0), ex = lerp(sumCut, 1, st);
+        set(stretchAr, { transform: `translate(${170 + 900 * ex + 24} 690)`, opacity: vis(t, T.share, T.share + 1.6, 0.2, 0.4) });
+        const ff = vis(t, T.share + 1.1, T.share + 2.2, 0.1, 0.6);
+        set(fullFlash, { opacity: ff, 'stroke-width': 3 + 4 * ff });
         const kw = p(t, T.share + 1.0, 0.6, easeBack);
         move(wh.g, 1490, 580, Math.max(0.01, kw)); show(wh.g, clamp(kw * 2));
         const sp = clamp((t - T.spun) / 2.2);
@@ -304,6 +342,12 @@ export function createS9(root, cue) {
       });
       links.forEach((l, i) => draw(l, p(t, at[i + 1] - 0.4, 0.4)));
       draw(loopBack, p(t, T.st8 - 0.2, 1.0)); show(loopTx, p(t, T.st8 + 0.4, 0.4));
+      const lap = Math.floor(Math.max(0, t - T.st8 - 1) / 3.2), lu = ((Math.max(0, t - T.st8 - 1) / 3.2) % 1);
+      freshBars.forEach((b, i) => {
+        const h0 = 30 + 70 * hash(lap * 4.1 + i * 1.3), h1 = 30 + 70 * hash((lap + 1) * 4.1 + i * 1.3);
+        const h = lerp(h0, h1, easeIO(clamp((lu - 0.9) / 0.1))) * (i === 0 ? 1.2 : 1);
+        set(b, { y: SY + 300 - h, height: h });
+      });
       set(loopBack, { 'stroke-dashoffset': -t * 40 });
       // the token travels: station to station, then laps round
       let dx = SX(0), dy = SY - 90;
@@ -324,8 +368,11 @@ export function createS9(root, cue) {
       pop(mDial, t, T.who + 0.4, 400, 330, 1);
       draw(mX, p(t, T.notModel + 0.2, 0.4));
       mLock.update(t, T.learned + 0.8, 540, 380);
-      set(notTx, { text: t > T.never ? 'not learned · never chosen by the model' : t > T.learned ? 'not learned in training' : '' });
-      show(notTx, p(t, T.learned, 0.4));
+      // the dial tries to drop into the model twice and is bounced back each time
+      const bounce = b0 => Math.sin(Math.PI * clamp((t - b0) / 0.7));
+      const by = 80 * Math.max(bounce(T.learned), bounce(T.never));
+      if (t > T.who + 0.9) move(mDial, 400, 330 + by, 1);
+      set(notTx, { opacity: 0.9 * Math.max(vis(t, T.learned + 0.25, T.learned + 0.8, 0.1, 0.3), vis(t, T.never + 0.25, T.never + 0.8, 0.1, 0.3)) });
       draw(scoresAr, p(t, T.setting - 0.4, 0.5));
       pop(cwh.g, t, T.setting - 0.2, 980, 500);
       const reqI = clamp(Math.floor((t - T.every + 0.3) / 1.3), -1, 2);
@@ -356,7 +403,10 @@ export function createS9(root, cue) {
       // once settled, the recommended values pulse so the eye stays on them
       cardA.a1.ripple(((t - T.example) / 1.4) % 1, p(t, T.example + 0.7, 0.4) * (t < T.noTrim - 0.2 ? 1 : 0.35));
       cardA.a2.ripple(((t - T.example - 0.7) / 1.4) % 1, p(t, T.example + 2.2, 0.4));
-const kn = p(t, T.noTrim - 0.2, 0.45, easeBack); set(noTrimP.g, { transform: `translate(560 ${780 + 5 * Math.sin((t - T.noTrim) * 1.8)}) scale(${Math.max(0.01, kn)})` }); show(noTrimP.g, p(t, T.noTrim - 0.2, 0.2));
+const kn = p(t, T.noTrim - 0.2, 0.45, easeBack); set(noTrimP.g, { transform: `translate(560 ${800 + 4 * Math.sin((t - T.noTrim) * 1.8)}) scale(${Math.max(0.01, kn)})` }); show(noTrimP.g, p(t, T.noTrim - 0.2, 0.2));
+      ntBars.forEach((b, i) => { const h = 90 * MINI[1][i] / 0.14 * p(t, T.noTrim + i * 0.04, 0.4, easeOut); set(b, { y: 50 - h, height: h }); });
+      set(ntSc, { transform: `translate(0 ${6 * Math.sin(t * 5)})` });
+      draw(ntX, p(t, T.noTrim + 0.8, 0.3));
     }
     const pL = vis(t, T.app - 0.2, T.chatgpt - 0.2, 0.5, 0.5);
     show(LANES, pL);
@@ -383,7 +433,12 @@ const kn = p(t, T.noTrim - 0.2, 0.45, easeBack); set(noTrimP.g, { transform: `tr
     pop(phone, t, T.chatgpt + 0.3, 420, 600);
     pop(sheet, t, T.noSetting, 0, 0);
     show(noTemp, p(t, T.noSetting + 1.6, 0.4));
+    set(slotR, { opacity: 0.5 + 0.5 * Math.sin(t * 6) });
+    // the magnifier scans down the settings list and finds no temperature row
+    const mu = p(t, T.noSetting + 0.4, 1.6, easeIO);
+    move(mag, lerp(-60, 0, mu) + 10 * Math.sin(t * 3), lerp(-130, 126, mu), 1); show(mag, vis(t, T.noSetting + 0.3, T.behind, 0.3, 0.4));
     pop(setBy.g, t, T.behind, 0, 270);
+    hidDial.set(0.8 + 0.25 * Math.sin(t * 1.3)); hidLock.update(t, T.behind + 0.4, 52, -30);
     pop(dModel.g, t, T.build - 0.2, 900, 860); show(dModel.label, 1 - p(t, T.sameModel - 0.3, 0.3)); dModel.think(t, 0.5);
     pop(appWin, t, T.build + 0.5, 1180, 300);
     const kF = p(t, T.sends, 0.6, easeBack);
@@ -396,7 +451,21 @@ const kn = p(t, T.noTrim - 0.2, 0.45, easeBack); set(noTrimP.g, { transform: `tr
     set(flyDot, { cx: lerp(1300, 1000, fl), cy: lerp(700, 830, fl) }); show(flyDot, fl > 0 && fl < 1 ? 1 : 0);
     const kO = pop(other, t, T.newer - 0.2, 1340, 600);
     set(greyBox, { 'stroke-width': 2 + 3 * vis(t, T.default, T.sameModel, 0.3, 0.4) });
-    pop(dEnd.g, t, T.sameModel, 960, 1010);
+    // thinking steps light up one by one
+    thinkSteps.forEach((c, i) => set(c, { fill: Math.floor(t * 2.5) % 5 > i ? C.cyan : '#475569' }));
+    thinkIc.think(t, 0.6);
+    // someone tries another value; it snaps back to the default
+    const tryV = t > T.default ? 1 + 0.6 * Math.max(0, Math.sin((t - T.default) * 2.4)) * vis(t, T.default, T.default + 2.6, 0.2, 0.3) : 1;
+    set(greyTx, { text: `temperature: ${tryV.toFixed(1)}`, fill: tryV > 1.05 ? C.red : '#64748b' });
+    greyLock.update(t, T.default - 0.2, 160, 24);
+    // ending: three places, three temperatures, one set of models
+    show(dEnd.g, p(t, T.sameModel - 0.2, 0.5));
+    endDials.forEach((d, i) => {
+      const base = [0.8, 0.7, 1.0][i], wob = [0.04, 0.5, 0][i];
+      d.gd.set(base + wob * Math.sin(t * 1.2 + i));
+      set(d.w, { 'stroke-dashoffset': -t * 40 });
+      move(d.gd.g, [720, 1000, 1340][i], [380, 480, 830][i], Math.max(0.01, p(t, T.sameModel + i * 0.2, 0.45, easeBack)));
+    });
     
     void kO;
   };

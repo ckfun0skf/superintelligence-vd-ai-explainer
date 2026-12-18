@@ -42,7 +42,9 @@ export function createS4(root, cue) {
   move(slot.g, xs[5], 120);
   const fills = LABELS.map((l, i) => tile(TOPG, i === 4 ? '…' : l, { size: 38, color: COLORS[i], w: 150 }));
   fills.forEach(f => move(f.g, xs[5], 120));
-  const pickedLab = txt(TOPG, xs[5], 190, 'one token must be picked', { size: 24, weight: 700, fill: C.teal });
+  // candidates jostle for the one free slot (replaces a caption)
+  const cands = [0, 1, 2, 3].map(i => tile(TOPG, LABELS[i], { size: 30, color: COLORS[i] }));
+  const flyMat = tile(root, 'mat', { size: 38, color: COLORS[0], w: 150 });
 
   // ---------- greedy ----------
   const GR = g(root);
@@ -103,11 +105,23 @@ export function createS4(root, cue) {
   const matBig = txt(MANY, 1440, 790, '', { size: 52, weight: 800, fill: C.teal, mono: true });
   const target = el('path', { d: `M ${1440 - 330 + 660 * P1[0]} 490 L ${1440 - 330 + 660 * P1[0]} 700`, stroke: C.ink, 'stroke-width': 3, 'stroke-dasharray': '8 6', fill: 'none' }, MANY);
   // closing pills
-  const wildG = g(SA);
-  const wild = pill(wildG, 'wild guessing', { size: 32, color: C.red });
-  const wildX = el('line', { x1: -wild.w / 2 + 14, y1: 2, x2: wild.w / 2 - 14, y2: 2, stroke: C.red, 'stroke-width': 5, 'stroke-linecap': 'round' }, wildG);
-  const winP = pill(SA, 'likely tokens win most of the time', { size: 28, color: C.teal });
-  const turnP = pill(SA, 'less likely ones get their turn too', { size: 28, color: C.amber });
+  // "not wild guessing": a red cross over the equal-slices wheel
+  const wildCross = el('path', { d: `M ${WX - 120} ${WY - 120} L ${WX + 120} ${WY + 120} M ${WX + 120} ${WY - 120} L ${WX - 120} ${WY + 120}`, fill: 'none', stroke: C.red, 'stroke-width': 14, 'stroke-linecap': 'round' }, SA);
+  // result rain: five bins on the right
+  const RAIN = g(SA);
+  const BX0 = 1230, BW = 118, BY = 830;
+  el('line', { x1: BX0 - 70, y1: BY, x2: BX0 + 4 * BW + 70, y2: BY, stroke: '#4b6578', 'stroke-width': 3 }, RAIN);
+  const bins = [0, 1, 2, 3, 4].map(i => {
+    const gg = g(RAIN);
+    const bar = rect(gg, BX0 + i * BW - 40, BY, 80, 0, { r: 8, fill: COLORS[i], stroke: 'none' });
+    const ring = rect(gg, BX0 + i * BW - 46, BY, 92, 0, { r: 10, fill: '#ffffff', stroke: 'none', attrs: { opacity: 0, filter: 'url(#glowBig)' } });
+    txt(gg, BX0 + i * BW, BY + 40, i === 4 ? 'else' : LABELS[i], { size: 26, weight: 800, fill: COLORS[i] });
+    const n = txt(gg, BX0 + i * BW, BY, '', { size: 24, weight: 800, fill: C.ink, mono: true });
+    return { g: gg, bar, ring, n };
+  });
+  const flies = Array.from({ length: 6 }, () => { const gg = g(RAIN); const r = rect(gg, -14, -14, 28, 28, { r: 7, fill: C.teal, stroke: '#07101a', sw: 2 }); return { g: gg, r }; });
+  const crownB = g(RAIN);
+  el('path', { d: 'M -26 14 L -30 -16 L -12 0 L 0 -22 L 12 0 L 30 -16 L 26 14 Z', fill: C.amber, stroke: '#07101a', 'stroke-width': 3 }, crownB);
 
   // ---------- spin choreography ----------
   const A1t = wh.angleFor(P1, 0, 0.35), A2t = wh.angleFor(P1, 1, 0.55);
@@ -135,7 +149,12 @@ export function createS4(root, cue) {
     // ---------- sentence + slot ----------
     show(TOPG, vis(t, 0, T.end + 1, 0.5, 0.4));
     slot.pulse(t);
-    show(pickedLab, vis(t, T.picked, T.two + 1, 0.4, 0.4));
+    const kc = vis(t, T.picked - 0.2, T.two + 0.6, 0.4, 0.4);
+    cands.forEach((c, i) => {
+      const k = p(t, T.picked - 0.2 + i * 0.12, 0.4, easeBack);
+      const hop = Math.max(0, Math.sin((t - T.picked) * 5 - i * 1.6)) * 26;   // each one hops up toward the slot in turn
+      move(c.g, xs[5] + (i - 1.5) * 124, 240 - hop, Math.max(0.01, k * 0.95)); show(c.g, clamp(k * 2) * kc);
+    });
     // which token sits in the slot
     let cur = -1;
     if (t > T.top + 0.8 && t < T.sampling) cur = 0;
@@ -160,23 +179,32 @@ export function createS4(root, cue) {
         move(w.g, lerp(1100 + i * 320, 1330, out * (1 - i)), lerp(560, 230, out * (1 - i)), Math.max(0.01, k) * lerp(1, 0.85, out));
         show(w.g, clamp(k * 2) * (i ? 1 - out : 1));
       });
-      show(gTitle, 0); show(gSub, p(t, T.top - 0.1, 0.4));
-      move(gSub, 0, -60);
+      show(gTitle, 0); show(gSub, 0);
+      // "always take the top choice": mat lifts off the top bar and drops into the slot
+      const fk = p(t, T.top + 0.1, 0.7, easeIO), bx = lerp(700, 250, p(t, T.two - 0.2, 0.8));
+      move(flyMat.g, lerp(bx + 260, xs[5], fk), lerp(330, 120, fk) - Math.sin(fk * Math.PI) * 60, lerp(0.7, 1, fk));
+      show(flyMat.g, fk > 0 && fk < 1 ? 1 : 0);
       move(crown, lerp(700, 250, p(t, T.two - 0.2, 0.8)) + 520 * P1[0] + 50, 330 + 29, p(t, T.top, 0.4, easeBack) || 0.01);
       show(crown, p(t, T.top, 0.3));
       runs.forEach((r, i) => {
         const k = p(t, T.every - 0.2 + i * 0.35, 0.35, easeBack);
-        move(r, lerp(60, 0, k), 400 + i * 66); show(r, clamp(k * 2) * (1 - p(t, T.safest - 0.4, 0.5)));
+        // "predictable": all five runs flash together, in lock-step
+        const beat = vis(t, T.predictable, T.safest - 0.4, 0.2, 0.3) * Math.max(0, Math.sin((t - T.predictable) * 6));
+        move(r, lerp(60, 0, k) - 6 * beat, 400 + i * 66, 1 + 0.04 * beat); show(r, clamp(k * 2) * (1 - p(t, T.safest - 0.4, 0.5)));
+        set(r.lastChild.previousSibling, { fill: mix(C.teal, '#e6fffb', beat) });
       });
       show(loop.g, vis(t, T.safest - 0.2, T.end, 0.5, 0.3));
       loop.text(LOOPTXT, p(t, T.safest, Math.max(1, T.repeating + 1.5 - T.safest), x => x), 38);
       set(loop.frame, { stroke: mix('#35546a', C.red, p(t, T.stuck, 0.5)) });
-      show(loopIc, p(t, T.stuck, 0.4)); move(loopIc, 1700, 440, 1, -((t - T.stuck) * 140) % 360);
-      tags.forEach((tg, i) => {
-        const at = [T.predictable, T.dull, T.stuck][i];
-        const k = p(t, at - 0.1, 0.4, easeBack);
-        move(tg.g, [1060, 1300, 1560][i], 790, Math.max(0.01, k)); show(tg.g, clamp(k * 2));
+      // "dull": the colour drains out of the text; "stuck": each repeated line glows red in turn
+      const drain = p(t, T.dull - 0.2, 1.2);
+      loop.lines.forEach((ln, i) => {
+        const pulse = t > T.stuck ? Math.max(0, Math.sin((t - T.stuck) * 3.2 - i * 1.1)) : 0;
+        set(ln, { fill: mix(mix(C.ink, '#5f7180', drain), '#fca5a5', pulse * p(t, T.stuck, 0.4)) });
       });
+      move(loop.g, 1340 + (t > T.stuck ? 3 * Math.sin(t * 40) * vis(t, T.stuck, T.stuck + 0.6, 0.1, 0.3) : 0), 560);
+      show(loopIc, p(t, T.stuck, 0.4)); move(loopIc, 1700, 440, 1, -((t - T.stuck) * 140) % 360);
+      tags.forEach(tg => show(tg.g, 0));
     }
 
     // ---------- sampling ----------
@@ -185,9 +213,12 @@ export function createS4(root, cue) {
     if (pS <= 0) return;
     move(sTitle.g, WX, 230, Math.max(0.01, p(t, T.sampling - 0.2, 0.5, easeBack)));
     const build = p(t, T.wheel - 0.1, 1.2, easeOut);
-    move(wh.g, WX, WY, lerp(0.6, 1, build), lerp(-90, 0, build));
+    const wildK = vis(t, T.wild - 0.1, T.likely - 0.5, 0.45, 0.45);
+    const shake = wildK > 0.8 ? 8 * Math.sin(t * 38) * vis(t, T.wild + 0.5, T.wild + 1.6, 0.1, 0.3) : 0;
+    move(wh.g, WX + shake, WY, lerp(0.6, 1, build), lerp(-90, 0, build));
     const grow = p(t, T.slice, 1.4, easeIO);
-    const pr = P1.map((v, i) => lerp(0.2, v, grow));
+    // "isn't wild guessing": for a moment the wheel turns into equal slices, shakes red, and snaps back
+    const pr = P1.map((v, i) => lerp(lerp(0.2, v, grow), 0.2, wildK));
     const ang = angleAt(t);
     wh.set(pr, ang);
     // highlight while each slice is described, then whichever slice lands
@@ -203,7 +234,8 @@ export function createS4(root, cue) {
     set(wh.hub, { text: hi >= 0 && hk > 0.5 ? (hi === 4 ? '3%' : fmtPct(P1[hi])) : '' });
     const callTx = t > T.covers && t < T.sofa ? 'mat · 62%' : t > T.sofa && t < T.sliver ? 'sofa · 21%' : t > T.sliver && t < T.spin ? 'everything else · 3%' : '';
     set(callout, { text: callTx, fill: hi >= 0 ? COLORS[hi] : C.ink }); show(callout, callTx ? 1 : 0);
-    set(wh.glow, { opacity: 0.08 + 0.12 * clamp(Math.abs(ang - angleAt(t - 0.05)) / 30) });
+    set(wh.glow, { opacity: 0.08 + 0.12 * clamp(Math.abs(ang - angleAt(t - 0.05)) / 30) + 0.25 * wildK, fill: mix(C.teal, C.red, wildK) });
+    draw(wildCross, p(t, T.wild + 0.5, 0.35)); show(wildCross, wildK);
 
     // single spins
     chips.forEach((c, i) => {
@@ -248,13 +280,37 @@ export function createS4(root, cue) {
       set(matBig, { text: `mat ${(seen[0] / sm * 100).toFixed(1)}%` });
       draw(target, p(t, T.say - 0.5, 0.6));
     }
-    // closing
-    const kW = p(t, T.wild - 0.1, 0.45, easeBack);
-    move(wildG, 1440, 420, Math.max(0.01, kW)); show(wildG, clamp(kW * 2));
-    draw(wildX, p(t, T.wild + 0.6, 0.4));
-    const kL = p(t, T.likely - 0.1, 0.45, easeBack);
-    move(winP.g, 1440, 560, Math.max(0.01, kL)); show(winP.g, clamp(kL * 2));
-    const kT = p(t, T.less - 0.1, 0.45, easeBack);
-    move(turnP.g, 1440, 660, Math.max(0.01, kT)); show(turnP.g, clamp(kT * 2));
+    // closing: many quick spins rain into five bins — mat's bin towers, but the small ones keep getting hits
+    const pR = vis(t, T.likely - 0.5, T.end + 1, 0.4, 0.4);
+    show(RAIN, pR);
+    if (pR > 0) {
+      const R0 = T.likely - 0.3, RATE = 11;
+      const n = Math.max(0, Math.floor((t - R0) * RATE));
+      const cnt = [0, 0, 0, 0, 0];
+      for (let k = 0; k < n; k++) cnt[pick(P1, rnd(k * 7 + 3))]++;
+      bins.forEach((b, i) => {
+        const h = cnt[i] * 5.2;
+        set(b.bar, { y: BY - h, height: h });
+        set(b.n, { y: BY - h - 14, text: cnt[i] ? String(cnt[i]) : '' });
+        // flash when this bin just received a token
+        let last = -1; for (let k = n - 1; k >= Math.max(0, n - 4); k--) if (pick(P1, rnd(k * 7 + 3)) === i) { last = k; break; }
+        const since = last >= 0 ? t - (R0 + (last + 1) / RATE) : 9;
+        const fl = clamp(1 - since / 0.4) * (i ? lerp(0.5, 1, p(t, T.less, 0.4)) : 0.6);
+        set(b.ring, { opacity: 0.55 * fl, y: BY - h - 6, height: h + 12 });
+        set(b.bar, { fill: mix(COLORS[i], '#ffffff', 0.45 * fl) });
+        show(b.g, p(t, R0 + i * 0.08, 0.4));
+      });
+      // the few most recent picks fly from the pointer into their bin
+      flies.forEach((f, j) => {
+        const k = n - 1 - j;
+        if (k < 0) { show(f.g, 0); return; }
+        const c = pick(P1, rnd(k * 7 + 3)), age = t - (R0 + k / RATE), u = clamp(age / 0.55);
+        const x1 = BX0 + c * BW, y1 = BY - cnt[c] * 5.2 - 20;
+        set(f.r, { fill: COLORS[c] });
+        move(f.g, lerp(WX + 40, x1, easeIO(u)), lerp(WY - R - 10, y1, u) - Math.sin(u * Math.PI) * 140, 1);
+        show(f.g, u < 1 ? 1 : 0);
+      });
+      set(crownB, { transform: `translate(${BX0} ${BY - cnt[0] * 5.2 - 70 + 4 * Math.sin(t * 4)})` }); show(crownB, p(t, T.likely + 0.6, 0.4));
+    }
   };
 }
