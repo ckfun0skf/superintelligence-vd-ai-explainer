@@ -82,16 +82,19 @@ export function createS2(root, cue) {
     const pA = vis(t, 0, T.forCat - 0.2, 0.6, 0.6);
     show(A, pA);
     if (pA > 0) {
+      // the network starts centre stage, then steps left to make room for its scores
+      const mx = lerp(960, 470, p(t, T.gives - 0.4, 1.1, easeIO));
+      move(model.g, mx, 540);
       model.think(t, 0.4 + 0.6 * vis(t, T.gives - 0.3, T.forCat, 0.4, 0.5), 1);
       const bk = vis(t, T.never - 0.3, T.gives + 0.3, 0.5, 0.4);
-      move(bub, 520, 250 - (1 - p(t, T.never - 0.3, 0.6, easeBack)) * 30); show(bub, bk);
+      move(bub, mx + 50, 250 - (1 - p(t, T.never - 0.3, 0.6, easeBack)) * 30); show(bub, bk);
       show(bubX, p(t, T.says + 1.4, 0.3)); move(bubX, 0, 0, 1.6 * p(t, T.says + 1.4, 0.4, easeBack) + 0.01);
       // fan of score bars flies out of the model and lines up into a ribbon
       const fk0 = T.every;
       fan.forEach(f => {
         const k = p(t, fk0 + f.i * 0.025, 1.2, easeOut);
         const ang = ((f.i / NF) - 0.5) * 1.6;
-        const fx = 660 + Math.cos(ang) * 260 * k, fy = 540 + Math.sin(ang) * 260 * k;
+        const fx = mx + 190 + Math.cos(ang) * 260 * k, fy = 540 + Math.sin(ang) * 260 * k;
         const line = p(t, T.many - 0.5, 1.4, easeIO);
         const rx = 780 + f.i * 15.5 - ((t - T.many) > 0 ? ((t - T.many) * 60) % 15.5 : 0);
         const x = lerp(fx, rx, line), y = lerp(fy, 760, line);
