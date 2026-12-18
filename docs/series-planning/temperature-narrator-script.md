@@ -11,7 +11,7 @@
 
 **Recurring idea:** the model never changes during any of this. Only the way we choose from its scores does.
 
-**Length:** about 1,870 spoken words plus ~65 s of marked holds — roughly 14–15 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
+**Length:** about 1,920 spoken words plus ~65 s of marked holds — roughly 14–15 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
 **Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs that much silence after the sentence so the animation can finish. Every new idea is shown on screen before (or while) it is named, never after. All percentages are illustrative.
 
 ---
@@ -72,7 +72,7 @@ And each pick becomes part of the text the model reads next. Pick "mat", and the
 
 One different choice early on, and every word after it can change. That is how the same question can lead to "Whiskers and Oolong" one time, and "The Sleepy Tabby" the next. [Visual: the tree zooms out into the three café names from the opening, each at the tip of its own branch.]
 
-And notice what didn't change. The model, its weights and its scores were exactly the same every time. Only the spins were different. [Visual: the model box glows steadily, its dials locked, while the branches flicker.]
+And notice what didn't change. The model, everything it learned, and its scores were exactly the same every time. Only the spins were different. [Visual: the model box glows steadily, its dials locked, while the branches flicker.]
 
 ## 6. The temperature dial
 
@@ -126,13 +126,13 @@ Either way, the tokens that survive share the full hundred percent again, and th
 
 So here's the full journey of one token. The model gives scores. The scores are divided by the temperature. The list is trimmed. Softmax turns what's left into chances. One token is picked, added to the text, and the whole thing starts again. [Visual — HOLD ~5 s: a row of stations assembles left to right — SCORES → ÷ TEMPERATURE → TRIM → SOFTMAX → PICK → ADD TO TEXT — and loops back to the start.]
 
-So who sets these dials? Not the model. Temperature isn't one of its learned weights, and the model never chooses it. It's a setting in the software that runs the model, and it can be different for every request. [Visual: the model box, its dials locked, on one side; a separate control panel labelled DECODING SETTINGS, with temperature and top-p sliders, wired to the wheel — not to the model.]
+So who sets these dials? Not the model. Temperature isn't something the model learned during training, and the model never chooses it. It's a setting in the software that runs the model, and it can be different for every request. [Visual: the model box, its dials locked, on one side; a separate control panel labelled DECODING SETTINGS, with temperature and top-p sliders, wired to the wheel — not to the model.]
 
 The people who build a model often recommend a starting point, because that's how they tested it. For example, the makers of gpt-oss recommend a temperature of one, with top-p also set to one, which means no trimming at all. Some models even lock these settings. [Visual: a settings card: "gpt-oss · recommended: temperature 1.0 · top-p 1.0"; a second, generic model card with a small lock on its sliders.][1]
 
-Then the app decides what you actually get. In most chat apps, the company picks these settings behind the scenes, and you never see them. Some apps offer a style choice, like "more precise" or "more creative", which may change the temperature along with other things. And developers using a model through an API, or people running a model on their own computer, can usually set the temperature themselves, request by request. [Visual — HOLD ~4 s: three lanes feed the control panel — MODEL MAKER (recommended default), APP (hidden default or a style switch), DEVELOPER / YOU (a "temperature": 0.7 field in a request, a slider in a local app).][7][8]
+Then the app decides what you actually get. In most chat apps, the company picks these settings behind the scenes, and you never see them. Some apps offer a style choice, like "more precise" or "more creative", which may change the temperature along with other things. And programmers building their own apps, or people running a model on their own computer, can usually set the temperature themselves, every time they ask. [Visual — HOLD ~4 s: three lanes feed the control panel — MODEL MAKER (recommended default), APP (hidden default or a style switch), PROGRAMMER / YOU (a temperature box on a request form, a slider in an app on a laptop).][7][8]
 
-Take ChatGPT as an example. In the ChatGPT app, there's no temperature setting for you to change. OpenAI chooses it behind the scenes, and it may differ from model to model. But a developer calling OpenAI's models through their API can send a temperature with every request, anywhere from zero to two. One catch: some reasoning models only accept their default. So the same model can run with different temperatures, depending on who's calling it and how. [Visual — HOLD ~4 s: split screen. Left: a generic phone chat window labelled "ChatGPT app", its settings sheet open with no temperature slider and a small "set by OpenAI" lock. Right: a code card labelled "OpenAI API" with a request showing "temperature": 0.2, then 1.2; the same model box sits under both sides.][7][9]
+Take ChatGPT as an example. In the ChatGPT app, there's no temperature setting for you to change. OpenAI chooses it behind the scenes, and it may differ from model to model. But OpenAI also lets programmers build their own apps on top of the same models. Their app sends each message to OpenAI's computers through what's called an API — think of it as an order form that one program fills in for another. And on that order form, there's a box for temperature, anywhere from zero to two. One catch: some newer models that think step by step before they answer only accept their default. So the same model can run with different temperatures, depending on who's asking and how. [Visual — HOLD ~5 s: split screen. Left: a generic phone chat window labelled "ChatGPT app", its settings sheet open with no temperature slider and a small "set by OpenAI" lock. Right: a small "your own app" window folds a message into a paper order form labelled "API = an order form between programs"; the form shows "message: …" and a highlighted "temperature: 0.2" box that rewrites to "1.2", then flies to the model. The same model box sits under both sides.][7][9]
 
 ## 10. More than the dial
 
@@ -140,7 +140,7 @@ So if you set the temperature to zero, will you always get exactly the same answ
 
 Two tokens can be almost tied. And on big servers, tiny differences in how the numbers are calculated can tip a near-tie one way or the other. [Visual: two bars neck and neck; a tiny nudge flips which is taller.][6]
 
-But the biggest reason answers change usually isn't the dial at all. It's what the model is reading. A different system instruction, a longer chat history, today's date, the result of a web search, or a newer version of the model — any of these changes the scores themselves. [Visual — HOLD ~4 s: cards fly in around the chat window — "instructions", "chat history", "date", "search results", "model version" — and the bars underneath reshuffle.]
+But the biggest reason answers change usually isn't the dial at all. It's what the model is reading. Different hidden instructions from the app, a longer chat history, today's date, the result of a web search, or a newer version of the model — any of these changes the scores themselves. [Visual — HOLD ~4 s: cards fly in around the chat window — "instructions", "chat history", "date", "search results", "model version" — and the bars underneath reshuffle.]
 
 And the spins themselves come from a random number generator, which starts from a number called a seed. Same seed, same settings, and exactly the same input, and you can usually get the same picks again. [Visual: a die with "seed 42" locks; two identical answer strips appear side by side.]
 
@@ -162,6 +162,7 @@ One more question. If the model only reads the text in front of it, how does it 
 | logits | "LOH-jits" |
 | softmax | "soft-max" |
 | top-k / top-p | "top-K" / "top-P" |
+| API | "A-P-I" (spell it) |
 | Da'an (Taipei district) | "Dah-ahn" |
 | Oolong | "OO-long" |
 | 201,088 | already written out in words in the script |
@@ -172,7 +173,7 @@ One more question. If the model only reads the text in front of it, how does it 
   Reference values (illustrative): T = 0.2 → mat 99.5%; T = 0.5 → mat 87.5%, sofa 10%; T = 1 → 62 / 21 / 9 / 5, tail 3%; T = 1.3 → mat ~36%, tail ~34%; T = 1.5 → mat ~17%, tail ~67%.
 - **Section 4:** the greedy loop is a caricature of the repetition problem documented for greedy and beam search; label it "can happen", not "always happens".[2]
 - **Section 9:** top-p numbers come from the same bars (62 + 21 + 9 = 92% ≥ 90%); survivors renormalise to 67 / 23 / 10.
-- **Section 9, who sets the dial:** temperature is a per-request decoding parameter, never a model weight. Allowed ranges and defaults differ between APIs (for example 0–2 in some, 0–1 in others) and some reasoning models fix it. The three lanes stay generic. The ChatGPT example names the product in words only: no logos, and no copy of its real interface (use the series' own generic chat-window style with a text label). **Re-check before recording:** that the ChatGPT app still has no user temperature control, that the OpenAI API range is still 0–2, and that some reasoning models still accept only the default.
+- **Section 9, who sets the dial:** temperature is a per-request decoding parameter, never a model weight. Allowed ranges and defaults differ between APIs (for example 0–2 in some, 0–1 in others) and some reasoning models fix it. The three lanes stay generic. The ChatGPT example names the product in words only: no logos, and no copy of its real interface (use the series' own generic chat-window style with a text label). API is defined in plain words on first use ("an order form that one program fills in for another"); "reasoning models" is said as "models that think step by step before they answer". **Re-check before recording:** that the ChatGPT app still has no user temperature control, that the OpenAI API range is still 0–2, and that some reasoning models still accept only the default.
 - **Section 10:** keep the T = 0 caveat short and non-technical; do not name specific products' temperature ranges.
 - **Through-line:** the wheel appears in sections 4, 5, 6, 8 and 9; the "?" slot from Deep Dive 03 appears in sections 1, 5 and 10.
 - **Music:** in sections 6–8 the rhythm layer's note choice follows the on-screen temperature (steady at low T, scattered at high T), kept quiet under the voice.
