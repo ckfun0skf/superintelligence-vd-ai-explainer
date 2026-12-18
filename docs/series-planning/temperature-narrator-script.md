@@ -1,6 +1,6 @@
 # Why AI Gives Different Answers: Temperature and Sampling
 
-**Version:** v2 (v1 revised after the Manus technical review).
+**Version:** v3 (after two rounds of Manus technical review).
 **Episode:** Deep Dive 04. Plan: [04-temperature-and-sampling-plan.md](./04-temperature-and-sampling-plan.md).
 **Narration language:** English (US). **Voice:** Charon, as in Deep Dives 02 and 03 — calm, warm, clear, unhurried.
 **Audience:** viewers with no technical background. Standalone: no earlier episode is required.
@@ -11,7 +11,7 @@
 
 **Recurring idea:** what the model learned never changes during any of this. The text it reads grows one token at a time, so its scores are recalculated at every step; the decoding settings decide how each token is picked from those scores.
 
-**Length:** about 2,100 spoken words plus ~70 s of marked holds — roughly 15–16 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
+**Length:** about 2,170 spoken words plus ~70 s of marked holds — roughly 15–16 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
 **Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs that much silence after the sentence so the animation can finish. Every new idea is shown on screen before (or while) it is named, never after. All percentages are illustrative and come from one fixed example score set, reproducible with `scripts/temperature-example-numbers.py`.
 
 ---
@@ -40,7 +40,7 @@ These raw scores are called logits. They are not chances yet. They can even be n
 
 ## 3. Turning scores into chances
 
-To turn scores into chances, the model uses a step called softmax. It does two simple things. [Visual: the four top bars and the crowd behind them, ready.]
+The network's job ends here. The next step — the decoding step, the part that does the choosing — takes those scores and applies something called softmax, to turn them into chances. It does two simple things. [Visual: the four top bars and the crowd behind them, ready.]
 
 First, every score goes through a function that grows very fast. Each extra point of score makes a token about two point seven times bigger. So small differences in score become big differences in size, and every value becomes positive. [Visual — HOLD ~4 s: the bars stretch upward; "mat" grows tallest by far; "+1 point → ×2.7" pops between "mat" and the next bar.]
 
@@ -54,7 +54,7 @@ Keep an eye on that thin slice. Later, it's going to matter a lot.
 
 ## 4. Picking one: greedy or sampling
 
-Now the model has chances. But it still has to pick one token. There are two basic ways to do it. [Visual: the 100% strip lifts and hovers between two paths labelled GREEDY and SAMPLING.]
+Now we have chances. But one token still has to be picked. There are two basic ways to do it. [Visual: the 100% strip lifts and hovers between two paths labelled GREEDY and SAMPLING.]
 
 The first is called greedy decoding: always take the top choice. "Mat", every single time. It's predictable, which is useful. But always taking the single safest word can make writing dull, and sometimes it gets stuck, repeating the same phrase over and over. [Visual: the greedy path always grabs "mat"; a small text panel loops "and then the cat sat on the mat, and then the cat sat on the mat, and then…" until it fades.][2]
 
@@ -76,7 +76,7 @@ And notice what did — and didn't — change. Everything the model learned stay
 
 ## 6. The temperature dial
 
-So far, we've used the chances exactly as the model gave them. But there's a dial that reshapes them before the wheel is spun. It's called temperature. [Visual: the TEMPERATURE dial from Deep Dive 03 swings in beside the bars, needle at 1.]
+So far, we've used the chances exactly as they come out of the model's scores. But there's a dial that reshapes them before the wheel is spun. It's called temperature. [Visual: the TEMPERATURE dial from Deep Dive 03 swings in beside the bars, needle at 1.]
 
 Here's everything it does. Before softmax, every score is divided by the temperature. [Visual — HOLD ~3 s: the four scores lift up; a "÷ T" tag slides under each.]
 
@@ -104,13 +104,13 @@ The maths physicists use to describe this is the same maths as softmax with temp
 
 ## 8. Too cold, too hot
 
-Let's see what this means for real writing. Same model, same request — "Write the first line of a story about a cat in Taipei" — at three different temperatures. [Visual: three panels side by side, each with its own thermometer: 0.2, 0.8, 1.5.]
+Let's see what this means for real writing. Same model, same start — "The cat sat on the" — continued at three different temperatures. [Visual: three panels side by side, each starting with "The cat sat on the" and its own thermometer: 0.2, 0.8, 1.5; a small wheel under each panel uses that temperature's chances from our example.]
 
-Very cold, and the writing plays it safe. It picks the most predictable words, and the same request will often give almost the same line again. Some models can even get stuck in a loop. [Visual: the cold panel types "The cat sat by the window and watched the rain. The cat sat by the window and watched the rain…"]
+Very cold, and the writing plays it safe. At zero point two, "mat" wins almost every time, and the same start will often give almost the same sentence again. Some models can even get stuck in a loop. [Visual: the cold panel's wheel is nearly all "mat"; it types "The cat sat on the mat. It was warm. The cat sat on the mat. It was warm…"]
 
-In the middle, the writing is still sensible, but it has some variety. "On a rainy night in Da'an, a grey cat slipped into a tea shop that never closed." [Visual: the middle panel types this line; a second try types a different but equally sensible line.]
+In the middle, the writing is still sensible, but it has some variety. Sometimes it's "mat", sometimes "sofa": "The cat sat on the sofa of a little tea shop in Da'an, watching the rain." [Visual: the middle panel's wheel lands on "sofa" and the line types; a second try lands on "mat" and types a different, equally sensible line.]
 
-And very hot? Remember that thin slice for everything else? At a temperature of one point five, in our example, "mat" falls to about seventeen percent, and that crowd of two hundred thousand unlikely tokens, together, grabs about two-thirds of the wheel. One spin after another lands in nonsense, and the text falls apart. [Visual — HOLD ~5 s: the hot panel's wheel shows the "everything else" slice ballooning; the panel types "Under umbrella moon the cat oolong seventeen purr-ly mathematics…" as each spin lands in the crowd.]
+And very hot? Remember that thin slice for everything else? At a temperature of one point five, in our example, "mat" falls to about seventeen percent, and that crowd of two hundred thousand unlikely tokens, together, grabs about two-thirds of the wheel. One spin after another lands in nonsense, and the text falls apart. [Visual — HOLD ~5 s: the hot panel's wheel shows the "everything else" slice ballooning to ~68%; the panel types "The cat sat on the umbrella seventeen oolong purr-ly mathematics…" as each spin lands in the crowd.]
 
 So here's the important part. Temperature can't add knowledge or ability the model doesn't have. A higher temperature gives more variety, but that doesn't guarantee answers that are more creative, more accurate, or better. At each step, it only reshapes the chances, over the very same scores. [Visual: three crossed-out tags — "more knowledge", "guaranteed creative", "more accurate" — and two kept tags: "more variety" and "reshapes the chances".]
 
@@ -132,7 +132,7 @@ The people who build a model often recommend a starting point, because that's ho
 
 Then the app decides what you actually get. In most chat apps, the company picks these settings behind the scenes, and you never see them. Some apps offer a style choice, like "more precise" or "more creative", which may change the temperature along with other things. And programmers building their own apps, or people running a model on their own computer, can usually set the temperature themselves, every time they ask. [Visual — HOLD ~4 s: three lanes feed the control panel — MODEL MAKER (recommended default), APP (hidden default or a style switch), PROGRAMMER / YOU (a temperature box on a request form, a slider in an app on a laptop).][7][8]
 
-Take ChatGPT as an example. In the ChatGPT app, there's no temperature setting for you to change. OpenAI chooses it behind the scenes, and it may differ from model to model. But OpenAI also lets programmers build their own apps on top of the same models. Their app sends each message to OpenAI's computers through what's called an API — think of it as an order form that one program fills in for another. And on that order form, there's a box for temperature, anywhere from zero to two. One catch: some newer models that think step by step before they answer only accept their default. So the same model can run with different temperatures, depending on who's asking and how. [Visual — HOLD ~5 s: split screen. Left: a generic phone chat window labelled "ChatGPT app", its settings sheet open with no temperature slider and a small "set by OpenAI" lock. Right: a small "your own app" window folds a message into a paper order form labelled "API = an order form between programs"; the form shows "message: …" and a highlighted "temperature: 0.2" box that rewrites to "1.2", then flies to the model. The same model box sits under both sides.][7][9]
+Take ChatGPT as an example. At the time we made this video, the ChatGPT app has no temperature setting for you to change. OpenAI chooses it behind the scenes, and it may differ from model to model. But OpenAI also lets programmers build their own apps on top of the same models. Their app sends each message to OpenAI's computers through what's called an API — think of it as an order form that one program fills in for another. And on that order form, there's often a box for temperature. Which values are allowed depends on the company and on the model: some newer models that think step by step before they answer only accept their default. So the same model can run with different temperatures, depending on who's asking and how. [Visual — HOLD ~5 s: split screen. Left: a generic phone chat window labelled "ChatGPT app", its settings sheet open with no temperature slider and a small "set by OpenAI" lock. Right: a small "your own app" window folds a message into a paper order form labelled "API = an order form between programs"; the form shows "message: …" and a highlighted "temperature: 0.2" box that rewrites to "1.2", then flies to the model; a second model card beside it shows its temperature box greyed out ("default only"). The same model box sits under both sides.][7][9]
 
 ## 10. More than the dial
 
@@ -144,7 +144,7 @@ But the biggest reason answers change usually isn't the dial at all. It's what t
 
 And the spins themselves come from a random number generator, which starts from a number called a seed. If the system lets you set the seed, and the settings, the input, the model version and the computers running it all stay the same, you can often get the same picks again. [Visual: a die with "seed 42" locks; a checklist ticks — seed, settings, input, model version, servers; two identical answer strips appear side by side.]
 
-So what should you take away? For tasks with one right answer, like pulling out facts, writing code or sorting data, a lower temperature usually helps. For brainstorming or stories, a higher one gives more variety. These are rules of thumb, and every app uses its own settings. [Visual: two cards — "low: facts, code, sorting" and "higher: ideas, stories" — on either side of the dial.]
+So what should you take away? For tasks with one right answer, like pulling out facts, writing code or sorting data, a lower temperature makes the output more consistent from one try to the next. But consistent isn't the same as correct: a low temperature can repeat the same mistake every time, so checking still matters. For brainstorming or stories, a higher one gives more variety. These are rules of thumb, and every app uses its own settings. [Visual: two cards on either side of the dial — "lower: more consistent (not more correct)" for facts, code, sorting; "higher: more variety" for ideas, stories; a small "still check the facts" tag under the low card.]
 
 Let's put it all together. The model scores every possible next token. Temperature reshapes those scores. Softmax turns them into chances. Trimming cuts the unlikely tail. And a spin of the wheel picks one. Then the text grows by one token, the model scores again, and it repeats, token after token. What the model learned never changes. What changes is the text it's reading, and how each token is chosen. [Visual: the full pipeline lights up once, end to end; the three café names from the opening appear at the end of three branches.]
 
@@ -186,7 +186,8 @@ One more question. If the model only reads the text in front of it, how can it u
 - **Section 9:** top-p works on probabilities after softmax: running total 62.0 → 82.6 → 91.9% ≥ 90%; survivors renormalise to 67.5 / 22.5 / 10.1% (shown as ≈67 / ≈22 / ≈10).
 - **Section 5:** show that the *next* step's score bars differ between the "mat" and "sofa" branches (weights fixed, context different).
 - **Section 10:** temperature 0 is described as a special switch to greedy decoding, separate from the low-temperature limit of the formula (division by zero is undefined).
-- **Section 9, who sets the dial:** temperature is a per-request decoding parameter, never a model weight. Allowed ranges and defaults differ between APIs (for example 0–2 in some, 0–1 in others) and some reasoning models fix it. The three lanes stay generic. The ChatGPT example names the product in words only: no logos, and no copy of its real interface (use the series' own generic chat-window style with a text label). API is defined in plain words on first use ("an order form that one program fills in for another"); "reasoning models" is said as "models that think step by step before they answer". **Re-check before recording:** that the ChatGPT app still has no user temperature control, that the OpenAI API range is still 0–2, and that some reasoning models still accept only the default.
+- **Section 8:** all three panels continue the same prefix ("The cat sat on the"), so the percentages quoted come from the same example score set; the continuations themselves are illustrative.
+- **Section 9, who sets the dial:** temperature is a per-request decoding parameter, never a model weight. Allowed ranges and defaults differ between APIs (for example 0–2 in some, 0–1 in others) and some reasoning models fix it. The three lanes stay generic. The ChatGPT example names the product in words only: no logos, and no copy of its real interface (use the series' own generic chat-window style with a text label). API is defined in plain words on first use ("an order form that one program fills in for another"); "reasoning models" is said as "models that think step by step before they answer". **Re-check before recording:** that the ChatGPT app still has no user temperature control, which temperature values the OpenAI API accepts (0–2 at the time of writing; the narration no longer quotes the range), and that some reasoning models still accept only the default.
 - **Section 10:** keep the T = 0 caveat short and non-technical; do not name specific products' temperature ranges.
 - **Through-line:** the wheel appears in sections 4, 5, 6, 8 and 9; the "?" slot from Deep Dive 03 appears in sections 1, 5 and 10.
 - **Music:** in sections 6–8 the rhythm layer's note choice follows the on-screen temperature (steady at low T, scattered at high T), kept quiet under the voice.
