@@ -1,18 +1,18 @@
 # Why AI Gives Different Answers: Temperature and Sampling
 
-**Version:** v1 (first draft for review).
+**Version:** v2 (v1 revised after the Manus technical review).
 **Episode:** Deep Dive 04. Plan: [04-temperature-and-sampling-plan.md](./04-temperature-and-sampling-plan.md).
 **Narration language:** English (US). **Voice:** Charon, as in Deep Dives 02 and 03 — calm, warm, clear, unhurried.
 **Audience:** viewers with no technical background. Standalone: no earlier episode is required.
 **Goals of this episode:**
 1. The choice step — the model only gives scores; a separate decoding step turns them into chances and picks one token.
-2. Temperature — what the dial really does, on one fixed set of scores, and why it is called "temperature".
+2. Temperature — what the dial really does (divide the scores by T, then softmax), on one fixed set of scores, and why it is called "temperature".
 3. Why answers vary — sampling, the snowball effect of one pick, top-k and top-p, and what temperature does *not* control.
 
-**Recurring idea:** the model never changes during any of this. Only the way we choose from its scores does.
+**Recurring idea:** what the model learned never changes during any of this. The text it reads grows one token at a time, so its scores are recalculated at every step; the decoding settings decide how each token is picked from those scores.
 
-**Length:** about 1,920 spoken words plus ~65 s of marked holds — roughly 14–15 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
-**Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs that much silence after the sentence so the animation can finish. Every new idea is shown on screen before (or while) it is named, never after. All percentages are illustrative.
+**Length:** about 2,100 spoken words plus ~70 s of marked holds — roughly 15–16 minutes at 140–145 words per minute, before Deep Dive 03-style pause tightening.
+**Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs that much silence after the sentence so the animation can finish. Every new idea is shown on screen before (or while) it is named, never after. All percentages are illustrative and come from one fixed example score set, reproducible with `scripts/temperature-example-numbers.py`.
 
 ---
 
@@ -20,9 +20,9 @@
 
 Ask an AI chatbot for a name for a cat café in Taipei. It says: "Whiskers and Oolong." [Visual: a clean, unbranded chat window; the question types itself; the answer streams in.]
 
-Ask again, with exactly the same words. This time: "Nine Lives Tea House." Once more: "The Sleepy Tabby." [Visual — HOLD ~3 s: a regenerate arrow spins; the answer morphs twice; the three answers stack up side by side.]
+Now press the regenerate button on that same message. Same conversation, same words. This time: "Nine Lives Tea House." Once more: "The Sleepy Tabby." [Visual — HOLD ~3 s: a regenerate arrow spins; the answer morphs twice; the three answers stack up side by side.]
 
-Same question. Same model. Three different answers. Is something broken? Not at all. Somewhere inside, there is a moment of choice. And today we're going to watch that moment, step by step. [Visual: the three answers shrink into one glowing point inside the chat window, labelled "the choice".]
+Same message. Same model. Three different answers. Is something broken? Not at all. Somewhere inside, there is a moment of choice. And today we're going to watch that moment, step by step. [Visual: the three answers shrink into one glowing point inside the chat window, labelled "the choice".]
 
 First, a thirty-second reminder of how these models write. A language model doesn't produce a whole answer at once. It reads the text so far, predicts the next small piece — called a token — adds it to the text, and repeats. [Visual: "The cat sat on the ?" — "mat" drops into the slot; a new "?" appears; the loop runs three times, faster each time.]
 
@@ -60,7 +60,7 @@ The first is called greedy decoding: always take the top choice. "Mat", every si
 
 The second is called sampling. Picture a prize wheel, where each token gets a slice as big as its chance. "Mat" covers sixty-two percent of the wheel, "sofa" twenty-one, and so on, down to that thin sliver for everything else. Spin it, and wherever the pointer stops, that's the next token. [Visual — HOLD ~4 s: the strip curls into a wheel; it spins, ticks past the slices, and stops on "mat".]
 
-Spin once, and you might get "mat". Spin again, maybe "sofa". Spin a hundred times, and "mat" comes up about sixty-two times, "sofa" about twenty-one: just as the chances say. [Visual: the wheel spins rapidly; a grid of 100 small cells fills in colour by colour; the totals line up with the bars.]
+Spin once, and you might get "mat". Spin again, maybe "sofa". Spin a hundred times, and "mat" comes up roughly sixty times — maybe fifty-eight, maybe sixty-five. Spin thousands of times, and the share settles very close to sixty-two percent, just as the chances say. [Visual: the wheel spins rapidly; a grid of 100 small cells fills colour by colour and lands on a realistic, slightly-off count (e.g. mat 59, sofa 23, floor 10, rug 5, other 3); then a counter races to 10,000 spins and the shares settle onto the bars.]
 
 So sampling isn't wild guessing. Likely tokens still win most of the time. But less likely ones get their turn too.
 
@@ -72,7 +72,7 @@ And each pick becomes part of the text the model reads next. Pick "mat", and the
 
 One different choice early on, and every word after it can change. That is how the same question can lead to "Whiskers and Oolong" one time, and "The Sleepy Tabby" the next. [Visual: the tree zooms out into the three café names from the opening, each at the tip of its own branch.]
 
-And notice what didn't change. The model, everything it learned, and its scores were exactly the same every time. Only the spins were different. [Visual: the model box glows steadily, its dials locked, while the branches flicker.]
+And notice what did — and didn't — change. Everything the model learned stayed exactly the same. But once a different token was added, the text it was reading changed, and so did its scores for the next token. The same model simply continued from a different starting point. [Visual — HOLD ~3 s: the model box glows steadily, its dials locked; on the "mat" and "sofa" branches, the next set of score bars is visibly different.]
 
 ## 6. The temperature dial
 
@@ -82,25 +82,25 @@ Here's everything it does. Before softmax, every score is divided by the tempera
 
 At a temperature of one, dividing by one changes nothing. The chances are exactly what we just saw: sixty-two, twenty-one, nine, five. [Visual: needle at 1.0; bars and wheel unchanged.]
 
-Now turn it down to one half. Dividing by a half doubles every score. "Mat" goes from five to ten, "sofa" from three point nine to seven point eight. The gap between them doubles too, and remember, after softmax, gaps turn into big differences. So "mat" jumps to about eighty-seven percent, and the crowd at the bottom almost disappears. [Visual — HOLD ~4 s: needle swings to 0.5; the score labels rewrite ("5.0 ÷ 0.5 = 10"); the "mat" bar surges, the wheel's "mat" slice swallows most of the circle.]
+Now turn it down to one half. Dividing by a half doubles every score. "Mat" goes from five to ten, "sofa" from three point nine to seven point eight. The gap between them doubles too, and remember, after softmax, gaps turn into big differences. So "mat" jumps to about eighty-eight percent, and the crowd at the bottom almost disappears. [Visual — HOLD ~4 s: needle swings to 0.5; the score labels rewrite ("5.0 ÷ 0.5 = 10"); the "mat" bar surges, the wheel's "mat" slice swallows most of the circle.]
 
-Turn it all the way down, close to zero, and the top token takes almost everything. That's basically greedy decoding again. [Visual: needle near 0.2; "mat" at 99.5%; the wheel becomes one solid colour.]
+Turn it further down, toward zero, and the top token takes almost everything. That's basically greedy decoding again. [Visual: needle at 0.2; "mat" at 99.6%; the wheel becomes one solid colour.]
 
 Now turn it up, past one. Dividing by a bigger number shrinks all the scores toward each other. The gaps shrink, so the chances spread out. "Sofa", "floor" and "rug" get bigger slices. [Visual: needle swings to 1.3; bars level out; the wheel's slices even up.]
 
 So temperature doesn't add anything new. It takes the same scores and makes the favourites more dominant, or less. [Visual — HOLD ~3 s: the needle sweeps slowly from low to high and back; bars and wheel breathe in sync.]
 
-If you like formulas, that's the whole idea in one line: softmax of the scores, divided by the temperature. [Visual: "chances = softmax( scores ÷ T )" writes itself under the bars, each part linked to the matching animation.][3]
+If you like formulas, here's the whole idea. First, divide each score by the temperature. Then apply softmax, to turn those adjusted scores into chances. [Visual: "chances = softmax( scores ÷ T )" writes itself under the bars — the "÷ T" part lights first, then the softmax bracket — each part linked to the matching animation.][3]
 
 ## 7. Why "temperature"?
 
 Why would a dial in an AI be called "temperature"? The name comes from physics. [Visual: the bars dissolve into a landscape of valleys; the deepest valley is labelled "mat", others "sofa", "floor", "rug", and a long plateau "everything else".]
 
-Imagine particles bouncing around a landscape of valleys. When it's cold, they don't have much energy, so they settle into the deepest valley and stay there. [Visual: blue particles slide down and pile up in the "mat" valley, barely moving.]
+Imagine particles bouncing around a landscape of valleys. A higher score is like a deeper valley. When it's cold, they don't have much energy, so they settle into the deepest valley and stay there. [Visual: blue particles slide down and pile up in the "mat" valley, barely moving.]
 
 Heat them up, and they start jumping around. Now they often land in the shallower valleys too, and some wander far out onto the plateau. [Visual — HOLD ~4 s: particles turn orange and jitter; they hop into "sofa", "floor", "rug", and a few drift across the plateau.]
 
-The maths physicists use to describe this is the same maths as softmax with temperature. Low temperature: settle on the most likely choice. High temperature: explore the unlikely ones. [Visual: the landscape folds back into the bars; a small thermometer replaces the dial's centre.][3]
+The maths physicists use to describe this is the same maths as softmax with temperature. It's only an analogy — there are no particles inside the model. But the idea carries over. Low temperature: settle on the most likely choice. High temperature: explore the unlikely ones. [Visual: the landscape folds back into the bars; a small thermometer replaces the dial's centre.][3]
 
 ## 8. Too cold, too hot
 
@@ -112,19 +112,19 @@ In the middle, the writing is still sensible, but it has some variety. "On a rai
 
 And very hot? Remember that thin slice for everything else? At a temperature of one point five, in our example, "mat" falls to about seventeen percent, and that crowd of two hundred thousand unlikely tokens, together, grabs about two-thirds of the wheel. One spin after another lands in nonsense, and the text falls apart. [Visual — HOLD ~5 s: the hot panel's wheel shows the "everything else" slice ballooning; the panel types "Under umbrella moon the cat oolong seventeen purr-ly mathematics…" as each spin lands in the crowd.]
 
-So here's the important part. Temperature doesn't make a model smarter, more creative, or more accurate. It can't add knowledge the model doesn't have. It only reshapes the chances, over the very same scores. [Visual: three crossed-out tags — "smarter", "more accurate", "more knowledge" — and one kept tag: "reshapes the chances".]
+So here's the important part. Temperature can't add knowledge or ability the model doesn't have. A higher temperature gives more variety, but that doesn't guarantee answers that are more creative, more accurate, or better. At each step, it only reshapes the chances, over the very same scores. [Visual: three crossed-out tags — "more knowledge", "guaranteed creative", "more accurate" — and two kept tags: "more variety" and "reshapes the chances".]
 
 ## 9. Cutting the tail: top-k and top-p
 
-Because that long crowd of unlikely tokens can cause trouble, many apps trim it before the wheel is spun. Two common ways are called top-k and top-p. [Visual: the bars return, with the long crowd behind them.]
+Because that long crowd of unlikely tokens can cause trouble, many apps trim it after the chances are worked out, before the wheel is spun. Two common ways are called top-k and top-p. [Visual: the bars return, with the long crowd behind them.]
 
 Top-k is the simplest: keep only the k most likely tokens, say the top forty, and drop the rest. [Visual: a scissor line slides in after the 40th bar; the crowd behind it fades.][4]
 
-Top-p is a bit smarter. Start from the most likely token and keep adding the next one, until their chances add up to a chosen amount, say ninety percent. Keep those, drop everything else. When the model is very sure, only a few tokens make the cut. When it's unsure, more of them do. [Visual — HOLD ~4 s: a running total fills a bar: mat 62%, plus sofa 83%, plus floor 92% — stop; the cut snaps in after "floor". A second example with flatter bars keeps a dozen tokens.][5]
+Top-p is a bit smarter, and it works on the chances. Start from the most likely token and keep adding the next one's chance, until the running total reaches a chosen amount, say ninety percent. Keep those, drop everything else. When the model is very sure, only a few tokens make the cut. When it's unsure, more of them do. [Visual — HOLD ~4 s: a running total fills a bar: mat 62%, plus sofa 83%, plus floor 92% — stop; the cut snaps in after "floor". A second example with flatter bars keeps a dozen tokens.][5]
 
-Either way, the tokens that survive share the full hundred percent again, and then the wheel is spun. [Visual: the three survivors stretch to fill a whole new wheel: mat 67%, sofa 23%, floor 10%.]
+Either way, the tokens that survive share the full hundred percent again, and then the wheel is spun. [Visual: the three survivors stretch to fill a whole new wheel: mat ≈67%, sofa ≈22%, floor ≈10%.]
 
-So here's the full journey of one token. The model gives scores. The scores are divided by the temperature. The list is trimmed. Softmax turns what's left into chances. One token is picked, added to the text, and the whole thing starts again. [Visual — HOLD ~5 s: a row of stations assembles left to right — SCORES → ÷ TEMPERATURE → TRIM → SOFTMAX → PICK → ADD TO TEXT — and loops back to the start.]
+So here's the full journey of one token. The model gives scores. The scores are divided by the temperature. Softmax turns them into chances. Top-k or top-p trims the list, and the survivors share a hundred percent again. One token is picked, added to the text, and the whole thing starts again, with fresh scores. [Visual — HOLD ~5 s: a row of stations assembles left to right — SCORES → ÷ TEMPERATURE → SOFTMAX → TRIM (top-k / top-p) → SHARE 100% AGAIN → PICK → ADD TO TEXT — and loops back to the start.]
 
 So who sets these dials? Not the model. Temperature isn't something the model learned during training, and the model never chooses it. It's a setting in the software that runs the model, and it can be different for every request. [Visual: the model box, its dials locked, on one side; a separate control panel labelled DECODING SETTINGS, with temperature and top-p sliders, wired to the wheel — not to the model.]
 
@@ -136,21 +136,21 @@ Take ChatGPT as an example. In the ChatGPT app, there's no temperature setting f
 
 ## 10. More than the dial
 
-So if you set the temperature to zero, will you always get exactly the same answer? Usually close, but not guaranteed. [Visual: the dial at 0; two answers side by side, almost identical, one word highlighted differently.]
+So what about a temperature of exactly zero? You can't divide by zero, so most systems treat zero as a special switch: just take the top token every time — greedy decoding. Will that always give exactly the same answer? Usually close, but not guaranteed. [Visual: the dial clicks to 0 and a small "→ greedy" switch flips; two answers side by side, almost identical, one word highlighted differently.]
 
 Two tokens can be almost tied. And on big servers, tiny differences in how the numbers are calculated can tip a near-tie one way or the other. [Visual: two bars neck and neck; a tiny nudge flips which is taller.][6]
 
 But the biggest reason answers change usually isn't the dial at all. It's what the model is reading. Different hidden instructions from the app, a longer chat history, today's date, the result of a web search, or a newer version of the model — any of these changes the scores themselves. [Visual — HOLD ~4 s: cards fly in around the chat window — "instructions", "chat history", "date", "search results", "model version" — and the bars underneath reshuffle.]
 
-And the spins themselves come from a random number generator, which starts from a number called a seed. Same seed, same settings, and exactly the same input, and you can usually get the same picks again. [Visual: a die with "seed 42" locks; two identical answer strips appear side by side.]
+And the spins themselves come from a random number generator, which starts from a number called a seed. If the system lets you set the seed, and the settings, the input, the model version and the computers running it all stay the same, you can often get the same picks again. [Visual: a die with "seed 42" locks; a checklist ticks — seed, settings, input, model version, servers; two identical answer strips appear side by side.]
 
 So what should you take away? For tasks with one right answer, like pulling out facts, writing code or sorting data, a lower temperature usually helps. For brainstorming or stories, a higher one gives more variety. These are rules of thumb, and every app uses its own settings. [Visual: two cards — "low: facts, code, sorting" and "higher: ideas, stories" — on either side of the dial.]
 
-Let's put it all together. The model scores every possible next token. Temperature reshapes those scores. Trimming cuts the unlikely tail. Softmax turns them into chances. And a spin of the wheel picks one, again and again, token after token. The model never changes. Only the choice does. [Visual: the full pipeline lights up once, end to end; the three café names from the opening appear at the end of three branches.]
+Let's put it all together. The model scores every possible next token. Temperature reshapes those scores. Softmax turns them into chances. Trimming cuts the unlikely tail. And a spin of the wheel picks one. Then the text grows by one token, the model scores again, and it repeats, token after token. What the model learned never changes. What changes is the text it's reading, and how each token is chosen. [Visual: the full pipeline lights up once, end to end; the three café names from the opening appear at the end of three branches.]
 
 If this helped you understand why AI answers can change, please like the video and subscribe. [Visual: Like / Subscribe / bell, centred, with the animated cursor clicks.]
 
-One more question. If the model only reads the text in front of it, how does it remember what you said ten messages ago — and why does it forget everything in a new chat? That's the context window, and it's our next episode. [Visual: a chat history scrolls up into a glowing frame labelled CONTEXT WINDOW; the oldest messages slide out of the top edge and fade.]
+One more question. If the model only reads the text in front of it, how can it use what you said ten messages ago — and why does a new chat often start from scratch? That's the context window: the text the model is given to read right now. It's our next episode. [Visual: a chat history scrolls up into a glowing frame labelled CONTEXT WINDOW; the oldest messages slide out of the top edge and fade.]
 
 ---
 
@@ -169,10 +169,23 @@ One more question. If the model only reads the text in front of it, how does it 
 
 ## Visual-production notes (not spoken)
 
-- **One fixed score set** — mat 5.0, sofa 3.9, floor 3.1, rug 2.5, plus a spread-out tail of 201,084 low scores calibrated to 3% at T = 1 — drives every bar, wheel and percentage in the film, so the dial's effect is the only thing that changes.
-  Reference values (illustrative): T = 0.2 → mat 99.5%; T = 0.5 → mat 87.5%, sofa 10%; T = 1 → 62 / 21 / 9 / 5, tail 3%; T = 1.3 → mat ~36%, tail ~34%; T = 1.5 → mat ~17%, tail ~67%.
+- **One fixed score set drives every number in the film** (illustrative, not measured from a real model), so the dial's effect is the only thing that changes within a step. Reproduce or change it with `python3 scripts/temperature-example-numbers.py`.
+  - Named tokens: mat 5.0, sofa 3.9, floor 3.1, rug 2.5.
+  - "Everything else" (201,084 tokens) as three tiers: 84 tokens at −3.0, 1,000 at −7.0, 200,000 at −11.5 (3.0% in total at T = 1).
+  - Pipeline: logits → ÷ T → softmax → top-k / top-p → renormalise → sample.
+
+  | T | mat | sofa | floor | rug | everything else |
+  |---|---|---|---|---|---|
+  | 0.2 | 99.6% | 0.4% | 0.0% | 0.0% | 0.0% |
+  | 0.5 | 87.7% | 9.7% | 2.0% | 0.6% | 0.0% |
+  | 1.0 | 62.0% | 20.6% | 9.3% | 5.1% | 3.0% |
+  | 1.3 | 37.1% | 15.9% | 8.6% | 5.4% | 33.0% |
+  | 1.5 | 16.6% | 8.0% | 4.7% | 3.1% | 67.7% |
+- **Section 4:** the 100-spin tally must show a realistic, slightly-off count (not exactly 62/21/9/5); only the 10,000-spin counter converges onto the bars. Use a fixed seed so preview and export match.
 - **Section 4:** the greedy loop is a caricature of the repetition problem documented for greedy and beam search; label it "can happen", not "always happens".[2]
-- **Section 9:** top-p numbers come from the same bars (62 + 21 + 9 = 92% ≥ 90%); survivors renormalise to 67 / 23 / 10.
+- **Section 9:** top-p works on probabilities after softmax: running total 62.0 → 82.6 → 91.9% ≥ 90%; survivors renormalise to 67.5 / 22.5 / 10.1% (shown as ≈67 / ≈22 / ≈10).
+- **Section 5:** show that the *next* step's score bars differ between the "mat" and "sofa" branches (weights fixed, context different).
+- **Section 10:** temperature 0 is described as a special switch to greedy decoding, separate from the low-temperature limit of the formula (division by zero is undefined).
 - **Section 9, who sets the dial:** temperature is a per-request decoding parameter, never a model weight. Allowed ranges and defaults differ between APIs (for example 0–2 in some, 0–1 in others) and some reasoning models fix it. The three lanes stay generic. The ChatGPT example names the product in words only: no logos, and no copy of its real interface (use the series' own generic chat-window style with a text label). API is defined in plain words on first use ("an order form that one program fills in for another"); "reasoning models" is said as "models that think step by step before they answer". **Re-check before recording:** that the ChatGPT app still has no user temperature control, that the OpenAI API range is still 0–2, and that some reasoning models still accept only the default.
 - **Section 10:** keep the T = 0 caveat short and non-technical; do not name specific products' temperature ranges.
 - **Through-line:** the wheel appears in sections 4, 5, 6, 8 and 9; the "?" slot from Deep Dive 03 appears in sections 1, 5 and 10.
