@@ -64,8 +64,10 @@ export function createS2(root, cue) {
     return { el: rect(CR, x, ZERO, 3.2, 0, { r: 1, fill: mix('#475569', '#94a3b8', hash(i * 7.7)), stroke: 'none' }), h: -s * SC, i };
   });
   const crowdLab = txt(B, 1440, ZERO - 40, '201,084 other tokens', { size: 30, weight: 800, fill: '#94a3b8' });
-  const odd = [['banana', 1180, 800], ['seventeen', 1430, 930], ['half a Japanese word', 1660, 1000]].map(([s, x, y]) => {
-    const pl = pill(B, s, { size: 26, color: '#94a3b8' });
+  // a real fragment: "ござ", the first half of ございます — a token can be half a word
+  const odd = [['banana', 1180, 800], ['seventeen', 1430, 930], ['ござ', 1680, 1000]].map(([s, x, y]) => {
+    const cjk = /[\u3040-\u30ff\u4e00-\u9fff]/.test(s);
+    const pl = pill(B, s, cjk ? { size: 34, color: '#cbd5e1', w: s.length * 34 + 40 } : { size: 26, color: '#94a3b8' });
     return { pl, x, y };
   });
   const logitTag = pill(B, 'logits = raw scores', { size: 34, color: C.amber, weight: 800 });
@@ -96,11 +98,14 @@ export function createS2(root, cue) {
         const ang = ((f.i / NF) - 0.5) * 1.6;
         const fx = mx + 190 + Math.cos(ang) * 260 * k, fy = 540 + Math.sin(ang) * 260 * k;
         const line = p(t, T.many - 0.5, 1.4, easeIO);
-        const rx = 780 + f.i * 15.5 - ((t - T.many) > 0 ? ((t - T.many) * 60) % 15.5 : 0);
+        const rx = 780 + f.i * 15.5;
         const x = lerp(fx, rx, line), y = lerp(fy, 760, line);
         const hh = lerp(30 + f.h * 0.3, f.h * 0.8, line) * (1 + 0.25 * vis(t, T.everyTime - 0.2, T.everyTime + 0.8, 0.15, 0.4) * Math.sin(f.i));
         set(f.el, { transform: `translate(${x} ${y}) rotate(${lerp((ang * 180) / Math.PI + 90, 0, line)})`, height: hh, y: -hh });
-        show(f.el, k * (f.i < 4 ? 1 : 0.85));
+        // a soft scan of light sweeps the ribbon (no sideways jitter)
+        const ph = ((t - T.many) * 0.45) % 1.3 - 0.15, d = f.i / NF - ph;
+        const scan = (t > T.many ? Math.exp(-(d * d) / 0.004) : 0) * line;
+        show(f.el, k * (f.i < 4 ? 1 : lerp(0.85, 0.6, line) + 0.4 * scan));
       });
       // counter
       move(counter, 1300, 300); show(counter, p(t, T.many - 0.2, 0.5));
