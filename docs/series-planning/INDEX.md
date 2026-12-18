@@ -7,6 +7,6 @@
 - [Part 02 — Neural networks, LLMs & training](./02-neural-networks-and-llm-training.md)
 - [Part 03 — Temperature & sampling (original outline)](./03-temperature-and-sampling.md)
 - [Deep Dive 04 — Temperature & sampling: production plan](./04-temperature-and-sampling-plan.md)
-- [Deep Dive 04 — Narration script v2](./temperature-narrator-script.md)
+- [Deep Dive 04 — Narration script v3](./temperature-narrator-script.md)
 
 Part 01 has an approved English narration/design draft, an eight-scene deterministic visual preview, and a generated eight-chapter Charon voice track. The actual chapter timing is stored with the audio assets; full-length playback QA and MP4 export remain pending. The original film preview at the site root remains untouched.
