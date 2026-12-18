@@ -1,0 +1,136 @@
+// Section 8 — Too cold, too hot: the same start written at T = 0.2, 0.8 and 1.5.
+import { el, set, show, move, g, txt, rect, draw, p, vis, lerp, clamp, easeOut, easeBack, easeIO, mix, hash, C } from './engine.js';
+import { pill } from './kit.js';
+import { probs, pick, rnd } from './model.js';
+import { wheel, typingPanel, tempGauge, COLORS, fmtPct } from './kit4.js';
+
+const TS = [0.2, 0.8, 1.5];
+const PCOL = ['#60a5fa', '#a3e635', '#fb923c'];
+const NAME = ['VERY COLD', 'IN THE MIDDLE', 'VERY HOT'];
+
+export function createS8(root, cue) {
+  const a = (s, after) => cue.at(s, after);
+  const e = (s, after) => cue.end(s, after);
+  const T = {
+    see: a("Let's see"), same: a('Same model'), start: a('"The cat'), three: a('three different temperatures'),
+    cold: a('Very cold'), safe: a('plays it safe'), zero: a('At zero point two'), matWins: a('"mat" wins'), sameSent: a('almost the same sentence'),
+    loop: a('stuck in a loop'),
+    middle: a('In the middle'), variety: a('some variety'), sometimes: a("Sometimes it's"), sofaQ: a('sometimes "sofa"'), line: a('"The cat sat on the sofa'), lineEnd: e('watching the rain'),
+    hot: a('And very hot'), remember: a('Remember that thin'), at15: a('At a temperature of one point five'), falls: a('falls to about'),
+    crowd: a('that crowd of'), grabs: a('grabs about'), oneSpin: a('One spin after'), nonsense: a('lands in nonsense'), apart: a('falls apart'),
+    important: a("So here's the important"), knowledge: a("can't add knowledge"), variety2: a('gives more variety'), guarantee: a("doesn't guarantee"),
+    creative: a('more creative'), accurate: a('more accurate'), better: a('or better'), reshapes: a('only reshapes'), scores: a('very same scores'),
+    end: cue.duration,
+  };
+  const HOT_PR = [probs(1), probs(1.5)];
+  const COLD_TX = 'The cat sat on the mat. It was warm. The cat sat on the mat. It was warm. The cat sat on the mat.';
+  const MID_TX = ['The cat sat on the mat, washing its paws.', 'The cat sat on the sofa of a little tea shop in Da’an, watching the rain.'];
+  const HOT_TX = 'The cat sat on the umbrella seventeen oolong purr-ly mathematics ¿ tabby47 quantumly…';
+
+  const PAN = g(root);
+  const panels = TS.map((Tv, i) => {
+    const gg = g(PAN);
+    const frame = rect(gg, -290, -380, 580, 760, { r: 28, fill: '#08121b', stroke: PCOL[i], sw: 3 });
+    const glow = rect(gg, -290, -380, 580, 760, { r: 28, fill: PCOL[i], stroke: 'none', attrs: { opacity: 0, filter: 'url(#glowBig)' } });
+    gg.insertBefore(glow, frame);
+    txt(gg, -250, -335, NAME[i], { size: 28, weight: 800, fill: PCOL[i], anchor: 'start', ls: '0.08em' });
+    const gauge = tempGauge(gg, 46); move(gauge.g, 205, -318, 0.9);
+    show(gauge.name, 0); show(gauge.read, 0); gauge.set(Tv);
+    txt(gg, 140, -316, `T = ${Tv}`, { size: 28, weight: 800, fill: PCOL[i], mono: true, anchor: 'end' });
+    const tp = typingPanel(gg, 520, 300, { title: 'THE MODEL WRITES', lines: 6, size: 28, lh: 40, color: '#35546a' });
+    move(tp.g, 0, -110);
+    const stat = txt(gg, 0, 74, '', { size: 26, weight: 800, mono: true });
+    const wh = wheel(gg, 108, { labelSize: 18 });
+    move(wh.g, 0, 262);
+    const loopTag = pill(gg, '↻ stuck in a loop', { size: 24, color: C.red });
+    return { g: gg, frame, glow, tp, stat, wh, loopTag };
+  });
+  const startTag = pill(root, 'same model · same start: “The cat sat on the”', { size: 30, color: C.ink, weight: 700 });
+  // closing tags
+  const TAGS = g(root);
+  const NO = ['more knowledge', 'guaranteed creative', 'more accurate', 'better'];
+  const YES = ['more variety', 'reshapes the chances'];
+  const noTags = NO.map(s => { const pl = pill(TAGS, s, { size: 30, color: C.red }); const x = el('line', { x1: -pl.w / 2 + 14, y1: 2, x2: pl.w / 2 - 14, y2: 2, stroke: C.red, 'stroke-width': 5, 'stroke-linecap': 'round' }, pl.g); return { ...pl, x }; });
+  const yesTags = YES.map(s => pill(TAGS, '✓ ' + s, { size: 32, color: C.teal, weight: 800 }));
+  const ruleTx = txt(TAGS, 960, 1010, 'same scores · only the chances change', { size: 30, weight: 700, fill: C.dim });
+
+  // spin sequences per panel: [start, duration, slice index, u]
+  const coldSpins = [0, 1, 2, 3].map(k => [T.matWins - 0.8 + k * 2.4, 1.4, 0, 0.2 + 0.6 * rnd(k)]);
+  const midSpins = [[T.sometimes - 0.3, 1.2, 0, 0.5], [T.sofaQ - 0.4, 1.2, 1, 0.5]];
+  const hotSpins = [0, 1, 2, 3, 4, 5, 6].map(k => [T.oneSpin - 0.3 + k * 0.9, 0.8, rnd(k + 9) < 0.17 ? 0 : 4, 0.1 + 0.8 * rnd(k + 3)]);
+  [...coldSpins, ...midSpins, ...hotSpins].forEach(([t0, d]) => cue.mark('land', t0 + d));
+  const seqAngle = (wh, pr, list, t) => {
+    let ang = 0;
+    for (const [t0, d, i, u] of list) {
+      let tg = wh.angleFor(pr, i, u);
+      while (ang - tg < 540) tg -= 360;
+      if (t < t0) return [ang, -1];
+      if (t < t0 + d) return [lerp(ang, tg, easeOut(clamp((t - t0) / d))), -1];
+      ang = tg;
+    }
+    return [ang, 1];
+  };
+  const landedAt = (list, t) => list.reduce((m, s, k) => (t >= s[0] + s[1] ? k : m), -1);
+
+  return function update(t) {
+    const shrink = p(t, T.important - 0.2, 1.0, easeIO);
+    panels.forEach((pn, i) => {
+      const k = p(t, T.see + 0.2 + i * 0.25, 0.6, easeBack);
+      const x = [340, 960, 1580][i], y = lerp(560, 400, shrink);
+      move(pn.g, x, y, Math.max(0.01, k * lerp(1, 0.72, shrink)));
+      show(pn.g, clamp(k * 2));
+      // focus on the panel being talked about
+      const on = [[T.cold, T.middle], [T.middle, T.hot], [T.hot, T.important]][i];
+      const focus = vis(t, on[0] - 0.2, on[1] - 0.2, 0.4, 0.4);
+      const anyFocus = t > T.cold - 0.2 && t < T.important - 0.2;
+      set(pn.g, { opacity: clamp(k * 2) * (anyFocus ? lerp(0.45, 1, focus) : 1) });
+      set(pn.glow, { opacity: 0.18 * focus });
+      // chances for this panel
+      let pr = probs(TS[i]);
+      if (i === 2) pr = HOT_PR[0].map((v, j) => lerp(v, HOT_PR[1][j], p(t, T.at15 + 0.4, 2.0)));
+      const spins = [coldSpins, midSpins, hotSpins][i];
+      const [ang] = seqAngle(pn.wh, i === 2 ? HOT_PR[1] : pr, spins, t);
+      pn.wh.set(pr, ang);
+      const li = landedAt(spins, t);
+      const landedFresh = li >= 0 && t < spins[li][0] + spins[li][1] + (i === 2 ? 0.7 : 1.4);
+      const hi = landedFresh ? pn.wh.under(ang) : i === 2 ? (vis(t, T.remember, T.oneSpin, 0.3, 0.3) > 0.5 ? 4 : t > T.falls && t < T.crowd ? 0 : -1) : -1;
+      pn.wh.hilite(hi, hi >= 0 ? 1 : 0);
+      set(pn.wh.hub, { text: hi >= 0 ? fmtPct(pr[hi]) : '' });
+      // stats line
+      const st = i === 0 ? `mat ${fmtPct(pr[0])}` : i === 1 ? `mat ${fmtPct(pr[0])} · sofa ${fmtPct(pr[1])}` : `mat ${fmtPct(pr[0])} · else ${fmtPct(pr[4])}`;
+      set(pn.stat, { text: st, fill: i === 2 && t > T.crowd ? C.orange : C.ink });
+      show(pn.stat, p(t, i === 0 ? T.zero : i === 1 ? T.variety : T.remember, 0.5));
+      // writing
+      if (i === 0) pn.tp.text(t < T.matWins ? 'The cat sat on the' : COLD_TX, t < T.matWins ? 1 : p(t, T.matWins + 0.2, T.loop + 1.6 - T.matWins, x => x), 26);
+      if (i === 1) {
+        if (t < T.sofaQ + 0.6) pn.tp.text(t < T.sometimes + 0.6 ? 'The cat sat on the' : MID_TX[0], t < T.sometimes + 0.6 ? 1 : p(t, T.sometimes + 0.6, 1.6, x => x), 26);
+        else pn.tp.text(MID_TX[1], lerp(18 / MID_TX[1].length, 1, p(t, T.line + 0.9, T.lineEnd - T.line - 0.7, x => x)), 26);
+      }
+      if (i === 2) pn.tp.text(t < T.oneSpin ? 'The cat sat on the' : HOT_TX, t < T.oneSpin ? 1 : lerp(18 / HOT_TX.length, 1, p(t, T.oneSpin, 6.2, x => x)), 26);
+      set(pn.tp.frame, { stroke: i === 2 ? mix('#35546a', C.orange, p(t, T.nonsense, 0.6)) : '#35546a' });
+      if (i === 2) pn.tp.lines.forEach((ln, j) => set(ln, { fill: j > 0 && t > T.oneSpin ? mix(C.ink, C.orange, 0.6) : C.ink }));
+      const lk = i === 0 ? p(t, T.loop, 0.4, easeBack) : 0;
+      move(pn.loopTag.g, 120, 18, Math.max(0.01, lk)); show(pn.loopTag.g, clamp(lk * 2) * (1 - shrink));
+    });
+    const ks = vis(t, T.same, T.cold - 0.3, 0.5, 0.4);
+    move(startTag.g, 960, 1020, Math.max(0.01, p(t, T.same, 0.5, easeBack))); show(startTag.g, ks);
+
+    // closing
+    const pT = p(t, T.important + 0.6, 0.5);
+    show(TAGS, pT);
+    if (pT > 0) {
+      const noAt = [T.knowledge + 0.5, T.creative, T.accurate, T.better];
+      noTags.forEach((tg, i) => {
+        const k = p(t, noAt[i] - 0.1, 0.4, easeBack);
+        move(tg.g, 960 + (i - 1.5) * 370, 830, Math.max(0.01, k)); show(tg.g, clamp(k * 2));
+        draw(tg.x, p(t, noAt[i] + 0.5, 0.4));
+      });
+      const yesAt = [T.variety2, T.reshapes];
+      yesTags.forEach((tg, i) => {
+        const k = p(t, yesAt[i], 0.4, easeBack);
+        move(tg.g, 960 + (i - 0.5) * 480, 935, Math.max(0.01, k)); show(tg.g, clamp(k * 2));
+      });
+      show(ruleTx, p(t, T.scores, 0.5));
+    }
+  };
+}

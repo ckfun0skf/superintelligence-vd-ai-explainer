@@ -12,6 +12,7 @@ export default defineConfig({
         transformerAttention: resolve(process.cwd(), 'series/transformer-attention/index.html'),
         neuralNetworks: resolve(process.cwd(), 'series/neural-networks/index.html'),
         llmDeepDive: resolve(process.cwd(), 'series/llm-deep-dive/index.html'),
+        temperatureSampling: resolve(process.cwd(), 'series/temperature-and-sampling/index.html'),
       },
     },
   },
