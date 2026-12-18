@@ -96,6 +96,30 @@ export function createS3(root, cue) {
   el('circle', { cy: 50, r: 22, fill: C.orange }, thermo);
   const merc = rect(thermo, -6, 0, 12, 50, { r: 6, fill: C.orange, stroke: 'none' });
 
+  // ---------- the ×2.7 ladder: each +1 point of score = 2.7 copies of the previous size ----------
+  const LAD = g(root);
+  const LX = i => 1222 + i * 106, LW = 66, LH = 300;
+  const LV = ['1', '2.7', '7.4', '20', '55', '148'];
+  const ladAxis = el('line', { x1: 1170, y1: ZERO, x2: 1780, y2: ZERO, stroke: '#4b6578', 'stroke-width': 3 }, LAD);
+  const ladCap = txt(LAD, 1772, ZERO + 36, 'score', { size: 22, weight: 700, fill: C.dim, anchor: 'start' });
+  const lad = [0, 1, 2, 3, 4, 5].map(i => {
+    const col = mix('#fdba74', '#f97316', i / 5);
+    const bar = rect(LAD, LX(i) - LW / 2, ZERO, LW, 0, { r: 6, fill: col, stroke: 'none' });
+    const copies = [0, 1, 2].map(() => rect(LAD, LX(i) - LW / 2, ZERO, LW, 0, { r: 6, fill: 'none', stroke: '#fde68a', sw: 3, attrs: { 'stroke-dasharray': '6 5' } }));
+    const val = txt(LAD, LX(i), ZERO, LV[i], { size: 26, weight: 800, fill: C.ink, mono: true });
+    const tick = txt(LAD, LX(i), ZERO + 36, String(i), { size: 26, weight: 800, fill: C.orange, mono: true });
+    return { bar, copies, val, tick };
+  });
+  const hops = [1, 2, 3, 4, 5].map(j => {
+    const gg = g(LAD);
+    const arc = el('path', { d: `M ${LX(j - 1)} ${ZERO + 62} Q ${(LX(j - 1) + LX(j)) / 2} ${ZERO + 100} ${LX(j)} ${ZERO + 62}`, fill: 'none', stroke: C.orange, 'stroke-width': 4, 'stroke-linecap': 'round' }, gg);
+    const lab = txt(gg, (LX(j - 1) + LX(j)) / 2, ZERO + 112, '+1', { size: 22, weight: 800, fill: C.orange, mono: true });
+    const mul = pill(LAD, '×2.7', { size: 26, color: C.amber, weight: 800, mono: true });
+    return { gg, arc, lab, mul };
+  });
+  const ladTitle = txt(LAD, 1475, ZERO + 165, 'score +1  →  size ×2.7', { size: 32, weight: 800, fill: C.amber });
+  const gapTag = pill(root, '+1.1 points → ×3 size', { size: 26, color: C.amber, weight: 800 });
+
   return function update(t) {
     // ---------- header: network → decoding step ----------
     const pH = vis(t, 0, T.second + 0.2, 0.5, 0.6);
@@ -123,7 +147,7 @@ export function createS3(root, cue) {
     const pB = vis(t, T.takes - 0.6, T.result + 0.6, 0.6, 0.5);
     show(B, pB);
     if (pB > 0) {
-      const grow = p(t, T.grows - 0.2, 2.4, easeIO);           // score height → exp height
+      const grow = p(t, T.small - 0.1, 1.8, easeIO);           // score height → exp height (after the ladder)
       const pos = p(t, T.positive - 0.3, 1.2, easeIO);          // crowd flips to tiny positive
       const pour = p(t, T.added - 0.2, 1.4, easeIO);            // bars fly into the strip
       bars.forEach((b, i) => {
@@ -136,21 +160,64 @@ export function createS3(root, cue) {
         set(b.val, { y: -h - 28, text: grow < 0.5 ? TOP[i].s.toFixed(1) : String(Math.round(Math.exp(TOP[i].s))) });
         show(b.val, 1 - pour); set(b.lab, { y: 40 }); show(b.lab, 1 - pour);
       });
+      const crowdOn = 1 - vis(t, T.first - 0.2, T.small + 0.3, 0.4, 0.5);
       crowdBars.forEach(c => {
         const neg = -c.s * SC * p(t, T.takes - 0.4, 1.2);
         const h = lerp(neg, -3, pos);
-        set(c.el, { y: h >= 0 ? ZERO : ZERO + h, height: Math.abs(h), opacity: 1 - pour });
+        set(c.el, { y: h >= 0 ? ZERO : ZERO + h, height: Math.abs(h), opacity: (1 - pour) * crowdOn });
       });
       draw(axis, p(t, T.takes - 0.4, 0.6)); set(axis, { opacity: 1 - pour });
-      show(crowdLab, p(t, T.takes, 0.5) * (1 - pour));
+      show(crowdLab, p(t, T.takes, 0.5) * (1 - pour) * crowdOn);
     }
-    const pI = vis(t, T.extra - 0.3, T.second, 0.5, 0.5);
+    const pI = 0;
     show(INS, pI);
     if (pI > 0) {
       draw(curve, p(t, T.extra - 0.2, 1.0)); show(d1, p(t, T.extra + 0.6, 0.3)); show(d2, p(t, T.times - 0.4, 0.3));
       show(insLab1, p(t, T.extra + 0.8, 0.3)); show(insBr, p(t, T.extra + 0.8, 0.3));
       move(insLab2, -40, -90, 1 + 0.25 * vis(t, T.times, T.times + 1, 0.2, 0.4)); show(insLab2, p(t, T.times, 0.3, easeBack));
     }
+
+    // ---------- the ×2.7 ladder ----------
+    const pLd = vis(t, T.first, T.small + 0.3, 0.5, 0.5);
+    show(LAD, pLd);
+    if (pLd > 0) {
+      const H0 = T.extra - 0.3, HS = Math.max(0.7, (T.small - 0.4 - H0) / 5);
+      const hopAt = j => H0 + (j - 1) * HS;
+      // the view zooms out by 2.7 at each hop, so the newest bar always fills the frame
+      const zs = [1, 2, 3, 4, 5].reduce((acc, j) => acc + p(t, hopAt(j), 0.3, easeIO), 0);
+      const unit = LH / Math.exp(zs);
+      draw(ladAxis, p(t, T.first, 0.5)); show(ladCap, p(t, T.first + 0.2, 0.4));
+      lad.forEach((L, i) => {
+        const born = i === 0 ? T.first + 0.4 : hopAt(i) + 0.3;
+        const fuse = i === 0 ? p(t, born, 0.4, easeOut) : p(t, born + 0.45, 0.2);
+        const h = Math.exp(i) * unit;
+        set(L.bar, { y: ZERO - h * fuse, height: h * fuse });
+        // the copies: the previous bar, stacked 2.7 times
+        const ph = i ? Math.exp(i - 1) * unit : 0;
+        L.copies.forEach((c, k) => {
+          const portion = k < 2 ? 1 : Math.E - 2;
+          const kc = i ? p(t, born + k * 0.12, 0.15) : 0;
+          // each copy drops onto the stack: copies 1 and 2 are full, the third is 0.7 of one
+          set(c, { y: ZERO - ph * (k + portion * kc), height: ph * portion * kc, opacity: kc * (1 - fuse) });
+        });
+        const vk = p(t, born + (i ? 0.45 : 0.3), 0.3);
+        set(L.val, { y: ZERO - Math.max(h, 0) - 14, opacity: vk * (h > 6 || i === 0 ? 1 : 0.55) });
+        show(L.tick, p(t, born - 0.2, 0.3));
+      });
+      hops.forEach((hp, k) => {
+        const j = k + 1, t0 = hopAt(j);
+        draw(hp.arc, p(t, t0 - 0.1, 0.35, easeOut)); show(hp.lab, p(t, t0, 0.25));
+        const km = vis(t, t0 + 0.35, t0 + 1.4, 0.15, 0.3), sc = p(t, t0 + 0.35, 0.35, easeBack);
+        move(hp.mul.g, LX(j), ZERO - LH - 50, Math.max(0.01, sc * (1 + 0.25 * vis(t, T.times, T.times + 0.9, 0.2, 0.4))));
+        show(hp.mul.g, km);
+      });
+      const tk = p(t, T.times - 0.2, 0.5, easeBack);
+      show(ladTitle, clamp(tk * 2));
+      set(ladTitle, { transform: `translate(1475 ${ZERO + 165}) scale(${Math.max(0.01, tk * (1 + 0.06 * vis(t, T.times, T.times + 1, 0.2, 0.4)))}) translate(-1475 ${-(ZERO + 165)})` });
+    }
+    // small score gap → big size gap
+    const kg = p(t, T.big - 0.3, 0.45, easeBack);
+    move(gapTag.g, 800, 470, Math.max(0.01, kg)); show(gapTag.g, clamp(kg * 2) * (1 - p(t, T.second - 0.3, 0.4)));
     move(posTag.g, 1460, 790); show(posTag.g, vis(t, T.positive, T.second, 0.4, 0.4));
 
     // ---------- the strip ----------
