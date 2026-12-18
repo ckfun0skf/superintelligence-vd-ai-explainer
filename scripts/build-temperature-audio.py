@@ -22,13 +22,14 @@ from temperature_script_text import sections, ROOT  # noqa: E402
 from align_temperature import align  # noqa: E402
 
 SRC = os.path.join(ROOT, 'public/series/temperature-and-sampling/audio/narration-v1.wav')
-OUT = os.path.join(ROOT, 'public/series/temperature-and-sampling/audio/film.mp3')
+OUT = os.environ.get('VOICE_OUT') or os.path.join(ROOT, 'public/series/temperature-and-sampling/audio/film.mp3')
 TIMING = os.path.join(ROOT, 'series/temperature-and-sampling/src/timing-data.js')
 CACHE = os.path.join(tempfile.gettempdir(), 'temperature-raw-align.json')
 FINAL_CACHE = os.path.join(tempfile.gettempdir(), 'temperature-film-align.json')
 SR = 24000
 
-SPEED = 0.93          # voice speed after stretching (1 = as rendered)
+SPEED = float(os.environ.get('VOICE_SPEED', 0.93))  # voice speed after stretching (1 = as rendered, no stretch)
+FORMANTS = os.environ.get('VOICE_FORMANTS', '1') == '1'
 LEAD_IN = 1.2         # silence before the first word
 TAIL = 3.0            # silence after the last word
 MIN_SENT = 0.85       # minimum pause after a sentence
@@ -51,8 +52,11 @@ def main():
         json.dump(words, open(CACHE, 'w'))
     raw = subprocess.check_output(['ffmpeg', '-loglevel', 'error', '-i', SRC, '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-'])
     a = np.frombuffer(raw, dtype=np.float32).copy()
-    st = pedalboard.time_stretch(a[None, :], SR, stretch_factor=SPEED, high_quality=True,
-                                 transient_mode='mixed', preserve_formants=True)[0]
+    if abs(SPEED - 1) < 1e-6:
+        st = a                                   # no stretch: the voice stays exactly as rendered
+    else:
+        st = pedalboard.time_stretch(a[None, :], SR, stretch_factor=SPEED, high_quality=True,
+                                     transient_mode='mixed', preserve_formants=FORMANTS)[0]
     k = len(st) / len(a)  # actual length ratio (≈ 1 / SPEED)
     for w in words:
         w['s'] *= k; w['e'] *= k
@@ -103,7 +107,10 @@ def main():
                           '-c:a', 'libmp3lame', '-b:a', '160k', '-ar', '44100', OUT], stdin=subprocess.PIPE)
     p.communicate(pcm.tobytes())
     print(f'raw {len(a) / SR:.1f} s -> {total:.1f} s ({total / 60:.1f} min), {len(words)} words, {len(words) / total * 60:.0f} wpm overall')
-    write_timing(total)
+    if os.environ.get('VOICE_TIMES'):
+        json.dump(new_times, open(os.environ['VOICE_TIMES'], 'w'))
+    if not os.environ.get('VOICE_OUT'):
+        write_timing(total)
 
 
 def write_timing(total=None):
