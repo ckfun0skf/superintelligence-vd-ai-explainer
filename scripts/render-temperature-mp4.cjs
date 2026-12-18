@@ -11,6 +11,7 @@
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
+const crypto = require('crypto');
 const { chromium } = require('playwright');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -27,9 +28,16 @@ const DURATION = Number(timing.match(/FILM_DURATION = ([\d.]+)/)[1]);
 const AUDIO = path.join(ROOT, 'public/series/temperature-and-sampling/audio/film-mix.mp3');
 const TOTAL = Number(arg('frames', 0)) || Math.ceil(DURATION * FPS); // --frames N: render only the first N (testing)
 
+// Segments are reused only when the film source, the audio mix and the segment range are unchanged:
+// the file name carries a short hash of all of them, so a retimed or edited film never picks up stale parts.
+const SRC = path.join(ROOT, 'series/temperature-and-sampling/src');
+const stamp = crypto.createHash('sha1');
+for (const f of fs.readdirSync(SRC).sort()) stamp.update(f).update(fs.readFileSync(path.join(SRC, f)));
+stamp.update(fs.readFileSync(AUDIO)).update(`${TOTAL}/${SEGMENTS}/${CRF}`);
+const KEY = stamp.digest('hex').slice(0, 10);
 fs.mkdirSync(WORK, { recursive: true });
 const per = Math.ceil(TOTAL / SEGMENTS);
-const segs = Array.from({ length: SEGMENTS }, (_, i) => ({ i, start: i * per, frames: Math.min(per, TOTAL - i * per), file: path.join(WORK, `seg${String(i).padStart(2, '0')}.mp4`) }))
+const segs = Array.from({ length: SEGMENTS }, (_, i) => ({ i, start: i * per, frames: Math.min(per, TOTAL - i * per), file: path.join(WORK, `seg${String(i).padStart(2, '0')}-${KEY}.mp4`) }))
   .filter(s => s.frames > 0);
 const done = new Map();
 const report = () => {
