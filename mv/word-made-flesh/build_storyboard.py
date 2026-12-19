@@ -79,14 +79,15 @@ TAIL = " Cinematic 35mm film look, soft film grain. No text, no logos, no dialog
 AI_CHAT_PARAMS = {
     "prompt": {"type": "text", "default": "Has there ever been a mind greater than ours?", "label": "Question"},
     "answer": {"type": "text", "default": "Not yet. We're racing to build a superintelligence.", "label": "Answer",
-               "description": "Empty = the assistant keeps thinking to the end"},
+               "description": "Empty = the assistant keeps thinking, then looks up"},
     "title": {"type": "text", "default": "New chat", "label": "Window title"},
-    "bg": {"type": "select", "default": "none", "options": ["none", "dark"], "label": "Background",
-           "description": "none = transparent, for a layer over a shot; dark = full-frame card"},
-    "typeStart": {"type": "number", "default": 0.3, "min": 0, "max": 20, "step": 0.05, "label": "Typing starts (s)"},
-    "typeEnd": {"type": "number", "default": 1.6, "min": 0, "max": 20, "step": 0.05, "label": "Typing ends (s)"},
-    "answerStart": {"type": "number", "default": 2.6, "min": 0, "max": 20, "step": 0.05, "label": "Answer starts (s)"},
-    "answerEnd": {"type": "number", "default": 3.7, "min": 0, "max": 20, "step": 0.05, "label": "Answer ends (s)"},
+    "bg": {"type": "select", "default": "dark", "options": ["dark", "none"], "label": "Background",
+           "description": "dark = full-frame card; none = transparent, for a layer over a shot"},
+    "buddy": {"type": "boolean", "default": True, "label": "Show the 3D buddy"},
+    "typeStart": {"type": "number", "default": 0.8, "min": 0, "max": 20, "step": 0.05, "label": "Typing starts (s)"},
+    "typeEnd": {"type": "number", "default": 3.5, "min": 0, "max": 20, "step": 0.05, "label": "Typing ends (s)"},
+    "answerStart": {"type": "number", "default": 4.8, "min": 0, "max": 20, "step": 0.05, "label": "Answer starts (s)"},
+    "answerEnd": {"type": "number", "default": 6.1, "min": 0, "max": 20, "step": 0.05, "label": "Answer ends (s)"},
 }
 
 
@@ -244,20 +245,31 @@ ASSETS = [
         "qa": ["One golden star centred in darkness", "Fades to black at the end", "Lower third stays dark and empty"],
     },
     {
-        "id": "ai-chat", "name": "AI chat window", "type": "html", "aspect": "16:9",
-        "prompt": "Canvas animation, 1920x1080, transparent background: a clean, unbranded AI chat window (dark glass "
-                  "panel with rounded corners, a soft blue glow, a small glowing orb as the assistant's avatar, the "
-                  "title in the header, an 'Ask anything' input pill with a round send button). The question "
-                  "types itself into the input with a blinking caret between typeStart and typeEnd, the send button "
-                  "presses, the question moves up as the user's bubble, the assistant shows a shimmering 'Thinking' "
-                  "label with pulsing dots, then streams the answer word by word between answerStart and answerEnd. "
-                  "An empty answer keeps it thinking to the end. bg 'none' draws a soft dark scrim for use over a "
-                  "video shot; bg 'dark' draws a full-frame dark blue background with soft bokeh lights. Inter font "
-                  "embedded, no logos of real AI products. Computed from time t and the params only.",
+        "id": "ai-chat", "name": "AI chat with buddy", "type": "html", "aspect": "16:9",
+        "prompt": "three.js + canvas animation, 1920x1080: a clean, unbranded AI chat window (dark glass panel with "
+                  "rounded corners and a soft blue glow, an 'Ask anything' input pill with a round send button) and, "
+                  "floating to its left, a cute original 3D AI buddy: a glossy white round robot with a dark visor "
+                  "face, big glowing cyan eyes, pink cheeks, glowing ear rings, two floating hands and a floppy Santa "
+                  "hat. The buddy waves hello, watches the question type itself into the input (a click-rhythm that "
+                  "the keyboard sound file matches), hops when it is sent, rests a hand on its chin while a "
+                  "shimmering 'Thinking' label shows, then nods with happy ^ ^ eyes as the answer streams in word by "
+                  "word. With an empty answer it keeps thinking and, in the last second, looks up in wonder with "
+                  "golden eyes. bg 'dark' is a full-frame dark blue card with soft Christmas bokeh; bg 'none' is a "
+                  "transparent overlay. Inter font embedded; no real AI product names or logos. Computed from time "
+                  "t and the params only.",
         "source": "generate",
         "params": AI_CHAT_PARAMS,
-        "qa": ["The question types itself, is sent and the assistant answers or keeps thinking",
+        "qa": ["The buddy waves, watches the typing, thinks with a hand on its chin and nods as it answers",
                "All text is sharp and readable on a phone", "No real AI product names or logos"],
+    },
+    {
+        "id": "keys", "name": "Keyboard typing (cold open)", "type": "audio",
+        "prompt": "Close, crisp mechanical keyboard typing for the cold open: one click per letter of the question "
+                  "in the exact rhythm of the ai-chat clip, heavier space bar, an Enter key, a soft 'sent' blip and "
+                  "a quiet chime when the answer starts. 7.4 s, made by make_keyboard_sfx.py "
+                  "(audio/c00-keys.wav).",
+        "source": "upload",
+        "qa": ["Each click lands on a typed letter", "Enter sounds as the question is sent"],
     },
     {
         "id": "song", "name": "Song · Word Made Flesh", "type": "audio",
@@ -353,7 +365,7 @@ def fade_text(lid, text, start, end, style, y, anim_in="blur-in"):
 
 
 # ---------------------------------------------------------------- Intro (0:00-0:14.8, instrumental)
-ai_shot("s00", "The race", "Intro hook: over the city aerial, an AI chat window asks 'Has there ever been a mind greater than ours?' and the AI answers 'Not yet. We're racing to build a superintelligence.'", 0,
+ai_shot("s00", "The race", "Intro: the song starts. Aerial over the Christmas city racing to build a superintelligence, the answer the AI just gave in the cold open.", 0,
         "Aerial night shot gliding slowly over a vast modern megacity on a snowy Christmas night: glass skyscrapers "
         "wrapped in strings of warm Christmas lights, thin rivers of glowing blue data light flowing between the "
         "towers, a huge data centre glowing cold blue at the edge of the city, snow falling past the camera. Cold blue "
@@ -361,11 +373,7 @@ ai_shot("s00", "The race", "Intro hook: over the city aerial, an AI chat window 
         "Slow aerial glide forward",
         ["Christmas lights on the towers and blue data streams between them", "Snow falls past the camera",
          "No readable signs, logos or text"],
-        refs=["city"],
-        layers=[{"id": "s00-chat", "type": "html", "asset": "ai-chat", "startSec": 0, "endSec": DUR["s00"],
-                 "box": {"x": 0, "y": 0, "width": 1, "height": 1}, "params": {}}],
-        effects=[{"preset": "fade-in", "params": {"length": 0.2}},
-                 {"preset": "blur", "params": {"amount": 0.25}, "applyTo": "main"}])
+        refs=["city"])
 
 ai_shot("s01", "Nebula", "Intro: back through time and space. Hook line, part 2.", 6,
         "A slow, steady forward push through a vast nebula of deep blue and violet gas filled with countless distant "
@@ -699,9 +707,24 @@ for _shot in SHOTS:
 assert sorted(sh["id"] for sh in SHOTS) == sorted(ORDER), "every shot needs a place in CUTS"
 SHOTS.sort(key=lambda sh: ORDER.index(sh["id"]))
 
+COLD_OPEN = 7.4
+SHOTS.insert(0, {
+    "id": "c00", "title": "Cold open: the question", "render": "html", "clip": "ai-chat",
+    "description": "Before the song: the AI buddy and its chat window. 'Has there ever been a mind greater than ours?' "
+                   "is typed to the sound of a keyboard; the AI thinks, then answers 'Not yet. We're racing to build "
+                   "a superintelligence.' The song starts on the cut to s00.",
+    "durationSec": COLD_OPEN,
+    "params": {"prompt": "Has there ever been a mind greater than ours?",
+               "answer": "Not yet. We're racing to build a superintelligence.", "bg": "dark",
+               "typeStart": 0.8, "typeEnd": 3.5, "answerStart": 4.8, "answerEnd": 6.1},
+    "effects": [{"preset": "fade-in", "params": {"length": 0.05}}],
+    "qa": ["Each keyboard click lands on a typed letter", "The answer is fully readable before the cut",
+           "The buddy looks cute and alive, not stiff"],
+})
+
 # ---------------------------------------------------------------- connections and audio
 TRANS = {
-    ("s00", "s01"): ("crossfade", 1.0), ("s02", "s03"): ("dip-white", 0.8), ("s17", "s18"): ("crossfade", 0.8),
+    ("c00", "s00"): ("blur-dissolve", 0.8), ("s00", "s01"): ("crossfade", 1.0), ("s02", "s03"): ("dip-white", 0.8), ("s17", "s18"): ("crossfade", 0.8),
     ("s21b", "s23"): ("crossfade", 0.6), ("s23", "s23b"): ("crossfade", 0.6), ("s25", "s26"): ("dip-white", 0.6),
     ("s29", "s30"): ("crossfade", 0.8), ("s31", "s32"): ("crossfade", 1.0),
 }
@@ -709,7 +732,8 @@ connections = [{"from": a, "to": b, "kind": "cut", "transition": {"preset": p, "
                for (a, b), (p, d) in TRANS.items()]
 
 audio = [{"id": "song", "asset": "song", "kind": "music", "from": "s00", "to": "s32", "volume": 1,
-          "fadeInSec": 0, "fadeOutSec": 1, "link": False}]
+          "fadeInSec": 0, "fadeOutSec": 1, "link": False},
+         {"id": "keys", "asset": "keys", "kind": "sfx", "from": "c00", "atSec": 0, "volume": 1}]
 
 shadow = {"color": "#000000", "blur": 0.35, "x": 0, "y": 0.04}
 doc = {
@@ -723,7 +747,8 @@ doc = {
         "synopsis": "Timed to the final song (" + str(END) + " s, " + str(timing["tempoBpm"]) + " BPM) and its "
                     "hand-checked lyric subtitles: instrumental intro 0.00s, "
                     + ", ".join(f"{name} {LYRICS[n][0]:.2f}s" for name, n in SECTION_LINES)
-                    + ". Each shot after the intro starts when its lyric line is first sung.",
+                    + ". Each shot after the intro starts when its lyric line is first sung. A "
+                    + str(COLD_OPEN) + " s cold open (c00: the AI chat with keyboard sounds) plays before the song.",
         "style": STYLE,
         "language": "en",
         "aspect": "16:9",

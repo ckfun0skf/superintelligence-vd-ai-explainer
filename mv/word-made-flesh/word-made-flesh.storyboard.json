@@ -4,7 +4,7 @@
   "meta": {
     "title": "Word Made Flesh",
     "logline": "The greatest Mind in the universe chose to become a small, vulnerable baby: a Christmas music video that contrasts a modern city racing to build superintelligence with a quiet stable in Bethlehem.",
-    "synopsis": "Timed to the final song (186.36 s, 71.8 BPM) and its hand-checked lyric subtitles: instrumental intro 0.00s, Verse 1 13.89s, Chorus 1 41.21s, Verse 2 67.83s, Chorus 2 94.71s, Bridge 121.84s, Final chorus 146.72s, Outro 173.67s. Each shot after the intro starts when its lyric line is first sung.",
+    "synopsis": "Timed to the final song (186.36 s, 71.8 BPM) and its hand-checked lyric subtitles: instrumental intro 0.00s, Verse 1 13.89s, Chorus 1 41.21s, Verse 2 67.83s, Chorus 2 94.71s, Bridge 121.84s, Final chorus 146.72s, Outro 173.67s. Each shot after the intro starts when its lyric line is first sung. A 7.4 s cold open (c00: the AI chat with keyboard sounds) plays before the song.",
     "style": "Cinematic live-action Christmas film look: 35mm anamorphic lens, shallow depth of field, soft film grain, slow and graceful camera moves. Two worlds: a modern city on a snowy Christmas night (cold blue and teal, warmed by red and gold Christmas lights and gently falling snow) and ancient Bethlehem at night (warm candle-gold and amber oil-lamp light against deep blue darkness). Reverent, tender, full of wonder. Faces mostly in silhouette, backlit or seen from behind; focus on hands, light and wide shots. No on-screen text, no logos, no dialogue.",
     "language": "en",
     "aspect": "16:9",
@@ -242,10 +242,10 @@
     },
     {
       "id": "ai-chat",
-      "name": "AI chat window",
+      "name": "AI chat with buddy",
       "type": "html",
       "aspect": "16:9",
-      "prompt": "Canvas animation, 1920x1080, transparent background: a clean, unbranded AI chat window (dark glass panel with rounded corners, a soft blue glow, a small glowing orb as the assistant's avatar, the title in the header, an 'Ask anything' input pill with a round send button). The question types itself into the input with a blinking caret between typeStart and typeEnd, the send button presses, the question moves up as the user's bubble, the assistant shows a shimmering 'Thinking' label with pulsing dots, then streams the answer word by word between answerStart and answerEnd. An empty answer keeps it thinking to the end. bg 'none' draws a soft dark scrim for use over a video shot; bg 'dark' draws a full-frame dark blue background with soft bokeh lights. Inter font embedded, no logos of real AI products. Computed from time t and the params only.",
+      "prompt": "three.js + canvas animation, 1920x1080: a clean, unbranded AI chat window (dark glass panel with rounded corners and a soft blue glow, an 'Ask anything' input pill with a round send button) and, floating to its left, a cute original 3D AI buddy: a glossy white round robot with a dark visor face, big glowing cyan eyes, pink cheeks, glowing ear rings, two floating hands and a floppy Santa hat. The buddy waves hello, watches the question type itself into the input (a click-rhythm that the keyboard sound file matches), hops when it is sent, rests a hand on its chin while a shimmering 'Thinking' label shows, then nods with happy ^ ^ eyes as the answer streams in word by word. With an empty answer it keeps thinking and, in the last second, looks up in wonder with golden eyes. bg 'dark' is a full-frame dark blue card with soft Christmas bokeh; bg 'none' is a transparent overlay. Inter font embedded; no real AI product names or logos. Computed from time t and the params only.",
       "source": "generate",
       "params": {
         "prompt": {
@@ -257,7 +257,7 @@
           "type": "text",
           "default": "Not yet. We're racing to build a superintelligence.",
           "label": "Answer",
-          "description": "Empty = the assistant keeps thinking to the end"
+          "description": "Empty = the assistant keeps thinking, then looks up"
         },
         "title": {
           "type": "text",
@@ -266,17 +266,22 @@
         },
         "bg": {
           "type": "select",
-          "default": "none",
+          "default": "dark",
           "options": [
-            "none",
-            "dark"
+            "dark",
+            "none"
           ],
           "label": "Background",
-          "description": "none = transparent, for a layer over a shot; dark = full-frame card"
+          "description": "dark = full-frame card; none = transparent, for a layer over a shot"
+        },
+        "buddy": {
+          "type": "boolean",
+          "default": true,
+          "label": "Show the 3D buddy"
         },
         "typeStart": {
           "type": "number",
-          "default": 0.3,
+          "default": 0.8,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -284,7 +289,7 @@
         },
         "typeEnd": {
           "type": "number",
-          "default": 1.6,
+          "default": 3.5,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -292,7 +297,7 @@
         },
         "answerStart": {
           "type": "number",
-          "default": 2.6,
+          "default": 4.8,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -300,7 +305,7 @@
         },
         "answerEnd": {
           "type": "number",
-          "default": 3.7,
+          "default": 6.1,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -308,9 +313,20 @@
         }
       },
       "qa": [
-        "The question types itself, is sent and the assistant answers or keeps thinking",
+        "The buddy waves, watches the typing, thinks with a hand on its chin and nods as it answers",
         "All text is sharp and readable on a phone",
         "No real AI product names or logos"
+      ]
+    },
+    {
+      "id": "keys",
+      "name": "Keyboard typing (cold open)",
+      "type": "audio",
+      "prompt": "Close, crisp mechanical keyboard typing for the cold open: one click per letter of the question in the exact rhythm of the ai-chat clip, heavier space bar, an Enter key, a soft 'sent' blip and a quiet chime when the answer starts. 7.4 s, made by make_keyboard_sfx.py (audio/c00-keys.wav).",
+      "source": "upload",
+      "qa": [
+        "Each click lands on a typed letter",
+        "Enter sounds as the question is sent"
       ]
     },
     {
@@ -1219,42 +1235,41 @@
   ],
   "shots": [
     {
-      "id": "s00",
-      "title": "The race",
-      "description": "Intro hook: over the city aerial, an AI chat window asks 'Has there ever been a mind greater than ours?' and the AI answers 'Not yet. We're racing to build a superintelligence.'",
-      "durationSec": 5.58,
-      "clip": "s00-clip",
-      "layers": [
-        {
-          "id": "s00-chat",
-          "type": "html",
-          "asset": "ai-chat",
-          "startSec": 0,
-          "endSec": 5.58,
-          "box": {
-            "x": 0,
-            "y": 0,
-            "width": 1,
-            "height": 1
-          },
-          "params": {}
-        }
-      ],
+      "id": "c00",
+      "title": "Cold open: the question",
+      "render": "html",
+      "clip": "ai-chat",
+      "description": "Before the song: the AI buddy and its chat window. 'Has there ever been a mind greater than ours?' is typed to the sound of a keyboard; the AI thinks, then answers 'Not yet. We're racing to build a superintelligence.' The song starts on the cut to s00.",
+      "durationSec": 7.4,
+      "params": {
+        "prompt": "Has there ever been a mind greater than ours?",
+        "answer": "Not yet. We're racing to build a superintelligence.",
+        "bg": "dark",
+        "typeStart": 0.8,
+        "typeEnd": 3.5,
+        "answerStart": 4.8,
+        "answerEnd": 6.1
+      },
       "effects": [
         {
           "preset": "fade-in",
           "params": {
-            "length": 0.2
+            "length": 0.05
           }
-        },
-        {
-          "preset": "blur",
-          "params": {
-            "amount": 0.25
-          },
-          "applyTo": "main"
         }
+      ],
+      "qa": [
+        "Each keyboard click lands on a typed letter",
+        "The answer is fully readable before the cut",
+        "The buddy looks cute and alive, not stiff"
       ]
+    },
+    {
+      "id": "s00",
+      "title": "The race",
+      "description": "Intro: the song starts. Aerial over the Christmas city racing to build a superintelligence, the answer the AI just gave in the cold open.",
+      "durationSec": 5.58,
+      "clip": "s00-clip"
     },
     {
       "id": "s01",
@@ -1635,6 +1650,17 @@
   ],
   "connections": [
     {
+      "from": "c00",
+      "to": "s00",
+      "kind": "cut",
+      "transition": {
+        "preset": "blur-dissolve",
+        "params": {
+          "durationSec": 0.8
+        }
+      }
+    },
+    {
       "from": "s00",
       "to": "s01",
       "kind": "cut",
@@ -1734,6 +1760,14 @@
       "fadeInSec": 0,
       "fadeOutSec": 1,
       "link": false
+    },
+    {
+      "id": "keys",
+      "asset": "keys",
+      "kind": "sfx",
+      "from": "c00",
+      "atSec": 0,
+      "volume": 1
     }
   ]
 }

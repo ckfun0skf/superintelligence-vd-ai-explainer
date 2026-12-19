@@ -11,10 +11,13 @@
 
 - 第一次用：喺 Dionysus 揀 **Storyboard → Import JSON**。佢會按次序列出要生成嘅參考圖、關鍵幀同鏡頭，每個 prompt 都可以直接 copy。
 - 已經 import 過：再 import 一次，揀 **Apply changes**。所有 id 都冇改，所以已經上載嘅版本、揀咗嘅版本同剪裁都會保留。**唔好撳 Replace instead…**，佢會清走晒。
-- 有 3 段唔使用 Flow credit，係 `clips/` 入面嘅 HTML clip，喺 Dionysus 上載做嗰個 asset 嘅新版本就得：
+- 有 4 個鏡頭唔使用 Flow credit，用 `clips/` 入面嘅 HTML clip，喺 Dionysus 上載做嗰個 asset 嘅新版本就得：
   - `neural-tree.html`：s14，用 three.js 做嘅神經網絡聖誕樹。
   - `star-card.html`：s32，最後嗰粒星。
-  - `ai-chat.html`：一個 AI 對話框，用兩次。s00 疊喺城市航拍上面，問 *Has there ever been a mind greater than ours?*，AI 答 *Not yet. We're racing to build a superintelligence.*；s23 用全黑背景，問 *Who could have predicted…?*，AI 一直諗，答唔到。問題同答案係 params，可以喺 Dionysus 直接改。
+  - `ai-chat.html`：AI 對話框，加一隻原創 3D AI 公仔（白色圓形機械人，戴聖誕帽）。用兩次：
+    - c00 cold open，喺首歌開始之前，配 `audio/c00-keys.wav` 鍵盤聲。問 *Has there ever been a mind greater than ours?*，AI 答 *Not yet. We're racing to build a superintelligence.*，然後轉去 s00 先開始播歌。
+    - s23 橋段，問 *Who could have predicted…?*，AI 答唔到，最後抬頭望。
+    - 問題、答案同時間都係 params，可以喺 Dionysus 直接改。改咗 c00 嘅問題或者時間，要用 `make_keyboard_sfx.py` 重新整鍵盤聲，等啲聲對返啲字。
 - 首歌每段嘅開始時間同拍子記錄喺 `song-timing.json`。想改分鏡就改 `build_storyboard.py`，再行 `python3 build_storyboard.py song-timing.json lyrics.srt word-made-flesh.storyboard.json` 重新生成。
 
 ---
