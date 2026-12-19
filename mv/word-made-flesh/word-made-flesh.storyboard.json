@@ -4,7 +4,7 @@
   "meta": {
     "title": "Word Made Flesh",
     "logline": "The greatest Mind in the universe chose to become a small, vulnerable baby: a Christmas music video that contrasts a modern city racing to build superintelligence with a quiet stable in Bethlehem.",
-    "synopsis": "Timed to the final song (186.36 s, 71.8 BPM) and its hand-checked lyric subtitles: instrumental intro 0.00s, Verse 1 13.89s, Chorus 1 41.21s, Verse 2 67.83s, Chorus 2 94.71s, Bridge 121.84s, Final chorus 146.72s, Outro 173.67s. Each shot after the intro starts when its lyric line is first sung. A 7.4 s cold open (c00: the AI chat with keyboard sounds) plays before the song.",
+    "synopsis": "Timed to the final song (186.36 s, 71.8 BPM) and its hand-checked lyric subtitles: instrumental intro 0.00s, Verse 1 13.89s, Chorus 1 41.21s, Verse 2 67.83s, Chorus 2 94.71s, Bridge 121.84s, Final chorus 146.72s, Outro 173.67s. Each shot after the intro starts when its lyric line is first sung. A 9.8 s cold open (c00: a computer starts, the AI app opens and the question is typed) plays before the song.",
     "style": "Cinematic live-action Christmas film look: 35mm anamorphic lens, shallow depth of field, soft film grain, slow and graceful camera moves. Two worlds: a modern city on a snowy Christmas night (cold blue and teal, warmed by red and gold Christmas lights and gently falling snow) and ancient Bethlehem at night (warm candle-gold and amber oil-lamp light against deep blue darkness). Reverent, tender, full of wonder. Faces mostly in silhouette, backlit or seen from behind; focus on hands, light and wide shots. No on-screen text, no logos, no dialogue.",
     "language": "en",
     "aspect": "16:9",
@@ -245,7 +245,7 @@
       "name": "AI chat with buddy",
       "type": "html",
       "aspect": "16:9",
-      "prompt": "three.js + canvas animation, 1920x1080: a clean, unbranded AI chat window (dark glass panel with rounded corners and a soft blue glow, an 'Ask anything' input pill with a round send button) and, floating to its left, a cute original 3D AI buddy: a glossy white round robot with a dark visor face, big glowing cyan eyes, pink cheeks, glowing ear rings, two floating hands and a floppy Santa hat. The buddy waves hello, watches the question type itself into the input (a click-rhythm that the keyboard sound file matches), hops when it is sent, rests a hand on its chin while a shimmering 'Thinking' label shows, then nods with happy ^ ^ eyes as the answer streams in word by word. With an empty answer it keeps thinking and, in the last second, looks up in wonder with golden eyes. bg 'dark' is a full-frame dark blue card with soft Christmas bokeh; bg 'none' is a transparent overlay. Inter font embedded; no real AI product names or logos. Computed from time t and the params only.",
+      "prompt": "three.js + canvas animation, 1920x1080. With intro 'boot' an unbranded computer starts first: black screen, a generic power symbol with a progress bar, then a desktop with falling snow, a menu bar clock at Dec 24, 11:58 PM and a dock of simple app icons; the cursor clicks the AI app (the buddy's face in a Santa hat) and its window zooms out of the dock icon. Then: a clean, unbranded AI chat window (dark glass panel with rounded corners and a soft blue glow, an 'Ask anything' input pill with a round send button) and, floating to its left, a cute original 3D AI buddy: a glossy white round robot with a dark visor face, big glowing cyan eyes, pink cheeks, glowing ear rings, two floating hands and a floppy Santa hat. The buddy waves hello, watches the question type itself into the input (a click-rhythm that the keyboard sound file matches), hops when it is sent, rests a hand on its chin while a shimmering 'Thinking' label shows, then nods with happy ^ ^ eyes as the answer streams in word by word. With an empty answer it keeps thinking and, in the last second, looks up in wonder with golden eyes. bg 'dark' is a full-frame dark blue card with soft Christmas bokeh; bg 'none' is a transparent overlay. Inter font embedded; no real AI product names or logos. Computed from time t and the params only.",
       "source": "generate",
       "params": {
         "prompt": {
@@ -279,9 +279,19 @@
           "default": true,
           "label": "Show the 3D buddy"
         },
+        "intro": {
+          "type": "select",
+          "default": "boot",
+          "options": [
+            "boot",
+            "none"
+          ],
+          "label": "Intro",
+          "description": "boot = the computer starts and the AI app is opened first (about 3 s); none = the chat is there from the start"
+        },
         "typeStart": {
           "type": "number",
-          "default": 0.8,
+          "default": 3.7,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -289,7 +299,7 @@
         },
         "typeEnd": {
           "type": "number",
-          "default": 3.5,
+          "default": 6.0,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -297,7 +307,7 @@
         },
         "answerStart": {
           "type": "number",
-          "default": 4.8,
+          "default": 7.3,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -305,7 +315,7 @@
         },
         "answerEnd": {
           "type": "number",
-          "default": 6.1,
+          "default": 8.6,
           "min": 0,
           "max": 20,
           "step": 0.05,
@@ -320,13 +330,13 @@
     },
     {
       "id": "keys",
-      "name": "Keyboard typing (cold open)",
+      "name": "Cold open sound (start-up, click, soft typing)",
       "type": "audio",
-      "prompt": "Close, crisp mechanical keyboard typing for the cold open: one click per letter of the question in the exact rhythm of the ai-chat clip, heavier space bar, an Enter key, a soft 'sent' blip and a quiet chime when the answer starts. 7.4 s, made by make_keyboard_sfx.py (audio/c00-keys.wav).",
+      "prompt": "Quiet, soft sound for the cold open, in sync with the ai-chat clip's boot intro: a power button, a warm start-up swell, a mouse click on the AI app, a soft app-open whoosh, a little 'bloop' when the buddy appears, then soft laptop-style typing (one tap per letter), Enter, a 'sent' blip and a quiet chime when the answer starts. 9.8 s, made by make_cold_open_sfx.py (audio/c00-cold-open.wav).",
       "source": "upload",
       "qa": [
-        "Each click lands on a typed letter",
-        "Enter sounds as the question is sent"
+        "Each tap lands on a typed letter",
+        "Soft and quiet, never harsh"
       ]
     },
     {
@@ -1239,16 +1249,17 @@
       "title": "Cold open: the question",
       "render": "html",
       "clip": "ai-chat",
-      "description": "Before the song: the AI buddy and its chat window. 'Has there ever been a mind greater than ours?' is typed to the sound of a keyboard; the AI thinks, then answers 'Not yet. We're racing to build a superintelligence.' The song starts on the cut to s00.",
-      "durationSec": 7.4,
+      "description": "Before the song: a computer is switched on, the desktop appears and the AI app is opened; the AI buddy pops out beside its chat window. 'Has there ever been a mind greater than ours?' is typed to soft keyboard taps; the AI thinks, then answers 'Not yet. We're racing to build a superintelligence.' The song starts on the cut to s00.",
+      "durationSec": 9.8,
       "params": {
         "prompt": "Has there ever been a mind greater than ours?",
         "answer": "Not yet. We're racing to build a superintelligence.",
         "bg": "dark",
-        "typeStart": 0.8,
-        "typeEnd": 3.5,
-        "answerStart": 4.8,
-        "answerEnd": 6.1
+        "intro": "boot",
+        "typeStart": 3.7,
+        "typeEnd": 6.0,
+        "answerStart": 7.3,
+        "answerEnd": 8.6
       },
       "effects": [
         {
@@ -1259,7 +1270,7 @@
         }
       ],
       "qa": [
-        "Each keyboard click lands on a typed letter",
+        "Power on, desktop, click on the AI app, then the chat",
         "The answer is fully readable before the cut",
         "The buddy looks cute and alive, not stiff"
       ]
@@ -1497,6 +1508,7 @@
         "prompt": "Who could have predicted…?",
         "answer": "",
         "bg": "dark",
+        "intro": "none",
         "typeStart": 0.2,
         "typeEnd": 1.5
       },

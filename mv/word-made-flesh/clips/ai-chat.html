@@ -2,8 +2,8 @@
 <html><head><script type="application/json" id="dionysus-clip">{
  "format": "dionysus.htmlclip/1",
  "name": "AI chat with buddy",
- "description": "A clean, unbranded AI chat window with a cute 3D AI buddy (a glossy white round robot with a dark visor face, glowing eyes and a Santa hat) floating beside it. The question types itself into the input box, is sent, the assistant thinks (the buddy rests its hand on its chin), then streams its answer word by word while the buddy nods. With an empty answer it keeps thinking and, in the last second, looks up in wonder. bg 'dark' is a full-frame card with soft Christmas bokeh; bg 'none' is a transparent overlay with a soft scrim. Used by the cold open c00 and the bridge shot s23. The keystrokes follow a fixed rhythm (see keyTimes) that the c00 keyboard sound file matches.",
- "durationSec": 7.4,
+ "description": "An unbranded computer starts up and an AI chat app is opened: with intro 'boot' the screen powers on (a generic power symbol and progress bar), the desktop appears (menu bar with the clock at Dec 24, 11:58 PM, a dock of simple app icons), the cursor clicks the AI app and its window zooms out of the dock icon. A cute 3D AI buddy (a glossy white round robot with a dark visor face, glowing eyes and a Santa hat) pops out beside the window and waves. The question types itself, is sent, the buddy thinks with a hand on its chin, then nods as the answer streams in. With an empty answer it keeps thinking and, in the last second, looks up in wonder. Used by the cold open c00 (boot) and the bridge shot s23 (no intro). The boot times and the keystroke rhythm are fixed (BOOT, keyTimes) and the c00 sound file matches them.",
+ "durationSec": 9.8,
  "width": 1920,
  "height": 1080,
  "aspect": "16:9",
@@ -15,10 +15,11 @@
   "title": { "type": "text", "default": "New chat", "label": "Window title" },
   "bg": { "type": "select", "default": "dark", "options": ["dark", "none"], "label": "Background", "description": "dark = full-frame card; none = transparent, for a layer over a shot" },
   "buddy": { "type": "boolean", "default": true, "label": "Show the 3D buddy" },
-  "typeStart": { "type": "number", "default": 0.8, "min": 0, "max": 20, "step": 0.05, "label": "Typing starts (s)" },
-  "typeEnd": { "type": "number", "default": 3.5, "min": 0, "max": 20, "step": 0.05, "label": "Typing ends (s)" },
-  "answerStart": { "type": "number", "default": 4.8, "min": 0, "max": 20, "step": 0.05, "label": "Answer starts (s)" },
-  "answerEnd": { "type": "number", "default": 6.1, "min": 0, "max": 20, "step": 0.05, "label": "Answer ends (s)" }
+  "intro": { "type": "select", "default": "boot", "options": ["boot", "none"], "label": "Intro", "description": "boot = the computer starts and the AI app is opened first (about 3 s); none = the chat is there from the start" },
+  "typeStart": { "type": "number", "default": 3.7, "min": 0, "max": 20, "step": 0.05, "label": "Typing starts (s)" },
+  "typeEnd": { "type": "number", "default": 6.0, "min": 0, "max": 20, "step": 0.05, "label": "Typing ends (s)" },
+  "answerStart": { "type": "number", "default": 7.3, "min": 0, "max": 20, "step": 0.05, "label": "Answer starts (s)" },
+  "answerEnd": { "type": "number", "default": 8.6, "min": 0, "max": 20, "step": 0.05, "label": "Answer ends (s)" }
  }
 }</script>
 <meta charset="utf-8">
@@ -55,8 +56,13 @@ function keyTimes(chars, ts, te) {
   return ws.map((wv) => { acc += wv; return ts + (acc / total) * (te - ts); });
 }
 
+// The boot intro: power on, boot screen, desktop, a click on the AI app, the app opens, the buddy appears.
+// make_cold_open_sfx.py places its sounds at these same times.
+const BOOT = { power: 0.3, screenOn: 0.45, logoOut: 1.65, desktop: 1.7, cursorFrom: 2.0, cursorTo: 2.6, click: 2.7, open: 2.8, buddy: 3.1 };
+
 let g = null;
 const bokeh = [];
+const snow = [];
 let B = null; // the 3D buddy
 
 function font(weight, px) { g.font = `${weight} ${px}px ${FONT}`; }
@@ -266,7 +272,7 @@ function buddyPose(t, T) {
   const blink = bp > 1.6 && bp < 1.76 ? Math.sin(Math.PI * (bp - 1.6) / 0.16) : 0;
   out.open = 1 - 0.95 * blink * (1 - clamp01(out.wide * 1.5));
   out.y = 0.045 * Math.sin(t * 2.2) + 0.22 * Math.sin(Math.PI * clamp01((t - T.send + 0.05) / 0.4));
-  out.scale = easeOutBack(t / 0.5);
+  out.scale = easeOutBack((t - T.buddyAt) / 0.5);
   if (out.wave > 0.01) { out.ox += 0.14 * Math.sin(t * 15) * out.wave; out.oy += 0.05 * Math.cos(t * 30) * out.wave; }
   out.ix += 0.05 * Math.sin(t * 2.6) * streaming;
   return out;
@@ -285,6 +291,128 @@ function renderBuddy(t, T) {
   return s;
 }
 
+// ---------------------------------------------------------------- the desktop around the app
+function drawIcon(i, x, y, S, col) {
+  g.save();
+  g.beginPath(); g.roundRect(x, y, S, S, S * 0.24);
+  if (i === 5) g.fillStyle = "#f2f5fc";
+  else { const gr = g.createLinearGradient(0, y, 0, y + S); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; }
+  g.fill();
+  const cx = x + S / 2, cy = y + S / 2, k = S / 68;
+  g.fillStyle = g.strokeStyle = "rgba(255,255,255,0.95)";
+  g.lineWidth = 3.2 * k; g.lineCap = "round"; g.lineJoin = "round";
+  if (i === 0) { // folder
+    g.beginPath(); g.roundRect(cx - 20 * k, cy - 12 * k, 40 * k, 28 * k, 4 * k); g.fill();
+    g.beginPath(); g.roundRect(cx - 20 * k, cy - 17 * k, 16 * k, 8 * k, 3 * k); g.fill();
+  } else if (i === 1) { // globe
+    g.beginPath(); g.arc(cx, cy, 18 * k, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.ellipse(cx, cy, 8 * k, 18 * k, 0, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(cx - 18 * k, cy); g.lineTo(cx + 18 * k, cy); g.stroke();
+  } else if (i === 2) { // notes
+    for (let j = 0; j < 3; j++) { g.beginPath(); g.moveTo(cx - 16 * k, cy - 11 * k + j * 11 * k); g.lineTo(cx + (j === 2 ? 4 : 16) * k, cy - 11 * k + j * 11 * k); g.stroke(); }
+  } else if (i === 3) { // music
+    g.beginPath(); g.ellipse(cx - 7 * k, cy + 11 * k, 7 * k, 5.5 * k, -0.4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(cx - 0.5 * k, cy + 10 * k); g.lineTo(cx - 0.5 * k, cy - 17 * k); g.quadraticCurveTo(cx + 10 * k, cy - 12 * k, cx + 13 * k, cy - 4 * k); g.stroke();
+  } else if (i === 4) { // photos
+    g.beginPath(); g.arc(cx + 9 * k, cy - 9 * k, 5 * k, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(cx - 19 * k, cy + 15 * k); g.lineTo(cx - 6 * k, cy - 4 * k); g.lineTo(cx + 3 * k, cy + 7 * k); g.lineTo(cx + 9 * k, cy + 1 * k); g.lineTo(cx + 19 * k, cy + 15 * k); g.closePath(); g.fill();
+  } else { // the AI app: the buddy's face in a Santa hat
+    g.fillStyle = "#0e1426"; g.beginPath(); g.roundRect(cx - 24 * k, cy - 10 * k, 48 * k, 28 * k, 13 * k); g.fill();
+    g.fillStyle = "#7fe6ff"; g.shadowColor = "rgba(127,230,255,0.9)"; g.shadowBlur = 8 * k;
+    for (const sd of [-1, 1]) { g.beginPath(); g.roundRect(cx + sd * 10 * k - 3.5 * k, cy - 4 * k, 7 * k, 15 * k, 3.5 * k); g.fill(); }
+    g.shadowBlur = 0;
+    g.fillStyle = "#d62839"; g.beginPath(); g.moveTo(cx - 14 * k, cy - 15 * k); g.quadraticCurveTo(cx + 2 * k, cy - 32 * k, cx + 18 * k, cy - 24 * k); g.lineTo(cx + 12 * k, cy - 15 * k); g.closePath(); g.fill();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.roundRect(cx - 16 * k, cy - 17 * k, 30 * k, 6 * k, 3 * k); g.fill();
+    g.beginPath(); g.arc(cx + 18 * k, cy - 24 * k, 3.5 * k, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+}
+
+// Menu bar and dock; returns where the AI app's icon rests (the window zooms out of it).
+function drawDesktop(t, w, h, u) {
+  const a = seg(t, BOOT.desktop, BOOT.desktop + 0.4);
+  g.save(); g.globalAlpha = a;
+  g.fillStyle = "rgba(8,12,24,0.6)"; g.fillRect(0, 0, w, 54 * u);
+  g.fillStyle = "rgba(255,255,255,0.06)"; g.fillRect(0, 54 * u, w, 1 * u);
+  g.strokeStyle = "rgba(235,240,250,0.85)"; g.lineWidth = 2.4 * u;
+  g.beginPath(); g.arc(38 * u, 27 * u, 11 * u, 0, Math.PI * 2); g.stroke();
+  const clock = "Dec 24   11:58 PM";
+  font(500, 26 * u); g.textBaseline = "middle"; g.textAlign = "right"; g.fillStyle = "rgba(235,240,250,0.9)";
+  g.fillText(clock, w - 36 * u, 28 * u);
+  const bx = w - 36 * u - g.measureText(clock).width - 64 * u, by = 20 * u;
+  g.strokeStyle = "rgba(235,240,250,0.8)"; g.lineWidth = 1.8 * u;
+  g.beginPath(); g.roundRect(bx, by, 30 * u, 15 * u, 4 * u); g.stroke();
+  g.fillStyle = "rgba(235,240,250,0.8)"; g.fillRect(bx + 3 * u, by + 3 * u, 20 * u, 9 * u); g.fillRect(bx + 31 * u, by + 5 * u, 2.5 * u, 5 * u);
+  for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(bx - 26 * u, 35 * u, (5 + i * 6) * u, -Math.PI * 0.75, -Math.PI * 0.25); g.stroke(); }
+  g.textAlign = "left";
+  const N = 6, S = 90 * u, gap = 24 * u, pad = 18 * u;
+  const dw = N * S + (N - 1) * gap + pad * 2, dh = S + pad * 2;
+  const dx = (w - dw) / 2, dy = h - 20 * u - dh + (1 - a) * 30 * u;
+  g.beginPath(); g.roundRect(dx, dy, dw, dh, 32 * u);
+  g.fillStyle = "rgba(255,255,255,0.08)"; g.fill();
+  g.strokeStyle = "rgba(255,255,255,0.14)"; g.lineWidth = 1.2 * u; g.stroke();
+  const cols = [["#4f9bff", "#2a62d8"], ["#2fd0bd", "#138a8a"], ["#ffd866", "#e0a92a"], ["#ff7aa5", "#d6366e"], ["#a58bff", "#6a4de0"]];
+  let aiX = 0;
+  for (let i = 0; i < N; i++) {
+    const x = dx + pad + i * (S + gap);
+    let y = dy + pad;
+    if (i === N - 1) {
+      const k = t - BOOT.click;
+      if (k > 0 && k < 0.6) y -= 28 * u * Math.abs(Math.sin(Math.PI * k / 0.3)) * (1 - k / 0.6);
+      aiX = x + S / 2;
+    }
+    drawIcon(i, x, y, S, cols[i]);
+  }
+  if (t > BOOT.open) {
+    g.fillStyle = `rgba(235,240,250,${0.85 * seg(t, BOOT.open, BOOT.open + 0.2)})`;
+    g.beginPath(); g.arc(aiX, dy + dh - 7 * u, 3 * u, 0, Math.PI * 2); g.fill();
+  }
+  g.restore();
+  return { x: aiX, y: dy + pad + S / 2 };
+}
+
+function drawCursor(t, w, h, u, ai) {
+  const a = seg(t, BOOT.desktop + 0.15, BOOT.desktop + 0.35) * (1 - seg(t, BOOT.open + 0.15, BOOT.open + 0.45));
+  if (a <= 0) return;
+  const m = smooth((t - BOOT.cursorFrom) / (BOOT.cursorTo - BOOT.cursorFrom));
+  const x0 = w * 0.56, y0 = h * 0.46;
+  const x = x0 + (ai.x - x0) * m, y = y0 + (ai.y - y0) * m - Math.sin(m * Math.PI) * 40 * u;
+  const press = t > BOOT.click - 0.05 && t < BOOT.click + 0.09 ? 0.86 : 1;
+  const k = 1.35 * u * press;
+  g.save(); g.globalAlpha = a; g.translate(x, y); g.scale(k, k);
+  g.beginPath(); g.moveTo(0, 0); g.lineTo(0, 26); g.lineTo(6.5, 20); g.lineTo(11, 30.5); g.lineTo(15.5, 28.5); g.lineTo(11, 18.5); g.lineTo(19.5, 18.5); g.closePath();
+  g.shadowColor = "rgba(0,0,0,0.45)"; g.shadowBlur = 6; g.shadowOffsetY = 2;
+  g.fillStyle = "#ffffff"; g.fill();
+  g.shadowBlur = 0; g.shadowOffsetY = 0;
+  g.lineWidth = 1.4; g.strokeStyle = "#111111"; g.stroke();
+  g.restore();
+}
+
+// Black screen, then the backlight comes on with a generic power symbol and a progress bar.
+function drawBootScreen(t, w, h, u) {
+  const a = 1 - seg(t, BOOT.logoOut, BOOT.desktop + 0.35);
+  if (a <= 0) return;
+  g.save(); g.globalAlpha = a;
+  g.fillStyle = "#000000"; g.fillRect(0, 0, w, h);
+  const on = seg(t, BOOT.screenOn, BOOT.screenOn + 0.3);
+  if (on > 0) {
+    const bl = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.6);
+    bl.addColorStop(0, `rgba(16,26,48,${on})`); bl.addColorStop(1, `rgba(3,5,10,${on})`);
+    g.fillStyle = bl; g.fillRect(0, 0, w, h);
+    const cx = w / 2, cy = h / 2 - 20 * u;
+    g.globalAlpha = a * seg(t, BOOT.screenOn + 0.15, BOOT.screenOn + 0.45);
+    g.strokeStyle = "#d6e8ff"; g.lineWidth = 7 * u; g.lineCap = "round";
+    g.shadowColor = "rgba(120,180,255,0.9)"; g.shadowBlur = 30 * u;
+    g.beginPath(); g.arc(cx, cy, 46 * u, -Math.PI / 2 + 0.7, -Math.PI / 2 - 0.7 + Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(cx, cy - 60 * u); g.lineTo(cx, cy - 12 * u); g.stroke();
+    g.shadowBlur = 0;
+    const pr = smooth((t - BOOT.screenOn - 0.35) / (BOOT.logoOut - 0.15 - BOOT.screenOn - 0.35));
+    g.fillStyle = "rgba(255,255,255,0.14)"; g.beginPath(); g.roundRect(cx - 130 * u, cy + 110 * u, 260 * u, 6 * u, 3 * u); g.fill();
+    g.fillStyle = "#d6e8ff"; g.beginPath(); g.roundRect(cx - 130 * u, cy + 110 * u, Math.max(6 * u, 260 * u * pr), 6 * u, 3 * u); g.fill();
+  }
+  g.restore();
+}
+
 dionysus.clip({
   async init(ctx) {
     ctx.canvas.width = ctx.width; ctx.canvas.height = ctx.height;
@@ -300,6 +428,9 @@ dionysus.clip({
     const R = rng(1225);
     for (let i = 0; i < 34; i++) {
       bokeh.push({ x: R(), y: R(), r: 0.02 + 0.05 * R(), a: 0.025 + 0.06 * R(), warm: R() < 0.35, sp: 0.004 + 0.01 * R(), ph: R() * 6.283 });
+    }
+    for (let i = 0; i < 110; i++) {
+      snow.push({ x: R(), y: R(), r: 1 + 2.6 * R() * R(), v: 0.025 + 0.05 * R(), a: 0.25 + 0.45 * R(), ph: R() * 6.283, sw: 0.004 + 0.01 * R() });
     }
     B = buildBuddy(Math.round(760 * ctx.height / 1080));
   },
@@ -317,7 +448,10 @@ dionysus.clip({
     const thinkAt = send + 0.25;
     const aStart = Math.max(thinkAt + 0.2, Number(p.answerStart));
     const aEnd = Math.max(aStart + 0.1, Number(p.answerEnd));
-    const appear = easeOut((t - 0.02) / 0.45);
+    const boot = p.intro === "boot";
+    const openAt = boot ? BOOT.open : 0;
+    const buddyAt = boot ? BOOT.buddy : 0;
+    const appear = easeOut((t - openAt - 0.02) / 0.45);
     g.clearRect(0, 0, w, h);
 
     // Background: a dark card with soft Christmas bokeh, or a scrim over the shot under it.
@@ -332,12 +466,19 @@ dionysus.clip({
         gr.addColorStop(0, `rgba(${c},${b.a})`); gr.addColorStop(0.7, `rgba(${c},${b.a * 0.6})`); gr.addColorStop(1, `rgba(${c},0)`);
         g.fillStyle = gr; g.fillRect(bx - br, by - br, br * 2, br * 2);
       }
+      for (const f of snow) {
+        const fy = ((f.y + f.v * t) % 1.06 - 0.03) * h, fx = (f.x + f.sw * Math.sin(t * 0.9 + f.ph)) * w;
+        g.fillStyle = `rgba(235,242,255,${f.a})`;
+        g.beginPath(); g.arc(fx, fy, f.r * u, 0, Math.PI * 2); g.fill();
+      }
     } else {
       const sc = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w * 0.62);
       sc.addColorStop(0, `rgba(2,5,12,${0.55 * appear})`);
       sc.addColorStop(1, `rgba(2,5,12,${0.3 * appear})`);
       g.fillStyle = sc; g.fillRect(0, 0, w, h);
     }
+
+    const aiIcon = boot ? drawDesktop(t, w, h, u) : null;
 
     // Layout: with the buddy, the window moves right to make room for it on the left.
     const pw = (showBuddy ? 1060 : 1120) * u, ph = 590 * u;
@@ -350,7 +491,7 @@ dionysus.clip({
     // A soft glow under the floating buddy
     let pose = null;
     if (showBuddy) {
-      pose = renderBuddy(t, { ts, te, send, thinkAt, aStart, aEnd, D: ctx.duration, answer: !!answer, hello: ts >= 0.5, prog: clamp01((t - ts) / (te - ts)) });
+      pose = renderBuddy(t, { ts, te, send, thinkAt, aStart, aEnd, D: ctx.duration, answer: !!answer, hello: ts >= buddyAt + 0.5, buddyAt, prog: clamp01((t - ts) / (te - ts)) });
       const k = clamp01(pose.scale) * (1 - 0.35 * pose.y / 0.27);
       g.save(); g.translate(mx, my + 245 * u); g.scale(1, 0.22);
       const gl = g.createRadialGradient(0, 0, 0, 0, 0, 230 * u);
@@ -359,8 +500,14 @@ dionysus.clip({
       g.restore();
     }
 
-    // Window
+    // Window (with the boot intro it zooms out of the dock icon)
     g.save();
+    if (boot) {
+      const z = easeOut((t - openAt) / 0.45);
+      const fx = px + pw / 2, fy = py + ph / 2;
+      const cx = aiIcon.x + (fx - aiIcon.x) * z, cy = aiIcon.y + (fy - aiIcon.y) * z, sc = 0.06 + 0.94 * z;
+      g.translate(cx, cy); g.scale(sc, sc); g.translate(-fx, -fy);
+    }
     g.globalAlpha = appear;
     g.shadowColor = "rgba(40,110,255,0.28)"; g.shadowBlur = 70 * u;
     rrect(px, py, pw, ph, 28 * u);
@@ -508,6 +655,10 @@ dionysus.clip({
     if (showBuddy) {
       const S = B.size;
       g.drawImage(B.off, mx - S / 2, my - S / 2, S, S);
+    }
+    if (boot) {
+      drawCursor(t, w, h, u, aiIcon);
+      drawBootScreen(t, w, h, u);
     }
   },
 });

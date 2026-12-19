@@ -15,9 +15,9 @@
   - `neural-tree.html`：s14，用 three.js 做嘅神經網絡聖誕樹。
   - `star-card.html`：s32，最後嗰粒星。
   - `ai-chat.html`：AI 對話框，加一隻原創 3D AI 公仔（白色圓形機械人，戴聖誕帽）。用兩次：
-    - c00 cold open，喺首歌開始之前，配 `audio/c00-keys.wav` 鍵盤聲。問 *Has there ever been a mind greater than ours?*，AI 答 *Not yet. We're racing to build a superintelligence.*，然後轉去 s00 先開始播歌。
+    - c00 cold open，喺首歌開始之前，配 `audio/c00-cold-open.wav`。先開機（電源掣、開機畫面、桌面），再撳 dock 入面嘅 AI app，個對話框打開，公仔先至彈出嚟。之後輕輕打字問 *Has there ever been a mind greater than ours?*，AI 答 *Not yet. We're racing to build a superintelligence.*，然後轉去 s00 先開始播歌。
     - s23 橋段，問 *Who could have predicted…?*，AI 答唔到，最後抬頭望。
-    - 問題、答案同時間都係 params，可以喺 Dionysus 直接改。改咗 c00 嘅問題或者時間，要用 `make_keyboard_sfx.py` 重新整鍵盤聲，等啲聲對返啲字。
+    - 問題、答案同時間都係 params，可以喺 Dionysus 直接改。改咗 c00 嘅問題或者時間，要用 `make_cold_open_sfx.py` 重新整聲，等啲聲對返啲字。
 - 首歌每段嘅開始時間同拍子記錄喺 `song-timing.json`。想改分鏡就改 `build_storyboard.py`，再行 `python3 build_storyboard.py song-timing.json lyrics.srt word-made-flesh.storyboard.json` 重新生成。
 
 ---

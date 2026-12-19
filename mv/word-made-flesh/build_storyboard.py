@@ -84,10 +84,12 @@ AI_CHAT_PARAMS = {
     "bg": {"type": "select", "default": "dark", "options": ["dark", "none"], "label": "Background",
            "description": "dark = full-frame card; none = transparent, for a layer over a shot"},
     "buddy": {"type": "boolean", "default": True, "label": "Show the 3D buddy"},
-    "typeStart": {"type": "number", "default": 0.8, "min": 0, "max": 20, "step": 0.05, "label": "Typing starts (s)"},
-    "typeEnd": {"type": "number", "default": 3.5, "min": 0, "max": 20, "step": 0.05, "label": "Typing ends (s)"},
-    "answerStart": {"type": "number", "default": 4.8, "min": 0, "max": 20, "step": 0.05, "label": "Answer starts (s)"},
-    "answerEnd": {"type": "number", "default": 6.1, "min": 0, "max": 20, "step": 0.05, "label": "Answer ends (s)"},
+    "intro": {"type": "select", "default": "boot", "options": ["boot", "none"], "label": "Intro",
+              "description": "boot = the computer starts and the AI app is opened first (about 3 s); none = the chat is there from the start"},
+    "typeStart": {"type": "number", "default": 3.7, "min": 0, "max": 20, "step": 0.05, "label": "Typing starts (s)"},
+    "typeEnd": {"type": "number", "default": 6.0, "min": 0, "max": 20, "step": 0.05, "label": "Typing ends (s)"},
+    "answerStart": {"type": "number", "default": 7.3, "min": 0, "max": 20, "step": 0.05, "label": "Answer starts (s)"},
+    "answerEnd": {"type": "number", "default": 8.6, "min": 0, "max": 20, "step": 0.05, "label": "Answer ends (s)"},
 }
 
 
@@ -246,7 +248,10 @@ ASSETS = [
     },
     {
         "id": "ai-chat", "name": "AI chat with buddy", "type": "html", "aspect": "16:9",
-        "prompt": "three.js + canvas animation, 1920x1080: a clean, unbranded AI chat window (dark glass panel with "
+        "prompt": "three.js + canvas animation, 1920x1080. With intro 'boot' an unbranded computer starts first: "
+                  "black screen, a generic power symbol with a progress bar, then a desktop with falling snow, a menu "
+                  "bar clock at Dec 24, 11:58 PM and a dock of simple app icons; the cursor clicks the AI app (the "
+                  "buddy's face in a Santa hat) and its window zooms out of the dock icon. Then: a clean, unbranded AI chat window (dark glass panel with "
                   "rounded corners and a soft blue glow, an 'Ask anything' input pill with a round send button) and, "
                   "floating to its left, a cute original 3D AI buddy: a glossy white round robot with a dark visor "
                   "face, big glowing cyan eyes, pink cheeks, glowing ear rings, two floating hands and a floppy Santa "
@@ -263,13 +268,13 @@ ASSETS = [
                "All text is sharp and readable on a phone", "No real AI product names or logos"],
     },
     {
-        "id": "keys", "name": "Keyboard typing (cold open)", "type": "audio",
-        "prompt": "Close, crisp mechanical keyboard typing for the cold open: one click per letter of the question "
-                  "in the exact rhythm of the ai-chat clip, heavier space bar, an Enter key, a soft 'sent' blip and "
-                  "a quiet chime when the answer starts. 7.4 s, made by make_keyboard_sfx.py "
-                  "(audio/c00-keys.wav).",
+        "id": "keys", "name": "Cold open sound (start-up, click, soft typing)", "type": "audio",
+        "prompt": "Quiet, soft sound for the cold open, in sync with the ai-chat clip's boot intro: a power button, a "
+                  "warm start-up swell, a mouse click on the AI app, a soft app-open whoosh, a little 'bloop' when "
+                  "the buddy appears, then soft laptop-style typing (one tap per letter), Enter, a 'sent' blip and a "
+                  "quiet chime when the answer starts. 9.8 s, made by make_cold_open_sfx.py (audio/c00-cold-open.wav).",
         "source": "upload",
-        "qa": ["Each click lands on a typed letter", "Enter sounds as the question is sent"],
+        "qa": ["Each tap lands on a typed letter", "Soft and quiet, never harsh"],
     },
     {
         "id": "song", "name": "Song · Word Made Flesh", "type": "audio",
@@ -600,7 +605,8 @@ SHOTS.append({
     "description": "Bridge: 'Who could have predicted'. The opening's AI chat window returns: the question is typed "
                    "and sent, and this time the AI can only keep thinking.",
     "durationSec": 0,
-    "params": {"prompt": "Who could have predicted…?", "answer": "", "bg": "dark", "typeStart": 0.2, "typeEnd": 1.5},
+    "params": {"prompt": "Who could have predicted…?", "answer": "", "bg": "dark", "intro": "none",
+               "typeStart": 0.2, "typeEnd": 1.5},
     "qa": ["The question types itself and is sent", "The AI keeps thinking with no answer", "Text fully readable"],
 })
 
@@ -707,18 +713,19 @@ for _shot in SHOTS:
 assert sorted(sh["id"] for sh in SHOTS) == sorted(ORDER), "every shot needs a place in CUTS"
 SHOTS.sort(key=lambda sh: ORDER.index(sh["id"]))
 
-COLD_OPEN = 7.4
+COLD_OPEN = 9.8
 SHOTS.insert(0, {
     "id": "c00", "title": "Cold open: the question", "render": "html", "clip": "ai-chat",
-    "description": "Before the song: the AI buddy and its chat window. 'Has there ever been a mind greater than ours?' "
-                   "is typed to the sound of a keyboard; the AI thinks, then answers 'Not yet. We're racing to build "
-                   "a superintelligence.' The song starts on the cut to s00.",
+    "description": "Before the song: a computer is switched on, the desktop appears and the AI app is opened; the "
+                   "AI buddy pops out beside its chat window. 'Has there ever been a mind greater than ours?' is typed "
+                   "to soft keyboard taps; the AI thinks, then answers 'Not yet. We're racing to build a "
+                   "superintelligence.' The song starts on the cut to s00.",
     "durationSec": COLD_OPEN,
     "params": {"prompt": "Has there ever been a mind greater than ours?",
-               "answer": "Not yet. We're racing to build a superintelligence.", "bg": "dark",
-               "typeStart": 0.8, "typeEnd": 3.5, "answerStart": 4.8, "answerEnd": 6.1},
+               "answer": "Not yet. We're racing to build a superintelligence.", "bg": "dark", "intro": "boot",
+               "typeStart": 3.7, "typeEnd": 6.0, "answerStart": 7.3, "answerEnd": 8.6},
     "effects": [{"preset": "fade-in", "params": {"length": 0.05}}],
-    "qa": ["Each keyboard click lands on a typed letter", "The answer is fully readable before the cut",
+    "qa": ["Power on, desktop, click on the AI app, then the chat", "The answer is fully readable before the cut",
            "The buddy looks cute and alive, not stiff"],
 })
 
@@ -748,7 +755,7 @@ doc = {
                     "hand-checked lyric subtitles: instrumental intro 0.00s, "
                     + ", ".join(f"{name} {LYRICS[n][0]:.2f}s" for name, n in SECTION_LINES)
                     + ". Each shot after the intro starts when its lyric line is first sung. A "
-                    + str(COLD_OPEN) + " s cold open (c00: the AI chat with keyboard sounds) plays before the song.",
+                    + str(COLD_OPEN) + " s cold open (c00: a computer starts, the AI app opens and the question is typed) plays before the song.",
         "style": STYLE,
         "language": "en",
         "aspect": "16:9",
