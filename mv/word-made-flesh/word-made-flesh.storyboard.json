@@ -1,0 +1,1493 @@
+{
+  "format": "dionysus.storyboard/1",
+  "schemaVersion": "3.1",
+  "meta": {
+    "title": "Word Made Flesh",
+    "logline": "The greatest Mind in the universe chose to become a small, vulnerable baby: a Christmas music video that contrasts a modern city racing to build superintelligence with a quiet stable in Bethlehem.",
+    "synopsis": "Planned against a 3:00 song: Intro 0:00, Verse 1 0:10, Chorus 1 0:40, Verse 2 1:08, Chorus 2 1:36, Bridge 2:02, Final chorus 2:22, Outro 2:50. Retime the shots to the final song.",
+    "style": "Cinematic live-action Christmas film look: 35mm anamorphic lens, shallow depth of field, soft film grain, slow and graceful camera moves. Two worlds: a modern city on a snowy Christmas night (cold blue and teal, warmed by red and gold Christmas lights and gently falling snow) and ancient Bethlehem at night (warm candle-gold and amber oil-lamp light against deep blue darkness). Reverent, tender, full of wonder. Faces mostly in silhouette, backlit or seen from behind; focus on hands, light and wide shots. No on-screen text, no logos, no dialogue.",
+    "language": "en",
+    "aspect": "16:9",
+    "textStyles": {
+      "mv-title": {
+        "font": "serif",
+        "size": 0.085,
+        "color": "#f3d9a4",
+        "align": "center",
+        "letterSpacing": 0.35,
+        "shadow": {
+          "color": "#000000",
+          "blur": 0.35,
+          "x": 0,
+          "y": 0.04
+        }
+      },
+      "mv-line": {
+        "font": "serif",
+        "size": 0.05,
+        "color": "#f5f1e8",
+        "align": "center",
+        "italic": true,
+        "lineHeight": 1.4,
+        "shadow": {
+          "color": "#000000",
+          "blur": 0.35,
+          "x": 0,
+          "y": 0.04
+        }
+      },
+      "mv-ref": {
+        "font": "serif",
+        "size": 0.032,
+        "color": "#d9c38f",
+        "align": "center",
+        "letterSpacing": 0.3,
+        "shadow": {
+          "color": "#000000",
+          "blur": 0.35,
+          "x": 0,
+          "y": 0.04
+        }
+      },
+      "mv-chat": {
+        "font": "mono",
+        "size": 0.05,
+        "color": "#e6fbff",
+        "align": "center",
+        "background": {
+          "color": "#0b1220",
+          "opacity": 0.85
+        }
+      }
+    }
+  },
+  "assets": [
+    {
+      "id": "style",
+      "name": "Style frame",
+      "type": "style",
+      "aspect": "16:9",
+      "prompt": "Cinematic style frame for a Christmas music video: a single warm golden light glowing in a vast cold blue night, deep teal shadows and candle-gold highlights, soft film grain, gentle bloom around the light, reverent and quiet mood, 35mm anamorphic film look, no people, no text.",
+      "source": "generate",
+      "qa": [
+        "Cold blue night with one warm golden light",
+        "Film grain and soft bloom, no text or logos"
+      ]
+    },
+    {
+      "id": "mary",
+      "name": "Mary",
+      "type": "character",
+      "aspect": "16:9",
+      "prompt": "Character reference sheet (turnaround) of Mary, a young Middle Eastern woman in her late teens in first-century Judea: the same person full body from the front, three-quarter, side and back, plus a close-up of her face; olive skin, dark brown eyes, dark hair mostly covered by a soft faded-blue wool head covering, simple undyed cream wool robe with a rope belt, bare feet in leather sandals; gentle, tired but peaceful expression; neutral pose, even warm light, plain dark grey background, no text or labels, cinematic 35mm film realism.",
+      "source": "generate",
+      "qa": [
+        "Same face, head covering and robe in every view",
+        "Front, three-quarter, side and back views plus a face close-up",
+        "Faded-blue head covering and undyed cream robe",
+        "No text or labels"
+      ]
+    },
+    {
+      "id": "joseph",
+      "name": "Joseph",
+      "type": "character",
+      "aspect": "16:9",
+      "prompt": "Character reference sheet (turnaround) of Joseph, a Middle Eastern carpenter in his late twenties in first-century Judea: the same man full body from the front, three-quarter, side and back, plus a close-up of his face; short dark beard, dark curly hair, weathered hands, brown wool cloak over a plain beige tunic, leather sandals; calm protective expression; neutral pose, even warm light, plain dark grey background, no text or labels, cinematic 35mm film realism.",
+      "source": "generate",
+      "qa": [
+        "Same face, beard and brown cloak in every view",
+        "Front, three-quarter, side and back views plus a face close-up",
+        "No text or labels"
+      ]
+    },
+    {
+      "id": "baby",
+      "name": "Baby Jesus",
+      "type": "character",
+      "aspect": "16:9",
+      "prompt": "Reference sheet of a newborn baby boy wrapped snugly in plain off-white linen swaddling cloths: the same baby seen from above, from the side and three-quarter, plus close-ups of his sleeping face and his tiny hand; soft dark hair, peaceful expression; warm even light, plain dark grey background, no text or labels, cinematic 35mm film realism.",
+      "source": "generate",
+      "qa": [
+        "Same baby and plain linen swaddling in every view",
+        "Hands have the right number of fingers",
+        "No text or labels"
+      ]
+    },
+    {
+      "id": "shepherds",
+      "name": "Shepherds",
+      "type": "character",
+      "aspect": "16:9",
+      "prompt": "Character reference sheet of two shepherds of first-century Judea standing side by side, shown from the front, three-quarter and back, plus close-ups of both faces: an older man with a long grey beard, a rough brown wool cloak and a wooden staff, and a teenage boy with short black hair and a sheepskin vest over a grey tunic; neutral poses, even light, plain dark grey background, no text or labels, cinematic 35mm film realism.",
+      "source": "generate",
+      "qa": [
+        "Same two shepherds in every view",
+        "Grey-bearded man with staff and a teenage boy in a sheepskin vest",
+        "No text or labels"
+      ]
+    },
+    {
+      "id": "seeker",
+      "name": "The seeker",
+      "type": "character",
+      "aspect": "16:9",
+      "prompt": "Character reference sheet (turnaround) of a young adult in a modern city at Christmas: the same person full body from the front, three-quarter, side and back, plus a face close-up; East Asian, late twenties, short black hair, long charcoal wool coat, a bright red knitted scarf, dark jeans, black boots, holding a smartphone; neutral pose, even light, plain light grey background, no text or labels, cinematic 35mm film realism.",
+      "source": "generate",
+      "qa": [
+        "Same face, charcoal coat and red scarf in every view",
+        "Front, three-quarter, side and back views plus a face close-up",
+        "No text or labels"
+      ]
+    },
+    {
+      "id": "manger",
+      "name": "The manger",
+      "type": "prop",
+      "aspect": "16:9",
+      "prompt": "Prop reference sheet of a rough wooden manger (a feeding trough) from first-century Judea: the same manger from the front, three-quarter and side, plus a close-up of its worn wood grain; hand-hewn dark olive wood, filled with golden straw; warm even light, plain dark grey background, no text or labels, cinematic 35mm film realism.",
+      "source": "generate",
+      "qa": [
+        "Same manger in every view",
+        "Hand-hewn dark wood filled with golden straw",
+        "No text or labels"
+      ]
+    },
+    {
+      "id": "stable",
+      "name": "The stable (inside)",
+      "type": "location",
+      "aspect": "16:9",
+      "prompt": "Interior of a small rough-stone cave stable in ancient Bethlehem at night: a hand-hewn wooden manger filled with golden straw in the centre, two small clay oil lamps, a donkey and an ox resting in the shadows, straw on the floor, warm amber lamp light against deep blue darkness, empty of people, cinematic wide shot, 35mm film look, soft film grain, no text.",
+      "source": "generate",
+      "qa": [
+        "Stone cave stable with the wooden manger in the centre",
+        "Warm amber lamp light, deep blue shadows",
+        "No people, no text"
+      ]
+    },
+    {
+      "id": "bethlehem",
+      "name": "Bethlehem at night",
+      "type": "location",
+      "aspect": "16:9",
+      "prompt": "A small ancient stone village of Bethlehem on a dark hillside at night, flat-roofed houses with a few oil lamps glowing in their windows, a small stone stable at the edge of the village with warm light spilling from its doorway, olive trees, one brilliant golden star high in the deep blue sky; no snow; cinematic wide shot, 35mm film look, soft film grain, no people, no text.",
+      "source": "generate",
+      "qa": [
+        "Ancient stone village under one bright golden star",
+        "The stable glows at the edge of the village",
+        "No modern objects, no snow, no text"
+      ]
+    },
+    {
+      "id": "city",
+      "name": "Christmas city",
+      "type": "location",
+      "aspect": "16:9",
+      "prompt": "A vast modern megacity on a snowy Christmas night: glass skyscrapers glowing cold blue and teal and wrapped in strings of warm Christmas lights, construction cranes on the tallest towers, wreaths and garlands on shop fronts, snow gently falling, wet reflective streets with shoppers carrying gift bags, cinematic wide shot, 35mm film look, soft film grain, no readable signs or logos, no text.",
+      "source": "generate",
+      "qa": [
+        "Modern skyscrapers with Christmas lights and falling snow",
+        "Cold blue city with red and gold accents",
+        "No readable signs, logos or text"
+      ]
+    },
+    {
+      "id": "plaza",
+      "name": "Christmas plaza",
+      "type": "location",
+      "aspect": "16:9",
+      "prompt": "A snowy modern city plaza on Christmas night, surrounded by glass skyscrapers: a giant Christmas tree decorated with red and gold ornaments and warm lights stands in the centre, and the large star on its very top is UNLIT and dark; carol singers holding candles and shoppers with gift bags fill the plaza, many looking at their phones; snow falling, cold blue night with warm Christmas lights, cinematic wide shot from a low angle, 35mm film look, no readable signs or text.",
+      "source": "generate",
+      "qa": [
+        "Giant decorated Christmas tree with a dark, unlit star on top",
+        "Carol singers and shoppers in the snow",
+        "No readable signs or text"
+      ],
+      "states": [
+        {
+          "id": "star-lit",
+          "name": "Star lit",
+          "prompt": "References:\nImage 1 (Christmas plaza): the base image to edit: keep the plaza, the tree, the people and the framing exactly; change only the star and the light.\n\nThe same snowy Christmas plaza at night: the large star on top of the giant Christmas tree now blazes with brilliant warm golden light, its glow falling across the snow and the upturned faces of the carol singers and shoppers, who have lowered their phones and are looking up; cinematic 35mm film look, no text.",
+          "references": [
+            {
+              "asset": "plaza",
+              "role": "start-frame",
+              "note": "the same plaza and tree; only the star and the light change"
+            }
+          ],
+          "qa": [
+            "Same plaza, tree and framing as the base image",
+            "The star on the tree glows brilliant gold",
+            "People look up with phones lowered"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neural-tree",
+      "name": "Neural network Christmas tree",
+      "type": "html",
+      "aspect": "16:9",
+      "prompt": "Three.js animation, 5 seconds, 1920x1080, deep black-blue space background. A glowing neural network made of thin cyan-blue light lines and small bright nodes grows upward from the bottom centre; pulses of white-blue light race along the lines. As it grows, the nodes arrange themselves into the shape of a giant cone-shaped Christmas tree made of light (about 70% of the frame height by the end). The very top of the tree stays EMPTY and dark: a clear gap where a star should be. The camera slowly pulls back and orbits about 15 degrees, revealing the enormous scale. Soft bloom on the lines, a few drifting particles, cold blue and cyan palette with no warm colours. Majestic but a little cold. Everything is computed from time t so any frame can be rendered on its own. No text.",
+      "source": "generate",
+      "qa": [
+        "A blue neural network grows into a Christmas tree shape",
+        "The top of the tree is an empty gap with no star",
+        "Smooth motion over the whole 5 s, no text"
+      ]
+    },
+    {
+      "id": "star-card",
+      "name": "The last star",
+      "type": "html",
+      "aspect": "16:9",
+      "prompt": "Three.js or canvas animation, 5 seconds, 1920x1080: complete darkness with a single small golden star in the centre, softly glowing with a gentle bloom and a slow, subtle twinkle; a few very faint distant stars around it. Over the last 1.5 seconds the star slowly fades to black. Leave the lower third of the frame dark and empty for a line of text on top. Computed from time t only. No text.",
+      "source": "generate",
+      "qa": [
+        "One golden star centred in darkness",
+        "Fades to black at the end",
+        "Lower third stays dark and empty"
+      ]
+    },
+    {
+      "id": "song",
+      "name": "Song · Word Made Flesh",
+      "type": "audio",
+      "prompt": "The final mix of the song \"Word Made Flesh\" made in Google Flow Music (about 3 minutes).",
+      "source": "upload",
+      "qa": [
+        "It is the chosen final version of the song",
+        "Plays from the intro to the last piano note"
+      ]
+    },
+    {
+      "id": "s01-clip",
+      "name": "Clip · Nebula",
+      "type": "video",
+      "prompt": "References:\nNone: this clip is generated from the prompt alone.\nFraming: Slow forward push through space.\n\nA slow, steady forward push through a vast nebula of deep blue and violet gas filled with countless distant stars, the camera drifting gently deeper into space. Awe-filled and quiet, deep blue palette. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [],
+      "camera": "Slow forward push through space",
+      "qa": [
+        "Deep blue and violet nebula with many stars",
+        "Smooth, slow forward motion with no jumps",
+        "No planets with logos, spacecraft or text"
+      ]
+    },
+    {
+      "id": "s02-clip",
+      "name": "Clip · The star appears",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow drift toward the star.\n\nIn a dark starfield, one distant star slowly brightens into a brilliant warm golden point of light with soft rays while the camera keeps drifting toward it. Deep blue space with a single gold highlight. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "style",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow drift toward the star",
+      "qa": [
+        "One star clearly brightens into warm gold",
+        "Deep blue space around it",
+        "No text"
+      ]
+    },
+    {
+      "id": "s03-clip",
+      "name": "Clip · First light",
+      "type": "video",
+      "prompt": "References:\nNone: this clip is generated from the prompt alone.\nFraming: Extreme wide shot from space, very slow drift.\n\nTotal darkness, then a thin line of golden light slowly spreads across the horizon, revealing the curve of an ocean planet at the first dawn of creation. Majestic and slow, warm gold against deep blue. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [],
+      "camera": "Extreme wide shot from space, very slow drift",
+      "qa": [
+        "A line of golden light spreads across the planet's horizon",
+        "Slow and majestic, no cuts",
+        "No text"
+      ]
+    },
+    {
+      "id": "s04-clip",
+      "name": "Clip · The oceans",
+      "type": "video",
+      "prompt": "References:\nNone: this clip is generated from the prompt alone.\nFraming: Low angle just above the water, moving slowly forward.\n\nHuge ocean waves roll in slow motion under the first light of sunrise, sea spray glowing gold. Powerful yet peaceful, teal and gold palette. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [],
+      "camera": "Low angle just above the water, moving slowly forward",
+      "qa": [
+        "Slow-motion waves with golden spray",
+        "Camera just above the water",
+        "No boats, people or text"
+      ]
+    },
+    {
+      "id": "s05-clip",
+      "name": "Clip · Sunrise over Judea",
+      "type": "video",
+      "prompt": "References:\nNone: this clip is generated from the prompt alone.\nFraming: Static wide shot.\n\nTime-lapse of the sun rising over rolling desert hills of ancient Judea, long shadows racing across the land, a few olive trees in the foreground. Warm golden light. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [],
+      "camera": "Static wide shot",
+      "qa": [
+        "Sun rises over desert hills with olive trees",
+        "Shadows move across the land",
+        "No modern buildings or text"
+      ]
+    },
+    {
+      "id": "s06-clip",
+      "name": "Clip · Bethlehem at night",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Bethlehem at night): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow descending aerial shot.\n\nAerial night shot slowly descending toward the small ancient stone village of Bethlehem on a dark hillside, tiny oil lamps glowing in a few windows, the stone stable glowing at the edge of the village, one brilliant golden star shining in the deep blue sky above. Quiet and peaceful, no snow. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "bethlehem",
+          "role": "look"
+        },
+        {
+          "asset": "style",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow descending aerial shot",
+      "qa": [
+        "Ancient village under one bright golden star",
+        "The camera descends slowly",
+        "No modern objects, no snow"
+      ]
+    },
+    {
+      "id": "s07-clip",
+      "name": "Clip · The manger",
+      "type": "video",
+      "prompt": "References:\nImage 1 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nFraming: Close-up on the lamp, slow pan right to the manger.\n\nInside the rough-stone stable at night: close-up of a single clay oil lamp flame flickering, then the camera slowly pans right to reveal the hand-hewn wooden manger filled with golden straw. Warm amber light against deep blue shadows, shallow depth of field. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "stable",
+          "role": "look"
+        },
+        {
+          "asset": "manger",
+          "role": "detail"
+        }
+      ],
+      "camera": "Close-up on the lamp, slow pan right to the manger",
+      "qa": [
+        "Oil lamp flame in focus first",
+        "The manger matches the prop sheet",
+        "No people"
+      ]
+    },
+    {
+      "id": "s08-clip",
+      "name": "Clip · The tiny hand",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Keyframe · The tiny hand): START FRAME: the clip opens on exactly this image.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (The manger): reference only, not a frame: materials, colours and objects only.\nFraming: Extreme close-up, very slow push-in.\n\nThe newborn's tiny hand slowly opens and closes, resting on plain off-white linen swaddling cloths in the straw-filled wooden manger, soft golden oil-lamp light. Tender and reverent, shallow depth of field. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "baby",
+          "role": "identity"
+        },
+        {
+          "asset": "manger",
+          "role": "detail"
+        }
+      ],
+      "camera": "Extreme close-up, very slow push-in",
+      "qa": [
+        "Tiny hand with five fingers, natural movement",
+        "Linen swaddling and straw visible",
+        "Warm golden light"
+      ],
+      "genDurationSec": 8,
+      "keyframe": {
+        "prompt": "References:\nImage 1 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\n\nExtreme close-up of a newborn's tiny open hand resting on plain off-white linen swaddling cloths in a straw-filled hand-hewn wooden manger, soft golden oil-lamp light from the left, deep shadows, shallow depth of field. Cinematic 35mm film still, soft film grain, no text.",
+        "references": [
+          {
+            "asset": "baby",
+            "role": "identity"
+          },
+          {
+            "asset": "manger",
+            "role": "detail"
+          }
+        ],
+        "qa": [
+          "The hand has five natural fingers",
+          "Linen and straw in soft focus"
+        ]
+      }
+    },
+    {
+      "id": "s09-clip",
+      "name": "Clip · Mother and child",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Keyframe · Mother and child): START FRAME: the clip opens on exactly this image.\nImage 2 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 4 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Medium shot, slow orbit to the right.\n\nMary, a young woman in a faded-blue head covering and an undyed cream robe, gently lifts the swaddled newborn close to her face. She is seen in silhouette, with warm candlelight behind her creating a golden rim light. Peaceful and intimate. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "mary",
+          "role": "identity"
+        },
+        {
+          "asset": "baby",
+          "role": "identity"
+        },
+        {
+          "asset": "stable",
+          "role": "look"
+        }
+      ],
+      "camera": "Medium shot, slow orbit to the right",
+      "qa": [
+        "Mary matches her sheet (blue head covering, cream robe)",
+        "Silhouette with a golden rim light",
+        "The baby is swaddled in plain linen"
+      ],
+      "genDurationSec": 8,
+      "keyframe": {
+        "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\n\nMary, a young Middle Eastern woman in a faded-blue head covering and an undyed cream wool robe, holds her swaddled newborn close to her face inside a stone stable, seen in near silhouette against the warm glow of an oil lamp behind her, golden rim light on her profile, deep blue shadows. Cinematic 35mm film still, soft film grain, no text.",
+        "references": [
+          {
+            "asset": "mary",
+            "role": "identity"
+          },
+          {
+            "asset": "baby",
+            "role": "identity"
+          },
+          {
+            "asset": "stable",
+            "role": "look"
+          }
+        ],
+        "qa": [
+          "Her head covering and robe match the sheet",
+          "Near silhouette with golden rim light"
+        ]
+      }
+    },
+    {
+      "id": "s10-clip",
+      "name": "Clip · Hand to her face",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nFraming: Close-up, very slow movement.\n\nIn soft focus, the newborn's tiny hand reaches up and gently touches his young mother's cheek in warm candlelight; her face is mostly in shadow, her faded-blue head covering catching the light. Tender. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "mary",
+          "role": "identity"
+        },
+        {
+          "asset": "baby",
+          "role": "identity"
+        }
+      ],
+      "camera": "Close-up, very slow movement",
+      "qa": [
+        "The baby's hand touches her cheek",
+        "Her face stays mostly in shadow",
+        "Hands look natural"
+      ]
+    },
+    {
+      "id": "s11-clip",
+      "name": "Clip · The quiet stable",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Bethlehem at night): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow pull-back and rise.\n\nExterior of the small stone stable at the edge of ancient Bethlehem at night, warm golden light spilling softly from its doorway onto the ground, one brilliant star high in the deep blue sky above. The camera slowly pulls back and rises, showing how small and quiet the stable is. No snow. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "bethlehem",
+          "role": "look"
+        },
+        {
+          "asset": "style",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow pull-back and rise",
+      "qa": [
+        "Stable glowing under the star",
+        "Camera pulls back and rises smoothly",
+        "No modern objects, no snow"
+      ]
+    },
+    {
+      "id": "s12-clip",
+      "name": "Clip · Towers of light",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Christmas city): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Aerial crane shot rising.\n\nAerial shot rising alongside glass skyscrapers of a vast modern megacity on a snowy Christmas night, the towers wrapped in strings of warm Christmas lights, snow drifting past the camera, construction cranes building the tallest tower even higher. Cold blue and teal sparkling with red and gold lights, epic scale. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "city",
+          "role": "look"
+        }
+      ],
+      "camera": "Aerial crane shot rising",
+      "qa": [
+        "Skyscrapers with Christmas lights and cranes",
+        "Snow falling past the camera",
+        "No readable signs or logos"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s13-clip",
+      "name": "Clip · The machines",
+      "type": "video",
+      "prompt": "References:\nNone: this clip is generated from the prompt alone.\nFraming: Slow dolly forward down the corridor.\n\nAn endless data-centre corridor, rows of server racks with blinking blue and white lights stretching into the distance, cool haze in the air. In the foreground a small Christmas tree with red and gold fairy lights blinks quietly beside the racks. Cold blue with one warm Christmas glow, symmetrical composition. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [],
+      "camera": "Slow dolly forward down the corridor",
+      "qa": [
+        "Server racks with blue lights",
+        "A small Christmas tree with red and gold lights in the foreground",
+        "No readable labels or logos"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s15-clip",
+      "name": "Clip · One looks up",
+      "type": "video",
+      "prompt": "References:\nImage 1 (The seeker): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Christmas city): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Medium shot, slow push-in, shallow depth of field.\n\nOn a crowded city shopping street on a snowy Christmas night, shoppers carrying gift bags hurry past glowing shop windows and Christmas lights, all looking down at their phones. The seeker, a young East Asian adult in a charcoal wool coat and a bright red scarf, stops and slowly looks up toward the sky as snow falls on their face. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "seeker",
+          "role": "identity"
+        },
+        {
+          "asset": "city",
+          "role": "look"
+        }
+      ],
+      "camera": "Medium shot, slow push-in, shallow depth of field",
+      "qa": [
+        "The seeker wears the charcoal coat and red scarf",
+        "Everyone else looks at their phones",
+        "Snow and Christmas lights, no readable signs"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s16-clip",
+      "name": "Clip · Cradle, not throne",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Keyframe · Cradle, not throne): START FRAME: the clip opens on exactly this image.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow push-in from the throne to the manger.\n\nThe camera moves slowly forward as a grand empty golden throne in a vast dark hall fades and transforms into the simple hand-hewn wooden manger filled with straw in a humble stone stable, lit by a single warm oil lamp. Smooth, dreamlike transformation. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "manger",
+          "role": "detail"
+        },
+        {
+          "asset": "stable",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow push-in from the throne to the manger",
+      "qa": [
+        "Opens on the golden throne, ends on the manger",
+        "The transformation is smooth, no hard cut",
+        "No people"
+      ],
+      "genDurationSec": 6,
+      "keyframe": {
+        "prompt": "References:\nImage 1 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\n\nA grand, empty golden throne on a raised platform in a vast dark marble hall, lit from above by a single cold beam of light, deep blue shadows, symmetrical composition. Cinematic 35mm film still, soft film grain, no text.",
+        "references": [
+          {
+            "asset": "style",
+            "role": "look"
+          }
+        ],
+        "qa": [
+          "An empty golden throne in a dark hall",
+          "Symmetrical, no people"
+        ]
+      }
+    },
+    {
+      "id": "s17-clip",
+      "name": "Clip · Bring us home",
+      "type": "video",
+      "prompt": "References:\nImage 1 (The seeker): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Christmas city): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Wide tracking shot from behind.\n\nSeen from behind, the seeker in a charcoal wool coat and bright red scarf walks away from a bright, busy Christmas plaza into a quiet snowy corner of a city park, toward a small, simple nativity scene of wooden figures around a manger, glowing with warm golden light. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "seeker",
+          "role": "identity"
+        },
+        {
+          "asset": "city",
+          "role": "look"
+        }
+      ],
+      "camera": "Wide tracking shot from behind",
+      "qa": [
+        "The seeker seen from behind, red scarf visible",
+        "A small glowing nativity scene ahead",
+        "Snow, no readable signs"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s18-clip",
+      "name": "Clip · Data becomes snow",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Christmas city): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow tilt down from the sky.\n\nStreams of glowing blue data particles flowing across the night sky above a snowy city slowly soften into gently falling snowflakes that glow warm gold like starlight. Magical and peaceful, blue turning to gold. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "city",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow tilt down from the sky",
+      "qa": [
+        "Blue particles turn into golden snowflakes",
+        "Smooth transition, no hard change",
+        "No text"
+      ],
+      "genDurationSec": 8
+    },
+    {
+      "id": "s19-clip",
+      "name": "Clip · Light over Bethlehem",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Bethlehem at night): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow descending crane shot.\n\nGentle golden specks of light drift down over the flat stone rooftops of ancient Bethlehem at night toward the small stable glowing with warm light. Deep blue night with gold highlights, no snow. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "bethlehem",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow descending crane shot",
+      "qa": [
+        "Golden specks drift over the rooftops",
+        "The stable glows below",
+        "No modern objects"
+      ]
+    },
+    {
+      "id": "s20-clip",
+      "name": "Clip · The watchful father",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Keyframe · The watchful father): START FRAME: the clip opens on exactly this image.\nImage 2 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (Joseph): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 4 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Static wide shot.\n\nInside the stone stable, Mary in her faded-blue head covering and cream robe gently rocks the swaddled newborn in her arms, while Joseph, bearded, in a brown wool cloak, stands quietly in the doorway watching over them, mostly in silhouette. Warm oil-lamp light, deep shadows, peaceful. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "mary",
+          "role": "identity"
+        },
+        {
+          "asset": "joseph",
+          "role": "identity"
+        },
+        {
+          "asset": "stable",
+          "role": "look"
+        }
+      ],
+      "camera": "Static wide shot",
+      "qa": [
+        "Mary and Joseph match their sheets",
+        "Joseph in the doorway, mostly silhouette",
+        "Warm lamp light"
+      ],
+      "genDurationSec": 8,
+      "keyframe": {
+        "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Joseph): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\n\nInside a rough-stone stable at night, Mary (young woman, faded-blue head covering, undyed cream robe) sits on the straw holding her swaddled newborn beside a wooden manger, while Joseph (short dark beard, brown wool cloak) stands in the doorway behind them in near silhouette; warm oil-lamp light, deep blue shadows, wide shot. Cinematic 35mm film still, soft film grain, no text.",
+        "references": [
+          {
+            "asset": "mary",
+            "role": "identity"
+          },
+          {
+            "asset": "joseph",
+            "role": "identity"
+          },
+          {
+            "asset": "stable",
+            "role": "look"
+          }
+        ],
+        "qa": [
+          "Both characters match their sheets",
+          "Wide shot with the manger visible"
+        ]
+      }
+    },
+    {
+      "id": "s21-clip",
+      "name": "Clip · Light from Light",
+      "type": "video",
+      "prompt": "References:\nImage 1 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nFraming: Static macro shot, shallow depth of field.\n\nMacro close-up of a small clay oil-lamp flame in slow motion, glowing brighter and brighter, with the blurred wooden manger and golden straw softly visible behind it. Warm gold light, reverent. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "stable",
+          "role": "look"
+        },
+        {
+          "asset": "manger",
+          "role": "detail"
+        }
+      ],
+      "camera": "Static macro shot, shallow depth of field",
+      "qa": [
+        "The flame grows brighter",
+        "The manger is blurred behind it",
+        "No people"
+      ]
+    },
+    {
+      "id": "s22-clip",
+      "name": "Clip · Shepherds look up",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Shepherds): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Low angle, slow push-in.\n\nThe two shepherds (an older man with a long grey beard, brown cloak and staff, and a teenage boy in a sheepskin vest) sit with their sheep around a small campfire on a dark hillside, and slowly look up in awe as a soft column of white-gold light breaks through the clouds above them. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "shepherds",
+          "role": "identity"
+        },
+        {
+          "asset": "style",
+          "role": "look"
+        }
+      ],
+      "camera": "Low angle, slow push-in",
+      "qa": [
+        "Both shepherds match their sheet",
+        "A column of light breaks through the clouds",
+        "Sheep and a campfire"
+      ]
+    },
+    {
+      "id": "s24-clip",
+      "name": "Clip · Screen to starlight",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Bethlehem at night): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow tilt up.\n\nA dark glowing screen slowly dissolves into thousands of tiny golden particles that drift upward and gather into a single brilliant star above the quiet ancient village of Bethlehem at night. Magical, blue to gold. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "bethlehem",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow tilt up",
+      "qa": [
+        "Particles gather into one star",
+        "The village is visible below",
+        "No readable text on the screen"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s25-clip",
+      "name": "Clip · Emmanuel",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow push-in.\n\nThe swaddled newborn sleeps peacefully in the straw-filled hand-hewn wooden manger, and the warm light around him gradually grows brighter and more golden. Reverent, shallow depth of field. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "baby",
+          "role": "identity"
+        },
+        {
+          "asset": "manger",
+          "role": "detail"
+        },
+        {
+          "asset": "stable",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow push-in",
+      "qa": [
+        "The baby matches his sheet",
+        "The light grows warmer and brighter",
+        "Calm, no other people"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s26-clip",
+      "name": "Clip · Choir of light",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Bethlehem at night): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow tilt up revealing the scale.\n\nThe night sky above ancient Bethlehem fills with countless radiant figures made of white-gold light, arranged in vast rising tiers like a cathedral in the clouds. Epic and glorious, gold and deep blue. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "bethlehem",
+          "role": "look"
+        },
+        {
+          "asset": "style",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow tilt up revealing the scale",
+      "qa": [
+        "Many radiant figures in tiers",
+        "The village is small below",
+        "Glorious, not frightening"
+      ]
+    },
+    {
+      "id": "s27-clip",
+      "name": "Clip · Shepherds kneel",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Shepherds): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Bethlehem at night): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Low angle, slow push-in.\n\nThe two shepherds (grey-bearded man with a staff, teenage boy in a sheepskin vest) kneel at the doorway of the small stone stable, warm golden light from inside falling across their amazed faces and rough cloaks. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "shepherds",
+          "role": "identity"
+        },
+        {
+          "asset": "bethlehem",
+          "role": "look"
+        }
+      ],
+      "camera": "Low angle, slow push-in",
+      "qa": [
+        "Both shepherds match their sheet",
+        "Warm light from the doorway on their faces",
+        "Kneeling, reverent"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s28-clip",
+      "name": "Clip · Lifted into the light",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Keyframe · Lifted into the light): START FRAME: the clip opens on exactly this image.\nImage 2 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 4 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow orbit around her.\n\nIn silhouette, Mary (faded-blue head covering, cream robe) gently raises her swaddled newborn toward a beam of golden light shining down through the stable roof, dust and light rays all around. Majestic yet tender. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "mary",
+          "role": "identity"
+        },
+        {
+          "asset": "baby",
+          "role": "identity"
+        },
+        {
+          "asset": "stable",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow orbit around her",
+      "qa": [
+        "Mary in silhouette raising the baby",
+        "A golden beam with dust in the air",
+        "Hands and baby look natural"
+      ],
+      "genDurationSec": 6,
+      "keyframe": {
+        "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\n\nMary, in a faded-blue head covering and undyed cream robe, stands in near silhouette inside a stone stable and raises her swaddled newborn toward a beam of golden light shining down through a gap in the roof, dust glittering in the light, deep shadows around. Cinematic 35mm film still, soft film grain, no text.",
+        "references": [
+          {
+            "asset": "mary",
+            "role": "identity"
+          },
+          {
+            "asset": "baby",
+            "role": "identity"
+          },
+          {
+            "asset": "stable",
+            "role": "look"
+          }
+        ],
+        "qa": [
+          "Near silhouette with the golden beam",
+          "Her head covering matches the sheet"
+        ]
+      }
+    },
+    {
+      "id": "s29-clip",
+      "name": "Clip · From the manger to the stars",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Bethlehem at night): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Continuous crane pull-back from the stable to orbit.\n\nAn epic continuous pull-back: starting just above the glowing stable, the camera rises over the rooftops of ancient Bethlehem, above the clouds, and up to the curve of the Earth at night, with one brilliant golden star shining over the tiny point of light below. Breathtaking, deep blue and gold. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "bethlehem",
+          "role": "look"
+        }
+      ],
+      "camera": "Continuous crane pull-back from the stable to orbit",
+      "qa": [
+        "One smooth pull-back with no cuts",
+        "Ends on the curve of the Earth under the star",
+        "The stable's light stays visible as a point"
+      ],
+      "genDurationSec": 8
+    },
+    {
+      "id": "s30-clip",
+      "name": "Clip · The star on the tree",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Christmas plaza): START FRAME: the clip opens on exactly this image.\nImage 2 (Christmas plaza · Star lit): END FRAME: the clip ends on exactly this image.\nFraming: Static low-angle wide shot; the start and end frames share this framing.\n\nSnow falls in the Christmas plaza; carol singers holding candles and shoppers with gift bags slowly stop, lower their phones and look up as the star on top of the giant Christmas tree blazes into brilliant golden light, warm light touching their faces. Hopeful. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "plaza",
+          "role": "start-frame"
+        },
+        {
+          "asset": "plaza@star-lit",
+          "role": "end-frame"
+        }
+      ],
+      "camera": "Static low-angle wide shot; the start and end frames share this framing",
+      "qa": [
+        "Opens with the star unlit, ends with it blazing gold",
+        "People lower their phones and look up",
+        "Same plaza and tree throughout"
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s31-clip",
+      "name": "Clip · Holding on",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Keyframe · Holding on): START FRAME: the clip opens on exactly this image.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nFraming: Extreme close-up, static.\n\nThe newborn's tiny hand grips his mother's finger in warm candlelight, as the light slowly fades to darkness. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "baby",
+          "role": "identity"
+        },
+        {
+          "asset": "mary",
+          "role": "identity"
+        }
+      ],
+      "camera": "Extreme close-up, static",
+      "qa": [
+        "The baby's hand grips one finger naturally",
+        "The light fades smoothly to dark",
+        "Five fingers each"
+      ],
+      "genDurationSec": 6,
+      "keyframe": {
+        "prompt": "References:\nImage 1 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\n\nExtreme close-up of a newborn's tiny hand, wrapped partly in plain linen, gripping a young woman's finger, warm candlelight from the side, deep dark background, shallow depth of field. Cinematic 35mm film still, soft film grain, no text.",
+        "references": [
+          {
+            "asset": "baby",
+            "role": "identity"
+          },
+          {
+            "asset": "mary",
+            "role": "identity"
+          }
+        ],
+        "qa": [
+          "Natural hands with the right number of fingers",
+          "Warm candlelight, dark background"
+        ]
+      }
+    }
+  ],
+  "shots": [
+    {
+      "id": "s01",
+      "title": "Nebula",
+      "description": "Intro. A slow journey through deep space. Hook line, part 1.",
+      "durationSec": 6,
+      "clip": "s01-clip",
+      "layers": [
+        {
+          "id": "s01-hook",
+          "type": "text",
+          "text": "We're racing to build a superintelligence.",
+          "startSec": 0.8,
+          "endSec": 5.8,
+          "position": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "textStyle": "mv-line",
+          "anim": {
+            "in": "blur-in",
+            "out": "fade",
+            "durationSec": 0.8
+          }
+        }
+      ],
+      "effects": [
+        {
+          "preset": "fade-in",
+          "params": {
+            "length": 0.3
+          }
+        }
+      ]
+    },
+    {
+      "id": "s02",
+      "title": "The star appears",
+      "description": "Intro. One star brightens into gold. Hook line, part 2.",
+      "durationSec": 4,
+      "clip": "s02-clip",
+      "layers": [
+        {
+          "id": "s02-hook",
+          "type": "text",
+          "text": "2,000 years ago, the greatest Mind\nchose to become small.",
+          "startSec": 0.1,
+          "endSec": 4,
+          "position": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "textStyle": "mv-line",
+          "anim": {
+            "in": "fade",
+            "out": "fade",
+            "durationSec": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "title": "First light",
+      "description": "Verse 1: 'Before the stars had names'. Song title appears.",
+      "durationSec": 6,
+      "clip": "s03-clip",
+      "layers": [
+        {
+          "id": "s03-title",
+          "type": "text",
+          "text": "WORD MADE FLESH",
+          "startSec": 1.2,
+          "endSec": 5.6,
+          "position": {
+            "x": 0.5,
+            "y": 0.78
+          },
+          "textStyle": "mv-title",
+          "anim": {
+            "in": "blur-in",
+            "out": "fade",
+            "durationSec": 0.8
+          }
+        }
+      ]
+    },
+    {
+      "id": "s04",
+      "title": "The oceans",
+      "description": "Verse 1: 'The voice that spoke the oceans'.",
+      "durationSec": 6,
+      "clip": "s04-clip"
+    },
+    {
+      "id": "s05",
+      "title": "Sunrise over Judea",
+      "description": "Verse 1: 'told the morning where to rise'.",
+      "durationSec": 6,
+      "clip": "s05-clip"
+    },
+    {
+      "id": "s06",
+      "title": "Bethlehem at night",
+      "description": "Verse 1: night falls on Bethlehem under the star.",
+      "durationSec": 6,
+      "clip": "s06-clip"
+    },
+    {
+      "id": "s07",
+      "title": "The manger",
+      "description": "Verse 1: 'fell quiet in a manger'.",
+      "durationSec": 6,
+      "clip": "s07-clip"
+    },
+    {
+      "id": "s08",
+      "title": "The tiny hand",
+      "description": "Chorus 1: 'Word made flesh'.",
+      "durationSec": 7,
+      "clip": "s08-clip"
+    },
+    {
+      "id": "s09",
+      "title": "Mother and child",
+      "description": "Chorus 1: 'heaven in a breath'.",
+      "durationSec": 7,
+      "clip": "s09-clip"
+    },
+    {
+      "id": "s10",
+      "title": "Hand to her face",
+      "description": "Chorus 1: 'the hands that hung the stars now reach for Mary's face'.",
+      "durationSec": 6,
+      "clip": "s10-clip"
+    },
+    {
+      "id": "s11",
+      "title": "The quiet stable",
+      "description": "Chorus 1: 'You came so quietly'.",
+      "durationSec": 8,
+      "clip": "s11-clip"
+    },
+    {
+      "id": "s12",
+      "title": "Towers of light",
+      "description": "Verse 2: 'We build our towers higher'.",
+      "durationSec": 5,
+      "clip": "s12-clip"
+    },
+    {
+      "id": "s13",
+      "title": "The machines",
+      "description": "Verse 2: 'we teach machines to think and speak'.",
+      "durationSec": 4.5,
+      "clip": "s13-clip"
+    },
+    {
+      "id": "s14",
+      "title": "The tree of light",
+      "durationSec": 5,
+      "render": "html",
+      "clip": "neural-tree",
+      "description": "Verse 2: 'we chase a power with no end'. Three.js: a neural network grows into a Christmas tree of light with an empty top (the star comes in s30)."
+    },
+    {
+      "id": "s15",
+      "title": "One looks up",
+      "description": "Verse 2: 'and call the humble weak'.",
+      "durationSec": 4.5,
+      "clip": "s15-clip"
+    },
+    {
+      "id": "s16",
+      "title": "Cradle, not throne",
+      "description": "Verse 2: 'chose a cradle, not a throne'.",
+      "durationSec": 4.5,
+      "clip": "s16-clip"
+    },
+    {
+      "id": "s17",
+      "title": "Bring us home",
+      "description": "Verse 2: 'You came to bring us home'.",
+      "durationSec": 4.5,
+      "clip": "s17-clip"
+    },
+    {
+      "id": "s18",
+      "title": "Data becomes snow",
+      "description": "Chorus 2: data streams soften into golden snowflakes.",
+      "durationSec": 7,
+      "clip": "s18-clip"
+    },
+    {
+      "id": "s19",
+      "title": "Light over Bethlehem",
+      "description": "Chorus 2: the golden light drifts down to the stable.",
+      "durationSec": 6,
+      "clip": "s19-clip"
+    },
+    {
+      "id": "s20",
+      "title": "The watchful father",
+      "description": "Chorus 2: Mary rocks the baby, Joseph watches.",
+      "durationSec": 7,
+      "clip": "s20-clip"
+    },
+    {
+      "id": "s21",
+      "title": "Light from Light",
+      "description": "Chorus 2: 'Oh, Light from Light'.",
+      "durationSec": 6,
+      "clip": "s21-clip",
+      "effects": [
+        {
+          "preset": "glow",
+          "params": {
+            "strength": 0.35
+          }
+        }
+      ]
+    },
+    {
+      "id": "s22",
+      "title": "Shepherds look up",
+      "description": "Bridge: shepherds see the light.",
+      "durationSec": 6,
+      "clip": "s22-clip"
+    },
+    {
+      "id": "s23",
+      "title": "Who could have predicted",
+      "durationSec": 4,
+      "render": "still",
+      "description": "Bridge: 'Who could have predicted'. An AI chat line types itself and a cursor blinks.",
+      "background": {
+        "type": "radial",
+        "stops": [
+          {
+            "color": "#0d1b2e"
+          },
+          {
+            "color": "#02050a",
+            "at": 1
+          }
+        ]
+      },
+      "layers": [
+        {
+          "id": "s23-chat",
+          "type": "text",
+          "text": "Who could have predicted…?",
+          "startSec": 0.2,
+          "endSec": 4,
+          "position": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "textStyle": "mv-chat",
+          "anim": {
+            "in": "typewriter",
+            "durationSec": 1.8
+          },
+          "inParams": {
+            "cursor": "|",
+            "blink": 2,
+            "after": "blink"
+          }
+        }
+      ],
+      "qa": [
+        "The line types itself with a blinking cursor",
+        "Text fully readable and centred"
+      ]
+    },
+    {
+      "id": "s24",
+      "title": "Screen to starlight",
+      "description": "Bridge: the screen dissolves into the star.",
+      "durationSec": 5,
+      "clip": "s24-clip"
+    },
+    {
+      "id": "s25",
+      "title": "Emmanuel",
+      "description": "Bridge: 'Emmanuel, God with us'.",
+      "durationSec": 5,
+      "clip": "s25-clip"
+    },
+    {
+      "id": "s26",
+      "title": "Choir of light",
+      "description": "Final chorus (key change): the angelic choir fills the sky.",
+      "durationSec": 6,
+      "clip": "s26-clip",
+      "effects": [
+        {
+          "preset": "glow",
+          "params": {
+            "strength": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "id": "s27",
+      "title": "Shepherds kneel",
+      "description": "Final chorus: the shepherds kneel at the stable door.",
+      "durationSec": 5,
+      "clip": "s27-clip"
+    },
+    {
+      "id": "s28",
+      "title": "Lifted into the light",
+      "description": "Final chorus: Mary raises the baby into a beam of light.",
+      "durationSec": 5,
+      "clip": "s28-clip"
+    },
+    {
+      "id": "s29",
+      "title": "From the manger to the stars",
+      "description": "Final chorus: 'the greatest Mind that's ever been'.",
+      "durationSec": 7,
+      "clip": "s29-clip"
+    },
+    {
+      "id": "s30",
+      "title": "The star on the tree",
+      "description": "Final chorus: 'became a child for me'. The empty top from s14 is filled.",
+      "durationSec": 5,
+      "clip": "s30-clip"
+    },
+    {
+      "id": "s31",
+      "title": "Holding on",
+      "description": "Outro: 'Before the first word…'.",
+      "durationSec": 5,
+      "clip": "s31-clip"
+    },
+    {
+      "id": "s32",
+      "title": "Before the first word",
+      "durationSec": 5,
+      "render": "html",
+      "clip": "star-card",
+      "description": "Outro: '…there was You.' A single star in darkness with John 1:14.",
+      "layers": [
+        {
+          "id": "s32-verse",
+          "type": "text",
+          "text": "The Word became flesh and dwelt among us.",
+          "startSec": 0.4,
+          "endSec": 4.6,
+          "position": {
+            "x": 0.5,
+            "y": 0.74
+          },
+          "textStyle": "mv-line",
+          "anim": {
+            "in": "blur-in",
+            "out": "fade",
+            "durationSec": 0.8
+          }
+        },
+        {
+          "id": "s32-ref",
+          "type": "text",
+          "text": "JOHN 1:14",
+          "startSec": 1.0,
+          "endSec": 4.6,
+          "position": {
+            "x": 0.5,
+            "y": 0.82
+          },
+          "textStyle": "mv-ref",
+          "anim": {
+            "in": "fade",
+            "out": "fade",
+            "durationSec": 0.8
+          }
+        }
+      ],
+      "effects": [
+        {
+          "preset": "fade-out",
+          "params": {
+            "length": 0.3
+          }
+        }
+      ],
+      "qa": [
+        "Verse and reference fully readable",
+        "Fades to black at the very end"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "s02",
+      "to": "s03",
+      "kind": "cut",
+      "transition": {
+        "preset": "dip-white",
+        "params": {
+          "durationSec": 0.8
+        }
+      }
+    },
+    {
+      "from": "s17",
+      "to": "s18",
+      "kind": "cut",
+      "transition": {
+        "preset": "crossfade",
+        "params": {
+          "durationSec": 0.8
+        }
+      }
+    },
+    {
+      "from": "s22",
+      "to": "s23",
+      "kind": "cut",
+      "transition": {
+        "preset": "crossfade",
+        "params": {
+          "durationSec": 0.6
+        }
+      }
+    },
+    {
+      "from": "s23",
+      "to": "s24",
+      "kind": "cut",
+      "transition": {
+        "preset": "crossfade",
+        "params": {
+          "durationSec": 1.0
+        }
+      }
+    },
+    {
+      "from": "s25",
+      "to": "s26",
+      "kind": "cut",
+      "transition": {
+        "preset": "dip-white",
+        "params": {
+          "durationSec": 0.6
+        }
+      }
+    },
+    {
+      "from": "s29",
+      "to": "s30",
+      "kind": "cut",
+      "transition": {
+        "preset": "crossfade",
+        "params": {
+          "durationSec": 0.8
+        }
+      }
+    },
+    {
+      "from": "s31",
+      "to": "s32",
+      "kind": "cut",
+      "transition": {
+        "preset": "crossfade",
+        "params": {
+          "durationSec": 1.0
+        }
+      }
+    }
+  ],
+  "audio": [
+    {
+      "id": "song",
+      "asset": "song",
+      "kind": "music",
+      "from": "s01",
+      "to": "s32",
+      "volume": 1,
+      "fadeInSec": 0,
+      "fadeOutSec": 2,
+      "link": false
+    }
+  ]
+}

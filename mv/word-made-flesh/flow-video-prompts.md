@@ -7,6 +7,8 @@
 
 建議先試方法 A。如果出嚟嘅效果唔滿意，或者 MV 唔夠長蓋唔晒成首歌，就用方法 B。
 
+**方法 B 用 Dionysus 管理（建議）**：`word-made-flesh.storyboard.json` 就係方法 B 成套鏡頭嘅 Dionysus 分鏡。喺 Dionysus 揀 **Storyboard → Import JSON**，佢會按次序列出要生成嘅參考圖、關鍵幀同鏡頭，每個 prompt 都可以直接 copy。你將 Google Flow 生成嘅版本上載返入去揀最好嗰個，再 Send to Timeline 配埋首歌輸出 MP4。想改分鏡就改 `build_storyboard.py`，再行 `python3 build_storyboard.py word-made-flesh.storyboard.json` 重新生成。
+
 ---
 
 ## 方法 A：Flow Music 直接整 MV
