@@ -76,6 +76,20 @@ STYLE = (
 TAIL = " Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue."
 
 # ---------------------------------------------------------------- reference assets
+AI_CHAT_PARAMS = {
+    "prompt": {"type": "text", "default": "Has there ever been a mind greater than ours?", "label": "Question"},
+    "answer": {"type": "text", "default": "Not yet. We're racing to build a superintelligence.", "label": "Answer",
+               "description": "Empty = the assistant keeps thinking to the end"},
+    "title": {"type": "text", "default": "New chat", "label": "Window title"},
+    "bg": {"type": "select", "default": "none", "options": ["none", "dark"], "label": "Background",
+           "description": "none = transparent, for a layer over a shot; dark = full-frame card"},
+    "typeStart": {"type": "number", "default": 0.3, "min": 0, "max": 20, "step": 0.05, "label": "Typing starts (s)"},
+    "typeEnd": {"type": "number", "default": 1.6, "min": 0, "max": 20, "step": 0.05, "label": "Typing ends (s)"},
+    "answerStart": {"type": "number", "default": 2.6, "min": 0, "max": 20, "step": 0.05, "label": "Answer starts (s)"},
+    "answerEnd": {"type": "number", "default": 3.7, "min": 0, "max": 20, "step": 0.05, "label": "Answer ends (s)"},
+}
+
+
 ASSETS = [
     {
         "id": "style", "name": "Style frame", "type": "style", "aspect": "16:9",
@@ -230,6 +244,22 @@ ASSETS = [
         "qa": ["One golden star centred in darkness", "Fades to black at the end", "Lower third stays dark and empty"],
     },
     {
+        "id": "ai-chat", "name": "AI chat window", "type": "html", "aspect": "16:9",
+        "prompt": "Canvas animation, 1920x1080, transparent background: a clean, unbranded AI chat window (dark glass "
+                  "panel with rounded corners, a soft blue glow, a small glowing orb as the assistant's avatar, the "
+                  "title in the header, an 'Ask anything' input pill with a round send button). The question "
+                  "types itself into the input with a blinking caret between typeStart and typeEnd, the send button "
+                  "presses, the question moves up as the user's bubble, the assistant shows a shimmering 'Thinking' "
+                  "label with pulsing dots, then streams the answer word by word between answerStart and answerEnd. "
+                  "An empty answer keeps it thinking to the end. bg 'none' draws a soft dark scrim for use over a "
+                  "video shot; bg 'dark' draws a full-frame dark blue background with soft bokeh lights. Inter font "
+                  "embedded, no logos of real AI products. Computed from time t and the params only.",
+        "source": "generate",
+        "params": AI_CHAT_PARAMS,
+        "qa": ["The question types itself, is sent and the assistant answers or keeps thinking",
+               "All text is sharp and readable on a phone", "No real AI product names or logos"],
+    },
+    {
         "id": "song", "name": "Song · Word Made Flesh", "type": "audio",
         "prompt": "The final mix of the song \"Word Made Flesh\" made in Google Flow Music (about 3 minutes).",
         "source": "upload",
@@ -323,7 +353,7 @@ def fade_text(lid, text, start, end, style, y, anim_in="blur-in"):
 
 
 # ---------------------------------------------------------------- Intro (0:00-0:14.8, instrumental)
-ai_shot("s00", "The race", "Intro: the modern world racing to build a superintelligence. Hook line, part 1.", 0,
+ai_shot("s00", "The race", "Intro hook: over the city aerial, an AI chat window asks 'Has there ever been a mind greater than ours?' and the AI answers 'Not yet. We're racing to build a superintelligence.'", 0,
         "Aerial night shot gliding slowly over a vast modern megacity on a snowy Christmas night: glass skyscrapers "
         "wrapped in strings of warm Christmas lights, thin rivers of glowing blue data light flowing between the "
         "towers, a huge data centre glowing cold blue at the edge of the city, snow falling past the camera. Cold blue "
@@ -332,8 +362,10 @@ ai_shot("s00", "The race", "Intro: the modern world racing to build a superintel
         ["Christmas lights on the towers and blue data streams between them", "Snow falls past the camera",
          "No readable signs, logos or text"],
         refs=["city"],
-        layers=[fade_text("s00-hook", "We're racing to build a superintelligence.", 0.8, 5.4, "mv-line", 0.5)],
-        effects=[{"preset": "fade-in", "params": {"length": 0.2}}])
+        layers=[{"id": "s00-chat", "type": "html", "asset": "ai-chat", "startSec": 0, "endSec": DUR["s00"],
+                 "box": {"x": 0, "y": 0, "width": 1, "height": 1}, "params": {}}],
+        effects=[{"preset": "fade-in", "params": {"length": 0.2}},
+                 {"preset": "blur", "params": {"amount": 0.25}, "applyTo": "main"}])
 
 ai_shot("s01", "Nebula", "Intro: back through time and space. Hook line, part 2.", 6,
         "A slow, steady forward push through a vast nebula of deep blue and violet gas filled with countless distant "
@@ -556,15 +588,12 @@ ai_shot("s22", "Shepherds look up", "Bridge: 'Emmanuel, Emmanuel'.", 6,
         refs=["shepherds", "style"])
 
 SHOTS.append({
-    "id": "s23", "title": "Who could have predicted", "render": "still",
-    "description": "Bridge: 'Who could have predicted'. An AI chat line types itself and a cursor blinks.",
+    "id": "s23", "title": "Who could have predicted", "render": "html", "clip": "ai-chat",
+    "description": "Bridge: 'Who could have predicted'. The opening's AI chat window returns: the question is typed "
+                   "and sent, and this time the AI can only keep thinking.",
     "durationSec": 0,
-    "background": {"type": "radial", "stops": [{"color": "#0d1b2e"}, {"color": "#02050a", "at": 1}]},
-    "layers": [{"id": "s23-chat", "type": "text", "text": "Who could have predicted…?", "startSec": 0.2, "endSec": 3.3,
-                "position": {"x": 0.5, "y": 0.5}, "textStyle": "mv-chat",
-                "anim": {"in": "typewriter", "durationSec": 1.5},
-                "inParams": {"cursor": "|", "blink": 2, "after": "blink"}}],
-    "qa": ["The line types itself with a blinking cursor", "Text fully readable and centred"],
+    "params": {"prompt": "Who could have predicted…?", "answer": "", "bg": "dark", "typeStart": 0.2, "typeEnd": 1.5},
+    "qa": ["The question types itself and is sent", "The AI keeps thinking with no answer", "Text fully readable"],
 })
 
 ai_shot("s23b", "A King on a bed of hay", "Bridge: 'A King on a bed of hay'.", 0,
@@ -705,8 +734,6 @@ doc = {
                         "lineHeight": 1.4, "shadow": shadow},
             "mv-ref": {"font": "serif", "size": 0.032, "color": "#d9c38f", "align": "center", "letterSpacing": 0.3,
                        "shadow": shadow},
-            "mv-chat": {"font": "mono", "size": 0.05, "color": "#e6fbff", "align": "center",
-                        "background": {"color": "#0b1220", "opacity": 0.85}},
         },
     },
     "assets": ASSETS + CLIPS,
