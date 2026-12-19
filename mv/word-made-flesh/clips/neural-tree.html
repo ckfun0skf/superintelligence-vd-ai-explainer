@@ -1,0 +1,198 @@
+<!doctype html>
+<html><head><script type="application/json" id="dionysus-clip">{
+ "format": "dionysus.htmlclip/1",
+ "name": "Neural network Christmas tree",
+ "description": "Shot s14: a blue neural network grows into a Christmas tree of light while pulses race up its connections. The very top stays empty where the star belongs (shot s30 fills it).",
+ "durationSec": 3.45,
+ "width": 1920,
+ "height": 1080,
+ "aspect": "16:9",
+ "background": "#02050c",
+ "libs": ["three"]
+}</script>
+<meta charset="utf-8">
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body><canvas id="c"></canvas>
+<script type="module">
+import * as THREE from "three";
+
+// Seeded random numbers: the same tree every time, so any frame can be rendered on its own.
+function rng(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
+const easeInOut = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const fract = (x) => x - Math.floor(x);
+
+const H = 3.2;          // tree height
+const BASE_Y = -1.6;    // bottom of the tree
+const R0 = 1.38;        // radius at the bottom
+const TOP = 0.86;       // nodes stop at 86% of the height: the apex stays an empty gap
+const TIERS = 11;
+const GROW_START = 0.02, GROW_SPAN = 0.6, EDGE_GROW = 0.1;  // in fractions of the clip
+
+const NODE = new THREE.Color("#bfeeff"), EDGE = new THREE.Color("#2fb8ff"), PULSE = new THREE.Color("#e8fbff"), DUST = new THREE.Color("#3a7bd5");
+let renderer, scene, camera;
+const nodes = [], edges = [], pulses = [], dust = [];
+let nodePos, nodeCol, edgePos, edgeCol, pulsePos, pulseCol, dustPos, dustCol, nodeGeo, edgeGeo, pulseGeo, dustGeo, halo;
+
+function glowTexture() {
+  const s = 128, c = document.createElement("canvas");
+  c.width = c.height = s;
+  const g = c.getContext("2d");
+  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  gr.addColorStop(0, "rgba(255,255,255,1)");
+  gr.addColorStop(0.16, "rgba(225,247,255,0.9)");
+  gr.addColorStop(0.42, "rgba(90,200,255,0.28)");
+  gr.addColorStop(1, "rgba(40,120,255,0)");
+  g.fillStyle = gr;
+  g.fillRect(0, 0, s, s);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function buildTree() {
+  const R = rng(20261225);
+  const tiers = [];
+  for (let k = 0; k < TIERS; k++) {
+    const h = (k / (TIERS - 1)) * TOP;
+    const radius = R0 * (1 - h);
+    const outer = Math.max(5, Math.round(8 + 34 * (1 - h)));
+    const inner = Math.round(outer * 0.35);
+    const twist = k * 0.55;
+    const tier = [];
+    for (let i = 0; i < outer + inner; i++) {
+      const isInner = i >= outer;
+      const a = twist + ((isInner ? i - outer : i) / (isInner ? Math.max(1, inner) : outer)) * Math.PI * 2 + (R() - 0.5) * 0.3;
+      const rr = isInner ? radius * (0.25 + 0.4 * R()) : radius * (0.84 + 0.16 * R());
+      const y = BASE_Y + h * H + (R() - 0.5) * 0.09;
+      const n = { p: new THREE.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr), born: GROW_START + GROW_SPAN * (h / TOP) + 0.05 * R(), bright: 0.65 + 0.35 * R() };
+      nodes.push(n);
+      tier.push(n);
+    }
+    tiers.push(tier);
+  }
+  // Connections: each node to its two nearest nodes in the tier above, and to one neighbour in its own tier.
+  for (let k = 0; k < TIERS; k++) {
+    for (const n of tiers[k]) {
+      if (k + 1 < TIERS) {
+        const up = [...tiers[k + 1]].sort((a, b) => a.p.distanceToSquared(n.p) - b.p.distanceToSquared(n.p));
+        for (const m of up.slice(0, 2)) edges.push({ a: n, b: m, start: n.born, reach: 1 });
+      }
+      const side = tiers[k].filter((m) => m !== n).sort((a, b) => a.p.distanceToSquared(n.p) - b.p.distanceToSquared(n.p))[0];
+      if (side) edges.push({ a: n, b: side, start: Math.max(n.born, side.born), reach: 1 });
+    }
+  }
+  // The top tier reaches up toward the apex and stops short of it: the empty place where the star should be.
+  const apex = new THREE.Vector3(0, BASE_Y + H, 0);
+  for (const n of tiers[TIERS - 1]) edges.push({ a: n, b: { p: apex, born: n.born }, start: n.born + 0.04, reach: 0.42, faint: true });
+  // Pulses race upward along the grown connections.
+  const solid = edges.filter((e) => !e.faint && e.b.p.y > e.a.p.y + 0.05);
+  for (let i = 0; i < 280; i++) pulses.push({ e: solid[Math.floor(R() * solid.length)], speed: 1.1 + 1.2 * R(), off: R() });
+  // Faint drifting dust around the tree.
+  for (let i = 0; i < 360; i++) {
+    dust.push({ p: new THREE.Vector3((R() - 0.5) * 9, (R() - 0.5) * 5.5, (R() - 0.5) * 6 - 0.5), v: new THREE.Vector3((R() - 0.5) * 0.06, 0.03 + 0.05 * R(), (R() - 0.5) * 0.04), b: 0.15 + 0.35 * R() });
+  }
+}
+
+function points(count, size, tex) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const mat = new THREE.PointsMaterial({ size, map: tex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  scene.add(new THREE.Points(geo, mat));
+  return { geo, pos, col };
+}
+
+dionysus.clip({
+  async init(ctx) {
+    ctx.canvas.width = ctx.width;
+    ctx.canvas.height = ctx.height;
+    renderer = new THREE.WebGLRenderer({ canvas: ctx.canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(ctx.width, ctx.height, false);
+    renderer.setClearColor("#02050c", 1);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(38, ctx.width / ctx.height, 0.1, 100);
+    buildTree();
+    const tex = glowTexture();
+
+    halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: "#0b3a8a", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
+    halo.scale.set(7.5, 7.5, 1);
+    halo.position.set(0, -0.3, -1.2);
+    scene.add(halo);
+
+    edgeGeo = new THREE.BufferGeometry();
+    edgePos = new Float32Array(edges.length * 6);
+    edgeCol = new Float32Array(edges.length * 6);
+    edgeGeo.setAttribute("position", new THREE.BufferAttribute(edgePos, 3));
+    edgeGeo.setAttribute("color", new THREE.BufferAttribute(edgeCol, 3));
+    scene.add(new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+
+    ({ geo: nodeGeo, pos: nodePos, col: nodeCol } = points(nodes.length, 0.085, tex));
+    ({ geo: pulseGeo, pos: pulsePos, col: pulseCol } = points(pulses.length, 0.11, tex));
+    ({ geo: dustGeo, pos: dustPos, col: dustCol } = points(dust.length, 0.035, tex));
+  },
+
+  render(t, ctx) {
+    const prog = clamp01(t / ctx.duration);
+    const tmp = new THREE.Vector3();
+
+    // Camera: a slow pull-back with a 15 degree orbit; it tilts up as the tree grows.
+    const m = easeInOut(prog);
+    const dist = 4.5 + 2.2 * m;
+    const ang = THREE.MathUtils.degToRad(-7.5 + 15 * m);
+    const lookY = -0.75 + 0.55 * smooth(prog / 0.8);
+    camera.position.set(Math.sin(ang) * dist, lookY + 0.25, Math.cos(ang) * dist);
+    camera.lookAt(0, lookY, 0);
+
+    halo.material.opacity = 0.55 * smooth(prog / 0.5);
+
+    nodes.forEach((n, i) => {
+      const a = smooth((prog - n.born) / 0.06) * n.bright;
+      nodePos.set([n.p.x, n.p.y, n.p.z], i * 3);
+      nodeCol.set([NODE.r * a, NODE.g * a, NODE.b * a], i * 3);
+    });
+
+    edges.forEach((e, i) => {
+      const f = smooth((prog - e.start) / EDGE_GROW) * e.reach;
+      tmp.copy(e.a.p).lerp(e.b.p, f);
+      edgePos.set([e.a.p.x, e.a.p.y, e.a.p.z, tmp.x, tmp.y, tmp.z], i * 6);
+      const base = f > 0 ? (e.faint ? 0.35 : 0.55) : 0;
+      const tip = e.faint ? 0 : base;   // reaching lines fade out toward the empty apex
+      edgeCol.set([EDGE.r * base, EDGE.g * base, EDGE.b * base, EDGE.r * tip, EDGE.g * tip, EDGE.b * tip], i * 6);
+    });
+
+    pulses.forEach((p, i) => {
+      const ready = smooth((prog - (p.e.start + EDGE_GROW)) / 0.05);
+      const ph = fract(t * p.speed + p.off);
+      tmp.copy(p.e.a.p).lerp(p.e.b.p, ph);
+      const b = ready * Math.sin(Math.PI * ph);
+      pulsePos.set([tmp.x, tmp.y, tmp.z], i * 3);
+      pulseCol.set([PULSE.r * b, PULSE.g * b, PULSE.b * b], i * 3);
+    });
+
+    dust.forEach((d, i) => {
+      dustPos.set([d.p.x + d.v.x * t, d.p.y + d.v.y * t, d.p.z + d.v.z * t], i * 3);
+      const b = d.b * smooth(prog / 0.3);
+      dustCol.set([DUST.r * b, DUST.g * b, DUST.b * b], i * 3);
+    });
+
+    for (const g of [nodeGeo, edgeGeo, pulseGeo, dustGeo]) {
+      g.attributes.position.needsUpdate = true;
+      g.attributes.color.needsUpdate = true;
+      g.computeBoundingSphere();
+    }
+    renderer.render(scene, camera);
+  },
+});
+</script></body></html>
