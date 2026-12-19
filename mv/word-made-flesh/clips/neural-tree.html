@@ -2,21 +2,22 @@
 <html><head><script type="application/json" id="dionysus-clip">{
  "format": "dionysus.htmlclip/1",
  "name": "Neural network Christmas tree",
- "description": "Shot s14: a blue neural network grows into a Christmas tree of light while pulses race up its connections. The very top stays empty where the star belongs (shot s30 fills it).",
+ "description": "Shot s14: a neural network lights up from the base in a rising wave and becomes a tall, tiered Christmas tree of cold blue light: layers of neurons joined by thin lines with data pulses racing upward, a spiral garland of light, a few bright ornament nodes, a reflective floor with a ripple, drifting dust and distant stars. The very top stays empty, a dark gap where a star should be (it is filled in s30). The camera starts low and close and cranes back to reveal the whole tree. Bloom, tone mapping, vignette and grain are done in the clip. Everything is computed from t.",
  "durationSec": 3.45,
  "width": 1920,
  "height": 1080,
  "aspect": "16:9",
- "background": "#02050c",
+ "background": "#01030a",
  "libs": ["three"]
 }</script>
 <meta charset="utf-8">
-<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}canvas{display:block;width:100%;height:100%}</style>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#01030a}canvas{display:block;width:100%;height:100%}</style>
 </head>
 <body><canvas id="c"></canvas>
 <script type="module">
 import * as THREE from "three";
 
+// ---------------------------------------------------------------- helpers
 // Seeded random numbers: the same tree every time, so any frame can be rendered on its own.
 function rng(seed) {
   return () => {
@@ -28,171 +29,563 @@ function rng(seed) {
 }
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
-const easeInOut = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
-const fract = (x) => x - Math.floor(x);
+const easeInOut = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(x));
+const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 2.4);
+const lerp = (a, b, k) => a + (b - a) * k;
 
-const H = 3.2;          // tree height
-const BASE_Y = -1.6;    // bottom of the tree
-const R0 = 1.38;        // radius at the bottom
-const TOP = 0.86;       // nodes stop at 86% of the height: the apex stays an empty gap
-const TIERS = 11;
-const GROW_START = 0.02, GROW_SPAN = 0.6, EDGE_GROW = 0.1;  // in fractions of the clip
+// The animation is designed for 3.45 s and stretches to the clip's real length.
+const DESIGN = 3.45;
+// Tree: height to the (empty) apex, base radius, where the network stops, and the lighting-up window.
+const H = 4.3, R = 1.8, TOP = 0.84 * H, TIERS = 5, RINGS_PER_TIER = 4;
+const GROW0 = 0.06, GROW1 = 2.4;
+const birthAt = (y) => GROW0 + (GROW1 - GROW0) * Math.pow(clamp01(y / TOP), 0.85);
 
-const NODE = new THREE.Color("#bfeeff"), EDGE = new THREE.Color("#2fb8ff"), PULSE = new THREE.Color("#e8fbff"), DUST = new THREE.Color("#3a7bd5");
-let renderer, scene, camera;
-const nodes = [], edges = [], pulses = [], dust = [];
-let nodePos, nodeCol, edgePos, edgeCol, pulsePos, pulseCol, dustPos, dustCol, nodeGeo, edgeGeo, pulseGeo, dustGeo, halo;
+const COL = {
+  deep: new THREE.Color(0.10, 0.28, 1.0),
+  cyan: new THREE.Color(0.18, 0.78, 1.0),
+  hot: new THREE.Color(0.82, 0.96, 1.0),
+  violet: new THREE.Color(0.48, 0.38, 1.0),
+};
 
-function glowTexture() {
-  const s = 128, c = document.createElement("canvas");
-  c.width = c.height = s;
-  const g = c.getContext("2d");
-  const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
-  gr.addColorStop(0, "rgba(255,255,255,1)");
-  gr.addColorStop(0.16, "rgba(225,247,255,0.9)");
-  gr.addColorStop(0.42, "rgba(90,200,255,0.28)");
-  gr.addColorStop(1, "rgba(40,120,255,0)");
-  g.fillStyle = gr;
-  g.fillRect(0, 0, s, s);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
+// ---------------------------------------------------------------- shaders
+const COMMON_VERT = /* glsl */`
+  uniform float uTime; uniform float uReflect; uniform float uScale;
+  float reflFade(vec4 wp) { return uReflect > 0.5 ? 0.16 * exp(-abs(wp.y) * 0.85) : 1.0; }
+  float depthFade(vec4 mv) { return mix(0.3, 1.0, smoothstep(19.0, 5.0, -mv.z)); }
+`;
+
+// Neurons and ornaments: soft sprites with a hot core; they flash as they ignite.
+const nodeMat = (reflect) => new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 } },
+  vertexShader: COMMON_VERT + /* glsl */`
+    attribute float aSize; attribute float aBirth; attribute float aBright; attribute float aSeed; attribute vec3 aColor;
+    varying vec3 vColor; varying float vA;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec4 mv = viewMatrix * wp;
+      float age = uTime - aBirth;
+      float life = smoothstep(0.0, 0.18, age);
+      float flash = age > 0.0 ? exp(-age * 5.0) : 0.0;
+      float tw = 0.78 + 0.22 * sin(uTime * 2.6 + aSeed * 47.0);
+      vColor = aColor * aBright * tw * (1.0 + 2.2 * flash);
+      vA = life * depthFade(mv) * reflFade(wp);
+      gl_PointSize = aSize * uScale * (1.0 + 0.9 * flash) / -mv.z;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    varying vec3 vColor; varying float vA;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float r2 = dot(p, p);
+      if (r2 > 1.0) discard;
+      float core = exp(-r2 * 22.0), halo = exp(-r2 * 5.0) * 0.28;
+      vec3 c = mix(vColor, vec3(1.0) * length(vColor) * 0.75, core * 0.6) * (core * 2.4 + halo);
+      gl_FragColor = vec4(c * vA, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// Synapses: they draw themselves upward, then carry pulses of light.
+const edgeMat = (reflect) => new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uTop: { value: TOP },
+    uColA: { value: COL.deep }, uColB: { value: COL.cyan }, uHot: { value: COL.hot },
+  },
+  vertexShader: COMMON_VERT + /* glsl */`
+    attribute float aAlong; attribute float aBirth; attribute float aDur; attribute float aBright;
+    attribute float aSeed; attribute float aFade; attribute float aSpeed;
+    varying float vAlong; varying float vBirth; varying float vDur; varying float vBright;
+    varying float vSeed; varying float vFade; varying float vSpeed; varying float vA; varying float vH;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec4 mv = viewMatrix * wp;
+      vAlong = aAlong; vBirth = aBirth; vDur = aDur; vBright = aBright; vSeed = aSeed; vFade = aFade; vSpeed = aSpeed;
+      vA = depthFade(mv) * reflFade(wp);
+      vH = position.y;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform float uTime; uniform float uTop; uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uHot;
+    varying float vAlong; varying float vBirth; varying float vDur; varying float vBright;
+    varying float vSeed; varying float vFade; varying float vSpeed; varying float vA; varying float vH;
+    void main() {
+      float grow = clamp((uTime - vBirth) / vDur, 0.0, 1.0);
+      if (vAlong > grow) discard;
+      float head = (1.0 - step(0.999, grow)) * exp(-pow((grow - vAlong) * 9.0, 2.0));
+      float ph = fract(vAlong * 0.8 - uTime * vSpeed + vSeed);
+      float pulse = pow(smoothstep(0.72, 1.0, ph), 3.0) * smoothstep(0.0, 0.5, uTime - vBirth - vDur);
+      float fade = mix(1.0, pow(1.0 - vAlong, 1.6), vFade);
+      vec3 base = mix(uColA, uColB, clamp(vH / uTop, 0.0, 1.0));
+      vec3 c = base * (0.2 + 1.6 * pulse) + uHot * (2.4 * head + 0.7 * pulse);
+      gl_FragColor = vec4(c * vBright * fade * vA, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// The garland: a dense spiral of light with bright dashes running up it.
+const garlandMat = (reflect) => new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uHot: { value: COL.hot }, uCyan: { value: COL.cyan } },
+  vertexShader: COMMON_VERT + /* glsl */`
+    attribute float aT; attribute float aBirth;
+    varying float vB; varying float vA;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec4 mv = viewMatrix * wp;
+      float age = uTime - aBirth;
+      float life = smoothstep(0.0, 0.12, age);
+      float dash = pow(0.5 + 0.5 * sin(aT * 95.0 - uTime * 7.5), 10.0);
+      vB = (0.16 + 1.5 * dash + 2.0 * exp(-max(age, 0.0) * 8.0) * life);
+      vA = life * depthFade(mv) * reflFade(wp);
+      gl_PointSize = 0.026 * uScale / -mv.z;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform vec3 uHot; uniform vec3 uCyan;
+    varying float vB; varying float vA;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float r2 = dot(p, p);
+      if (r2 > 1.0) discard;
+      float k = exp(-r2 * 6.0);
+      gl_FragColor = vec4(mix(uCyan, uHot, 0.6) * vB * k * vA, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// A faint glow inside the tree, so it reads as a lit volume and not only as a wire frame.
+const coreMat = (reflect) => new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uTop: { value: TOP }, uG0: { value: GROW0 }, uG1: { value: GROW1 } },
+  vertexShader: COMMON_VERT + /* glsl */`
+    uniform float uTop;
+    varying float vFacing; varying float vY; varying float vA;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec4 mv = viewMatrix * wp;
+      vec3 n = normalize(normalMatrix * normal);
+      vFacing = abs(dot(n, normalize(-mv.xyz)));
+      vY = position.y + 0.5 * uTop * 1.04;
+      vA = reflFade(wp);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform float uTime; uniform float uTop; uniform float uG0; uniform float uG1;
+    varying float vFacing; varying float vY; varying float vA;
+    void main() {
+      float k = clamp(vY / uTop, 0.0, 1.0);
+      float birth = uG0 + (uG1 - uG0) * pow(k, 0.85);
+      float on = smoothstep(0.0, 0.35, uTime - birth);
+      float g = pow(vFacing, 2.5) * (1.0 - 0.6 * k) * 0.055;
+      vec3 c = mix(vec3(0.08, 0.25, 1.0), vec3(0.2, 0.7, 1.0), k);
+      gl_FragColor = vec4(c * g * on * vA, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+});
+
+// Dust and far stars
+const dustMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uReflect: { value: 0 } },
+  vertexShader: COMMON_VERT + /* glsl */`
+    attribute float aSize; attribute float aSeed; attribute float aSpeed;
+    varying float vA;
+    void main() {
+      vec3 p = position;
+      p.y = mod(p.y + uTime * aSpeed, 6.5) - 0.8;
+      p.x += 0.12 * sin(uTime * 0.7 + aSeed * 30.0);
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      vA = (0.25 + 0.35 * sin(aSeed * 91.0 + uTime * 1.7)) * smoothstep(0.0, 1.2, uTime + aSeed);
+      gl_PointSize = aSize * uScale / -mv.z;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    varying float vA;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float r2 = dot(p, p);
+      if (r2 > 1.0) discard;
+      gl_FragColor = vec4(vec3(0.35, 0.65, 1.0) * exp(-r2 * 3.0) * 0.7 * max(vA, 0.0), 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const starMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 } },
+  vertexShader: /* glsl */`
+    attribute float aSize; attribute float aSeed; uniform float uTime; varying float vA;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      vA = 0.35 + 0.3 * sin(aSeed * 70.0 + uTime * 2.0);
+      gl_PointSize = aSize;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    varying float vA;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float r2 = dot(p, p);
+      if (r2 > 1.0) discard;
+      gl_FragColor = vec4(vec3(0.7, 0.82, 1.0) * exp(-r2 * 4.0) * 0.5 * vA, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// The floor: a pool of light, fine rings, a glowing skirt at the base and a ripple when the tree ignites.
+const floorMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uR: { value: R } },
+  vertexShader: /* glsl */`
+    varying vec3 vW;
+    void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+  fragmentShader: /* glsl */`
+    uniform float uTime; uniform float uR; varying vec3 vW;
+    void main() {
+      float d = length(vW.xz);
+      float on = smoothstep(0.0, 0.6, uTime);
+      float pool = exp(-d * d * 0.3) * 0.16;
+      float rd = d * 1.4;
+      float g = abs(fract(rd + 0.5) - 0.5) / max(fwidth(rd), 1e-4);
+      float rings = (1.0 - min(g, 1.0)) * exp(-d * 0.42) * 0.09;
+      float skirt = exp(-pow((d - uR * 1.12) * 18.0, 2.0)) * 0.15;
+      float age = uTime - 0.06;
+      float rip = age > 0.0 ? exp(-pow((d - age * 3.2) * 4.0, 2.0)) * exp(-age * 2.2) * exp(-d * 0.18) * 0.45 : 0.0;
+      vec3 c = vec3(0.12, 0.42, 1.0) * (pool + rings) + vec3(0.3, 0.8, 1.0) * (skirt * smoothstep(0.05, 0.5, uTime) + rip);
+      gl_FragColor = vec4(c * on, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// Post: bright pass, blur chain and the final grade.
+const QUAD_VERT = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+const brightMat = new THREE.ShaderMaterial({
+  uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uThr: { value: 0.22 } },
+  vertexShader: QUAD_VERT,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uThr; varying vec2 vUv;
+    void main() {
+      vec3 c = 0.25 * (texture2D(tSrc, vUv + uTexel * vec2(-0.5, -0.5)).rgb + texture2D(tSrc, vUv + uTexel * vec2(0.5, -0.5)).rgb
+                     + texture2D(tSrc, vUv + uTexel * vec2(-0.5, 0.5)).rgb + texture2D(tSrc, vUv + uTexel * vec2(0.5, 0.5)).rgb);
+      float l = max(c.r, max(c.g, c.b));
+      gl_FragColor = vec4(c * clamp((l - uThr) / max(l, 1e-4), 0.0, 1.0), 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const downMat = new THREE.ShaderMaterial({
+  uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } },
+  vertexShader: QUAD_VERT,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tSrc; uniform vec2 uTexel; varying vec2 vUv;
+    void main() {
+      gl_FragColor = vec4(0.25 * (texture2D(tSrc, vUv + uTexel * vec2(-1.0, -1.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(1.0, -1.0)).rgb
+                     + texture2D(tSrc, vUv + uTexel * vec2(-1.0, 1.0)).rgb + texture2D(tSrc, vUv + uTexel * vec2(1.0, 1.0)).rgb), 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const blurMat = new THREE.ShaderMaterial({
+  uniforms: { tSrc: { value: null }, uDir: { value: new THREE.Vector2() } },
+  vertexShader: QUAD_VERT,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tSrc; uniform vec2 uDir; varying vec2 vUv;
+    void main() {
+      vec3 c = texture2D(tSrc, vUv).rgb * 0.2270270270;
+      c += texture2D(tSrc, vUv + uDir * 1.3846153846).rgb * 0.3162162162;
+      c += texture2D(tSrc, vUv - uDir * 1.3846153846).rgb * 0.3162162162;
+      c += texture2D(tSrc, vUv + uDir * 3.2307692308).rgb * 0.0702702703;
+      c += texture2D(tSrc, vUv - uDir * 3.2307692308).rgb * 0.0702702703;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+const finalMat = new THREE.ShaderMaterial({
+  uniforms: {
+    tScene: { value: null }, tB0: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tB4: { value: null },
+    uTime: { value: 0 }, uRes: { value: new THREE.Vector2() }, uExposure: { value: 1.05 }, uBloom: { value: 0.9 }, uFade: { value: 1 },
+  },
+  vertexShader: QUAD_VERT,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tScene; uniform sampler2D tB0; uniform sampler2D tB1; uniform sampler2D tB2; uniform sampler2D tB3; uniform sampler2D tB4;
+    uniform float uTime; uniform vec2 uRes; uniform float uExposure; uniform float uBloom; uniform float uFade;
+    varying vec2 vUv;
+    vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+    float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+    void main() {
+      vec2 cc = vUv - 0.5;
+      float ca = 0.006 * dot(cc, cc);
+      vec3 col = vec3(texture2D(tScene, vUv + cc * ca).r, texture2D(tScene, vUv).g, texture2D(tScene, vUv - cc * ca).b);
+      vec3 bloom = texture2D(tB0, vUv).rgb * 0.5 + texture2D(tB1, vUv).rgb * 0.55 + texture2D(tB2, vUv).rgb * 0.55
+                 + texture2D(tB3, vUv).rgb * 0.45 + texture2D(tB4, vUv).rgb * 0.35;
+      vec2 q = vec2(cc.x * uRes.x / uRes.y, cc.y);
+      vec3 bg = mix(vec3(0.005, 0.012, 0.034), vec3(0.0005, 0.001, 0.004), smoothstep(0.0, 0.9, length(q - vec2(0.0, -0.08))));
+      col = bg + col + bloom * uBloom;
+      col = aces(col * uExposure);
+      float vig = smoothstep(1.2, 0.3, length(q * vec2(0.85, 1.15)));
+      col *= mix(0.35, 1.0, vig) * uFade;
+      col = pow(col, vec3(1.0 / 2.2));
+      col += (hash(vUv * uRes + fract(uTime * 7.13) * 100.0) - 0.5) * 0.03;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+  depthTest: false, depthWrite: false,
+});
+
+// ---------------------------------------------------------------- the tree
+function radiusAt(y) {
+  const k = clamp01(y / H);
+  const s = (y / TOP * TIERS) % 1;                  // where we are inside a tier: 0 = its flared bottom
+  return R * (1 - k) * (1.24 - 0.48 * s);
 }
 
-function buildTree() {
-  const R = rng(20261225);
-  const tiers = [];
-  for (let k = 0; k < TIERS; k++) {
-    const h = (k / (TIERS - 1)) * TOP;
-    const radius = R0 * (1 - h);
-    const outer = Math.max(5, Math.round(8 + 34 * (1 - h)));
-    const inner = Math.round(outer * 0.35);
-    const twist = k * 0.55;
-    const tier = [];
-    for (let i = 0; i < outer + inner; i++) {
-      const isInner = i >= outer;
-      const a = twist + ((isInner ? i - outer : i) / (isInner ? Math.max(1, inner) : outer)) * Math.PI * 2 + (R() - 0.5) * 0.3;
-      const rr = isInner ? radius * (0.25 + 0.4 * R()) : radius * (0.84 + 0.16 * R());
-      const y = BASE_Y + h * H + (R() - 0.5) * 0.09;
-      const n = { p: new THREE.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr), born: GROW_START + GROW_SPAN * (h / TOP) + 0.05 * R(), bright: 0.65 + 0.35 * R() };
-      nodes.push(n);
-      tier.push(n);
+function buildTree(R_) {
+  const nodes = [];      // { p: Vector3, ring, outer, birth, size, bright, color }
+  const rings = [];
+  const nRings = TIERS * RINGS_PER_TIER;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < nRings; i++) {
+    const tier = Math.floor(i / RINGS_PER_TIER), s = (i % RINGS_PER_TIER) / RINGS_PER_TIER;
+    const y = (tier + s) / TIERS * TOP + 0.1 - 0.04 * (1 - s);
+    const r = radiusAt(y);
+    const n = Math.max(6, Math.round(7 + 30 * r / R));
+    const ring = { outer: [], inner: [], y, r };
+    for (let j = 0; j < n; j++) {
+      const a = (j + 0.35 * (R_() - 0.5)) / n * Math.PI * 2 + i * golden;
+      const rr = r * (0.93 + 0.08 * R_());
+      const yy = Math.max(0.03, y + 0.035 * (R_() - 0.5) - 0.12 * (1 - s) * (rr / R));
+      const node = { p: new THREE.Vector3(Math.cos(a) * rr, yy, Math.sin(a) * rr), ring: i, outer: true, a };
+      ring.outer.push(nodes.length); nodes.push(node);
     }
-    tiers.push(tier);
+    const ni = Math.round(n * 0.22);
+    for (let j = 0; j < ni; j++) {
+      const a = R_() * Math.PI * 2, rr = r * (0.2 + 0.45 * R_());
+      const node = { p: new THREE.Vector3(Math.cos(a) * rr, y + 0.06 * (R_() - 0.5), Math.sin(a) * rr), ring: i, outer: false, a };
+      ring.inner.push(nodes.length); nodes.push(node);
+    }
+    rings.push(ring);
   }
-  // Connections: each node to its two nearest nodes in the tier above, and to one neighbour in its own tier.
-  for (let k = 0; k < TIERS; k++) {
-    for (const n of tiers[k]) {
-      if (k + 1 < TIERS) {
-        const up = [...tiers[k + 1]].sort((a, b) => a.p.distanceToSquared(n.p) - b.p.distanceToSquared(n.p));
-        for (const m of up.slice(0, 2)) edges.push({ a: n, b: m, start: n.born, reach: 1 });
+  for (const nd of nodes) {
+    nd.birth = birthAt(nd.p.y) + 0.06 * R_();
+    nd.size = nd.outer ? 0.05 + 0.03 * R_() : 0.035 + 0.02 * R_();
+    nd.bright = nd.outer ? 0.75 + 0.35 * R_() : 0.4 + 0.2 * R_();
+    const k = nd.p.y / TOP;
+    nd.color = COL.deep.clone().lerp(COL.cyan, Math.min(1, k * 1.2));
+  }
+  // Ornaments: a few brighter, bigger neurons in ice white and soft violet
+  const outerIdx = nodes.map((n, i) => (n.outer ? i : -1)).filter((i) => i >= 0);
+  for (let k = 0; k < 26; k++) {
+    const nd = nodes[outerIdx[Math.floor(R_() * outerIdx.length)]];
+    nd.size *= 2.6; nd.bright = 1.25;
+    nd.color = R_() < 0.6 ? COL.hot.clone() : COL.violet.clone().lerp(COL.hot, 0.25);
+  }
+
+  const edges = [];      // { a, b (Vector3), birth, dur, bright, fade, speed }
+  const angDist = (x, y) => { let d = Math.abs(x - y) % (Math.PI * 2); return d > Math.PI ? Math.PI * 2 - d : d; };
+  const link = (ia, ib, bright, extra = {}) => {
+    const A = nodes[ia].p, B = nodes[ib].p;
+    const lowY = Math.min(A.y, B.y);
+    const [p0, p1] = A.y <= B.y ? [A, B] : [B, A];
+    edges.push({ a: p0, b: p1, birth: birthAt(lowY) + 0.04 + 0.05 * R_(), dur: 0.2 + 0.15 * R_(), bright, fade: 0, speed: 0.55 + 0.6 * R_(), ...extra });
+  };
+  for (let i = 0; i < rings.length; i++) {
+    const ring = rings[i], next = rings[i + 1];
+    ring.outer.forEach((ia, j) => {
+      link(ia, ring.outer[(j + 1) % ring.outer.length], 0.5);
+      if (next) {
+        const near = next.outer.slice().sort((x, y) => angDist(nodes[x].a, nodes[ia].a) - angDist(nodes[y].a, nodes[ia].a));
+        link(ia, near[0], 0.95); link(ia, near[1], 0.7);
       }
-      const side = tiers[k].filter((m) => m !== n).sort((a, b) => a.p.distanceToSquared(n.p) - b.p.distanceToSquared(n.p))[0];
-      if (side) edges.push({ a: n, b: side, start: Math.max(n.born, side.born), reach: 1 });
-    }
+    });
+    ring.inner.forEach((ia) => {
+      const near = ring.outer.slice().sort((x, y) => nodes[x].p.distanceTo(nodes[ia].p) - nodes[y].p.distanceTo(nodes[ia].p));
+      link(ia, near[0], 0.28); link(ia, near[1], 0.2);
+      if (next && next.inner.length) {
+        const up = next.inner.slice().sort((x, y) => nodes[x].p.distanceTo(nodes[ia].p) - nodes[y].p.distanceTo(nodes[ia].p))[0];
+        link(ia, up, 0.3);
+      }
+    });
   }
-  // The top tier reaches up toward the apex and stops short of it: the empty place where the star should be.
-  const apex = new THREE.Vector3(0, BASE_Y + H, 0);
-  for (const n of tiers[TIERS - 1]) edges.push({ a: n, b: { p: apex, born: n.born }, start: n.born + 0.04, reach: 0.42, faint: true });
-  // Pulses race upward along the grown connections.
-  const solid = edges.filter((e) => !e.faint && e.b.p.y > e.a.p.y + 0.05);
-  for (let i = 0; i < 280; i++) pulses.push({ e: solid[Math.floor(R() * solid.length)], speed: 1.1 + 1.2 * R(), off: R() });
-  // Faint drifting dust around the tree.
-  for (let i = 0; i < 360; i++) {
-    dust.push({ p: new THREE.Vector3((R() - 0.5) * 9, (R() - 0.5) * 5.5, (R() - 0.5) * 6 - 0.5), v: new THREE.Vector3((R() - 0.5) * 0.06, 0.03 + 0.05 * R(), (R() - 0.5) * 0.04), b: 0.15 + 0.35 * R() });
+  // Faint reaches from the top ring toward the empty apex: they fade out before they get there.
+  const apex = new THREE.Vector3(0, H, 0);
+  for (const ia of rings[rings.length - 1].outer) {
+    const A = nodes[ia].p;
+    edges.push({ a: A, b: A.clone().lerp(apex, 0.4), birth: GROW1 + 0.05 + 0.1 * R_(), dur: 0.35, bright: 0.6, fade: 1, speed: 0.9 });
   }
+  // A thin trunk of light up the middle
+  for (let k = 0; k < 16; k++) {
+    const y0 = k / 16 * TOP * 0.92, y1 = (k + 1) / 16 * TOP * 0.92;
+    edges.push({ a: new THREE.Vector3(0, y0, 0), b: new THREE.Vector3(0, y1, 0), birth: birthAt(y0), dur: 0.12, bright: 0.55, fade: 0, speed: 1.4 });
+  }
+  return { nodes, edges };
 }
 
-function points(count, size, tex) {
-  const geo = new THREE.BufferGeometry();
-  const pos = new Float32Array(count * 3), col = new Float32Array(count * 3);
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  const mat = new THREE.PointsMaterial({ size, map: tex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
-  scene.add(new THREE.Points(geo, mat));
-  return { geo, pos, col };
+function nodeGeometry(nodes) {
+  const g = new THREE.BufferGeometry();
+  const n = nodes.length;
+  const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+  const size = new Float32Array(n), birth = new Float32Array(n), bright = new Float32Array(n), seed = new Float32Array(n);
+  nodes.forEach((nd, i) => {
+    pos.set([nd.p.x, nd.p.y, nd.p.z], i * 3); col.set([nd.color.r, nd.color.g, nd.color.b], i * 3);
+    size[i] = nd.size; birth[i] = nd.birth; bright[i] = nd.bright; seed[i] = (i * 0.618034) % 1;
+  });
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  g.setAttribute("aBirth", new THREE.BufferAttribute(birth, 1));
+  g.setAttribute("aBright", new THREE.BufferAttribute(bright, 1));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  return g;
 }
+
+function edgeGeometry(edges, R_) {
+  const g = new THREE.BufferGeometry();
+  const n = edges.length * 2;
+  const pos = new Float32Array(n * 3);
+  const attrs = { aAlong: new Float32Array(n), aBirth: new Float32Array(n), aDur: new Float32Array(n), aBright: new Float32Array(n), aSeed: new Float32Array(n), aFade: new Float32Array(n), aSpeed: new Float32Array(n) };
+  edges.forEach((e, i) => {
+    const seed = R_();
+    [[e.a, 0], [e.b, 1]].forEach(([p, along], k) => {
+      const v = i * 2 + k;
+      pos.set([p.x, p.y, p.z], v * 3);
+      attrs.aAlong[v] = along; attrs.aBirth[v] = e.birth; attrs.aDur[v] = e.dur; attrs.aBright[v] = e.bright;
+      attrs.aSeed[v] = seed; attrs.aFade[v] = e.fade; attrs.aSpeed[v] = e.speed;
+    });
+  });
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  for (const [k, v] of Object.entries(attrs)) g.setAttribute(k, new THREE.BufferAttribute(v, 1));
+  return g;
+}
+
+function garlandGeometry() {
+  const N = 4200, turns = 5.2;
+  const pos = new Float32Array(N * 3), at = new Float32Array(N), birth = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const k = i / (N - 1);
+    const y = 0.1 + k * (TOP * 0.97 - 0.1);
+    const a = k * turns * Math.PI * 2 + 0.6;
+    const r = R * (1 - y / H) * 1.12 + 0.02;
+    pos.set([Math.cos(a) * r, y, Math.sin(a) * r], i * 3);
+    at[i] = k; birth[i] = birthAt(y) + 0.12;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("aT", new THREE.BufferAttribute(at, 1));
+  g.setAttribute("aBirth", new THREE.BufferAttribute(birth, 1));
+  return g;
+}
+
+function dustGeometry(R_) {
+  const N = 520;
+  const pos = new Float32Array(N * 3), size = new Float32Array(N), seed = new Float32Array(N), speed = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const a = R_() * Math.PI * 2, r = 0.6 + 5.5 * Math.sqrt(R_());
+    pos.set([Math.cos(a) * r, R_() * 6.5 - 0.8, Math.sin(a) * r], i * 3);
+    size[i] = 0.012 + 0.03 * R_() * R_(); seed[i] = R_(); speed[i] = 0.05 + 0.12 * R_();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  g.setAttribute("aSpeed", new THREE.BufferAttribute(speed, 1));
+  return g;
+}
+
+function starGeometry(R_) {
+  const N = 900;
+  const pos = new Float32Array(N * 3), size = new Float32Array(N), seed = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const u = R_() * 2 - 1, a = R_() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    pos.set([Math.cos(a) * s * 45, Math.abs(u) * 30 + 2, Math.sin(a) * s * 45], i * 3);
+    size[i] = 1 + 2.2 * R_() * R_(); seed[i] = R_();
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  return g;
+}
+
+// ---------------------------------------------------------------- set-up and render
+let S = null;
 
 dionysus.clip({
-  async init(ctx) {
-    ctx.canvas.width = ctx.width;
-    ctx.canvas.height = ctx.height;
-    renderer = new THREE.WebGLRenderer({ canvas: ctx.canvas, antialias: true, preserveDrawingBuffer: true });
+  init(ctx) {
+    const W = ctx.width, Hh = ctx.height;
+    ctx.canvas.width = W; ctx.canvas.height = Hh;
+    const renderer = new THREE.WebGLRenderer({ canvas: ctx.canvas, antialias: false, preserveDrawingBuffer: true, alpha: false });
     renderer.setPixelRatio(1);
-    renderer.setSize(ctx.width, ctx.height, false);
-    renderer.setClearColor("#02050c", 1);
-    scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(38, ctx.width / ctx.height, 0.1, 100);
-    buildTree();
-    const tex = glowTexture();
+    renderer.setSize(W, Hh, false);
+    renderer.autoClear = true;
+    renderer.setClearColor(0x000000, 1);
 
-    halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: "#0b3a8a", transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 }));
-    halo.scale.set(7.5, 7.5, 1);
-    halo.position.set(0, -0.3, -1.2);
-    scene.add(halo);
+    const R_ = rng(20261225);
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(35, W / Hh, 0.05, 200);
+    const { nodes, edges } = buildTree(R_);
+    const nodeG = nodeGeometry(nodes), edgeG = edgeGeometry(edges, R_), garG = garlandGeometry();
+    const coreG = new THREE.ConeGeometry(R * 1.02, TOP * 1.04, 72, 1, true);
+    const mats = [];
+    const add = (parent, obj) => { parent.add(obj); mats.push(obj.material); return obj; };
+    const tree = new THREE.Group(), mirror = new THREE.Group();
+    mirror.scale.y = -1;
+    scene.add(tree, mirror);
+    for (const [grp, refl] of [[tree, false], [mirror, true]]) {
+      add(grp, new THREE.LineSegments(edgeG, edgeMat(refl)));
+      add(grp, new THREE.Points(garG, garlandMat(refl)));
+      add(grp, new THREE.Points(nodeG, nodeMat(refl)));
+      const core = add(grp, new THREE.Mesh(coreG, coreMat(refl)));
+      core.position.y = TOP * 1.04 / 2;
+    }
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
+    floor.rotation.x = -Math.PI / 2; add(scene, floor);
+    add(scene, new THREE.Points(dustGeometry(R_), dustMat));
+    add(scene, new THREE.Points(starGeometry(R_), starMat));
+    scene.traverse((o) => { o.frustumCulled = false; });
 
-    edgeGeo = new THREE.BufferGeometry();
-    edgePos = new Float32Array(edges.length * 6);
-    edgeCol = new Float32Array(edges.length * 6);
-    edgeGeo.setAttribute("position", new THREE.BufferAttribute(edgePos, 3));
-    edgeGeo.setAttribute("color", new THREE.BufferAttribute(edgeCol, 3));
-    scene.add(new THREE.LineSegments(edgeGeo, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
-
-    ({ geo: nodeGeo, pos: nodePos, col: nodeCol } = points(nodes.length, 0.085, tex));
-    ({ geo: pulseGeo, pos: pulsePos, col: pulseCol } = points(pulses.length, 0.11, tex));
-    ({ geo: dustGeo, pos: dustPos, col: dustCol } = points(dust.length, 0.035, tex));
+    const rt = (w, h, samples = 0) => new THREE.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { type: THREE.HalfFloatType, samples, depthBuffer: samples > 0 });
+    const rtScene = rt(W, Hh, 4);
+    const levels = [2, 4, 8, 16, 32].map((d) => ({ a: rt(W / d, Hh / d), b: rt(W / d, Hh / d), w: Math.max(1, Math.round(W / d)), h: Math.max(1, Math.round(Hh / d)) }));
+    const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), brightMat);
+    quad.frustumCulled = false; quadScene.add(quad);
+    S = { renderer, scene, camera, mats, rtScene, levels, quadScene, quadCam, quad, W, Hh };
   },
 
   render(t, ctx) {
-    const prog = clamp01(t / ctx.duration);
-    const tmp = new THREE.Vector3();
+    const { renderer, scene, camera, mats, rtScene, levels, quadScene, quadCam, quad, W, Hh } = S;
+    const T = t * DESIGN / Math.max(0.1, ctx.duration || DESIGN);
+    const p = clamp01(T / DESIGN);
 
-    // Camera: a slow pull-back with a 15 degree orbit; it tilts up as the tree grows.
-    const m = easeInOut(prog);
-    const dist = 4.5 + 2.2 * m;
-    const ang = THREE.MathUtils.degToRad(-7.5 + 15 * m);
-    const lookY = -0.75 + 0.55 * smooth(prog / 0.8);
-    camera.position.set(Math.sin(ang) * dist, lookY + 0.25, Math.cos(ang) * dist);
-    camera.lookAt(0, lookY, 0);
+    // Camera: starts low and close on the igniting base, cranes back and up to reveal the whole tree.
+    const e = easeInOut(p), o = easeOut(p);
+    const ang = lerp(-0.22, 0.17, e);
+    const dist = lerp(5.0, 10.4, o);
+    camera.position.set(Math.sin(ang) * dist, lerp(0.45, 2.15, e), Math.cos(ang) * dist);
+    camera.lookAt(0, lerp(1.0, 2.2, e), 0);
+    camera.updateMatrixWorld();
 
-    halo.material.opacity = 0.55 * smooth(prog / 0.5);
-
-    nodes.forEach((n, i) => {
-      const a = smooth((prog - n.born) / 0.06) * n.bright;
-      nodePos.set([n.p.x, n.p.y, n.p.z], i * 3);
-      nodeCol.set([NODE.r * a, NODE.g * a, NODE.b * a], i * 3);
-    });
-
-    edges.forEach((e, i) => {
-      const f = smooth((prog - e.start) / EDGE_GROW) * e.reach;
-      tmp.copy(e.a.p).lerp(e.b.p, f);
-      edgePos.set([e.a.p.x, e.a.p.y, e.a.p.z, tmp.x, tmp.y, tmp.z], i * 6);
-      const base = f > 0 ? (e.faint ? 0.35 : 0.55) : 0;
-      const tip = e.faint ? 0 : base;   // reaching lines fade out toward the empty apex
-      edgeCol.set([EDGE.r * base, EDGE.g * base, EDGE.b * base, EDGE.r * tip, EDGE.g * tip, EDGE.b * tip], i * 6);
-    });
-
-    pulses.forEach((p, i) => {
-      const ready = smooth((prog - (p.e.start + EDGE_GROW)) / 0.05);
-      const ph = fract(t * p.speed + p.off);
-      tmp.copy(p.e.a.p).lerp(p.e.b.p, ph);
-      const b = ready * Math.sin(Math.PI * ph);
-      pulsePos.set([tmp.x, tmp.y, tmp.z], i * 3);
-      pulseCol.set([PULSE.r * b, PULSE.g * b, PULSE.b * b], i * 3);
-    });
-
-    dust.forEach((d, i) => {
-      dustPos.set([d.p.x + d.v.x * t, d.p.y + d.v.y * t, d.p.z + d.v.z * t], i * 3);
-      const b = d.b * smooth(prog / 0.3);
-      dustCol.set([DUST.r * b, DUST.g * b, DUST.b * b], i * 3);
-    });
-
-    for (const g of [nodeGeo, edgeGeo, pulseGeo, dustGeo]) {
-      g.attributes.position.needsUpdate = true;
-      g.attributes.color.needsUpdate = true;
-      g.computeBoundingSphere();
+    const scale = Hh / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+    for (const m of mats) {
+      if (m.uniforms.uTime) m.uniforms.uTime.value = T;
+      if (m.uniforms.uScale) m.uniforms.uScale.value = scale;
     }
+
+    const pass = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); };
+    renderer.setRenderTarget(rtScene);
     renderer.render(scene, camera);
+
+    brightMat.uniforms.tSrc.value = rtScene.texture;
+    brightMat.uniforms.uTexel.value.set(1 / W, 1 / Hh);
+    pass(brightMat, levels[0].a);
+    levels.forEach((L, i) => {
+      if (i > 0) {
+        downMat.uniforms.tSrc.value = levels[i - 1].a.texture;
+        downMat.uniforms.uTexel.value.set(0.5 / levels[i - 1].w, 0.5 / levels[i - 1].h);
+        pass(downMat, L.a);
+      }
+      blurMat.uniforms.tSrc.value = L.a.texture; blurMat.uniforms.uDir.value.set(1 / L.w, 0); pass(blurMat, L.b);
+      blurMat.uniforms.tSrc.value = L.b.texture; blurMat.uniforms.uDir.value.set(0, 1 / L.h); pass(blurMat, L.a);
+    });
+
+    const f = finalMat.uniforms;
+    f.tScene.value = rtScene.texture;
+    [f.tB0, f.tB1, f.tB2, f.tB3, f.tB4].forEach((u, i) => (u.value = levels[i].a.texture));
+    f.uTime.value = T; f.uRes.value.set(W, Hh);
+    f.uFade.value = smooth(T / 0.12);
+    pass(finalMat, null);
   },
 });
-</script></body></html>
+</script>
+</body></html>

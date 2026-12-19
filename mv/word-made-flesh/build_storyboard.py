@@ -225,14 +225,18 @@ ASSETS = [
     },
     {
         "id": "neural-tree", "name": "Neural network Christmas tree", "type": "html", "aspect": "16:9",
-        "prompt": "Three.js animation, about 3.3 seconds (one bar of the song), 1920x1080, deep black-blue space background. A glowing neural network "
-                  "made of thin cyan-blue light lines and small bright nodes grows upward from the bottom centre; "
-                  "pulses of white-blue light race along the lines. As it grows, the nodes arrange themselves into the "
-                  "shape of a giant cone-shaped Christmas tree made of light (about 70% of the frame height by the "
-                  "end). The very top of the tree stays EMPTY and dark: a clear gap where a star should be. The camera "
-                  "slowly pulls back and orbits about 15 degrees, revealing the enormous scale. Soft bloom on the "
-                  "lines, a few drifting particles, cold blue and cyan palette with no warm colours. Majestic but a "
-                  "little cold. Everything is computed from time t so any frame can be rendered on its own. No text.",
+        "prompt": "Three.js animation, 3.45 seconds (one bar of the song), 1920x1080, near-black navy night with distant stars. "
+                  "A neural network lights up from the base in a rising wave and becomes a tall Christmas tree of "
+                  "cold blue light with five flared tiers like a real fir: rings of neurons (soft glowing points with "
+                  "hot white cores that flash as they ignite) joined by thin lines that draw themselves upward, then "
+                  "carry pulses of light toward the top. A fine spiral garland of light with running dashes, about 26 "
+                  "bright ornament neurons in ice white and soft violet, a faint glow inside the tree, a dark "
+                  "reflective floor with a soft pool of light, fine rings and one ripple when the base ignites, "
+                  "drifting dust. The very top stays EMPTY and dark: faint lines reach toward it and fade out, a gap "
+                  "where a star should be (s30 fills it). The camera starts low and close on the igniting base and "
+                  "cranes back and up, orbiting about 20 degrees, until the whole tree fills about 70-80% of the "
+                  "frame height. Hand-made bloom, ACES tone mapping, slight lens fringing, vignette and fine grain. "
+                  "Cold blue and cyan, no warm colours. Everything is computed from time t. No text.",
         "source": "generate",
         "qa": ["A blue neural network grows into a Christmas tree shape", "The top of the tree is an empty gap with no star",
                "Smooth motion over the whole clip, no text"],
@@ -509,8 +513,9 @@ ai_shot("s13", "The machines", "Verse 2: 'we teach machines to think and speak'.
          "No readable labels or logos"])
 
 SHOTS.append({"id": "s14", "title": "The tree of light", "durationSec": 0, "render": "html", "clip": "neural-tree",
-              "description": "Verse 2: 'we chase a power with no end'. Three.js: a neural network grows into a "
-                             "Christmas tree of light with an empty top (the star comes in s30)."})
+              "description": "Verse 2: 'we chase a power with no end'. Three.js: a neural network lights up from "
+                             "the base and becomes a tiered Christmas tree of cold blue light while the camera cranes "
+                             "back; the top stays empty (the star comes in s30)."})
 
 ai_shot("s15", "One looks up", "Verse 2: 'and call the humble weak'.", 4.5,
         "On a crowded city shopping street on a snowy Christmas night, shoppers carrying gift bags hurry past glowing "
