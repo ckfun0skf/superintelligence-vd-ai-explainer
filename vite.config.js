@@ -5,6 +5,7 @@ export default defineConfig({
   base: './',
   server: { allowedHosts: ['5173-i6ej9mw22zqvl7le6qm1w-e0b5812a.us1.manus.computer'] },
   build: {
+    target: 'es2022',
     assetsInlineLimit: 0,
     rollupOptions: {
       input: {
@@ -13,6 +14,7 @@ export default defineConfig({
         neuralNetworks: resolve(process.cwd(), 'series/neural-networks/index.html'),
         llmDeepDive: resolve(process.cwd(), 'series/llm-deep-dive/index.html'),
         temperatureSampling: resolve(process.cwd(), 'series/temperature-and-sampling/index.html'),
+        nnShortSnake: resolve(process.cwd(), 'series/nn-short-snake/index.html'),
       },
     },
   },

@@ -1,8 +1,10 @@
-# Short — Build an AI that plays Snake (plan: script + 3D storyboard)
+# Short — Build an AI that plays Snake (script + 3D storyboard)
 
 Vertical 1080×1920, target **about 2:20–2:30** (Shorts allow up to 3 min). Links back to [Deep Dive 02 — How Neural Networks Work](../neural-networks/).
-Status: **plan for review (v4: three "Congratulations" milestones).** The narration audio will be generated in
-Manus from `narration-for-manus.md`; the scenes will then be timed to that audio by forced alignment.
+Status: **built.** Narration by Manus (`public/series/nn-short-snake/audio/narration-manus.wav`), aligned word by word;
+the finished short runs **2:25.7**. Preview: `npm run dev` → `/series/nn-short-snake/`. Build notes: [README.md](./README.md).
+
+Note: the built film uses a vertical measuring pole instead of a flat ruler (it fits the portrait frame), and word captions are burned in, as in the reference.
 
 ## Reference style (from the user's example: a 3D "how a 4-stroke engine works" Short)
 
