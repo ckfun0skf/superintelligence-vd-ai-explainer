@@ -4,7 +4,7 @@
   "meta": {
     "title": "Word Made Flesh",
     "logline": "The greatest Mind in the universe chose to become a small, vulnerable baby: a Christmas music video that contrasts a modern city racing to build superintelligence with a quiet stable in Bethlehem.",
-    "synopsis": "Planned against a 3:00 song: Intro 0:00, Verse 1 0:10, Chorus 1 0:40, Verse 2 1:08, Chorus 2 1:36, Bridge 2:02, Final chorus 2:22, Outro 2:50. Retime the shots to the final song.",
+    "synopsis": "Timed to the final song (186.36 s, 71.8 BPM): Intro (instrumental) 0.00s, Verse 1 14.77s, Chorus 1 41.19s, Verse 2 68.03s, Chorus 2 95.62s, Bridge 121.86s, Final chorus 146.89s, Outro 173.99s. Every cut lands on a beat; each lyric line is one bar.",
     "style": "Cinematic live-action Christmas film look: 35mm anamorphic lens, shallow depth of field, soft film grain, slow and graceful camera moves. Two worlds: a modern city on a snowy Christmas night (cold blue and teal, warmed by red and gold Christmas lights and gently falling snow) and ancient Bethlehem at night (warm candle-gold and amber oil-lamp light against deep blue darkness). Reverent, tender, full of wonder. Faces mostly in silhouette, backlit or seen from behind; focus on hands, light and wide shots. No on-screen text, no logos, no dialogue.",
     "language": "en",
     "aspect": "16:9",
@@ -229,12 +229,12 @@
       "name": "Neural network Christmas tree",
       "type": "html",
       "aspect": "16:9",
-      "prompt": "Three.js animation, 5 seconds, 1920x1080, deep black-blue space background. A glowing neural network made of thin cyan-blue light lines and small bright nodes grows upward from the bottom centre; pulses of white-blue light race along the lines. As it grows, the nodes arrange themselves into the shape of a giant cone-shaped Christmas tree made of light (about 70% of the frame height by the end). The very top of the tree stays EMPTY and dark: a clear gap where a star should be. The camera slowly pulls back and orbits about 15 degrees, revealing the enormous scale. Soft bloom on the lines, a few drifting particles, cold blue and cyan palette with no warm colours. Majestic but a little cold. Everything is computed from time t so any frame can be rendered on its own. No text.",
+      "prompt": "Three.js animation, about 3.3 seconds (one bar of the song), 1920x1080, deep black-blue space background. A glowing neural network made of thin cyan-blue light lines and small bright nodes grows upward from the bottom centre; pulses of white-blue light race along the lines. As it grows, the nodes arrange themselves into the shape of a giant cone-shaped Christmas tree made of light (about 70% of the frame height by the end). The very top of the tree stays EMPTY and dark: a clear gap where a star should be. The camera slowly pulls back and orbits about 15 degrees, revealing the enormous scale. Soft bloom on the lines, a few drifting particles, cold blue and cyan palette with no warm colours. Majestic but a little cold. Everything is computed from time t so any frame can be rendered on its own. No text.",
       "source": "generate",
       "qa": [
         "A blue neural network grows into a Christmas tree shape",
         "The top of the tree is an empty gap with no star",
-        "Smooth motion over the whole 5 s, no text"
+        "Smooth motion over the whole clip, no text"
       ]
     },
     {
@@ -242,7 +242,7 @@
       "name": "The last star",
       "type": "html",
       "aspect": "16:9",
-      "prompt": "Three.js or canvas animation, 5 seconds, 1920x1080: complete darkness with a single small golden star in the centre, softly glowing with a gentle bloom and a slow, subtle twinkle; a few very faint distant stars around it. Over the last 1.5 seconds the star slowly fades to black. Leave the lower third of the frame dark and empty for a line of text on top. Computed from time t only. No text.",
+      "prompt": "Three.js or canvas animation, about 7.4 seconds, 1920x1080: complete darkness with a single small golden star in the centre, softly glowing with a gentle bloom and a slow, subtle twinkle; a few very faint distant stars around it. Over the last 2 seconds the star slowly fades to black. Leave the lower third of the frame dark and empty for a line of text on top. Computed from time t only. No text.",
       "source": "generate",
       "qa": [
         "One golden star centred in darkness",
@@ -262,6 +262,26 @@
       ]
     },
     {
+      "id": "s00-clip",
+      "name": "Clip · The race",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Christmas city): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow aerial glide forward.\n\nAerial night shot gliding slowly over a vast modern megacity on a snowy Christmas night: glass skyscrapers wrapped in strings of warm Christmas lights, thin rivers of glowing blue data light flowing between the towers, a huge data centre glowing cold blue at the edge of the city, snow falling past the camera. Cold blue and teal with red and gold Christmas lights. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "city",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow aerial glide forward",
+      "qa": [
+        "Christmas lights on the towers and blue data streams between them",
+        "Snow falls past the camera",
+        "No readable signs, logos or text"
+      ],
+      "genDurationSec": 8
+    },
+    {
       "id": "s01-clip",
       "name": "Clip · Nebula",
       "type": "video",
@@ -273,7 +293,8 @@
         "Deep blue and violet nebula with many stars",
         "Smooth, slow forward motion with no jumps",
         "No planets with logos, spacecraft or text"
-      ]
+      ],
+      "genDurationSec": 6
     },
     {
       "id": "s02-clip",
@@ -292,7 +313,8 @@
         "One star clearly brightens into warm gold",
         "Deep blue space around it",
         "No text"
-      ]
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s03-clip",
@@ -306,7 +328,28 @@
         "A line of golden light spreads across the planet's horizon",
         "Slow and majestic, no cuts",
         "No text"
-      ]
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s03b-clip",
+      "name": "Clip · The Word",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow orbit around the forming galaxy.\n\nIn the darkness of deep space, threads of warm golden light swirl together and gently shape themselves into a vast spiral galaxy, as if drawn by an unseen hand; countless new stars spark into being along its arms. Majestic and slow, gold against deep blue. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "style",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow orbit around the forming galaxy",
+      "qa": [
+        "Golden light forms a spiral galaxy",
+        "New stars appear along its arms",
+        "No planets with logos, no text"
+      ],
+      "genDurationSec": 8
     },
     {
       "id": "s04-clip",
@@ -320,7 +363,8 @@
         "Slow-motion waves with golden spray",
         "Camera just above the water",
         "No boats, people or text"
-      ]
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s05-clip",
@@ -334,7 +378,8 @@
         "Sun rises over desert hills with olive trees",
         "Shadows move across the land",
         "No modern buildings or text"
-      ]
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s06-clip",
@@ -357,7 +402,8 @@
         "Ancient village under one bright golden star",
         "The camera descends slowly",
         "No modern objects, no snow"
-      ]
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s07-clip",
@@ -380,7 +426,8 @@
         "Oil lamp flame in focus first",
         "The manger matches the prop sheet",
         "No people"
-      ]
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s08-clip",
@@ -404,7 +451,7 @@
         "Linen swaddling and straw visible",
         "Warm golden light"
       ],
-      "genDurationSec": 8,
+      "genDurationSec": 4,
       "keyframe": {
         "prompt": "References:\nImage 1 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\n\nExtreme close-up of a newborn's tiny open hand resting on plain off-white linen swaddling cloths in a straw-filled hand-hewn wooden manger, soft golden oil-lamp light from the left, deep shadows, shallow depth of field. Cinematic 35mm film still, soft film grain, no text.",
         "references": [
@@ -493,7 +540,8 @@
         "The baby's hand touches her cheek",
         "Her face stays mostly in shadow",
         "Hands look natural"
-      ]
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s11-clip",
@@ -516,7 +564,36 @@
         "Stable glowing under the star",
         "Camera pulls back and rises smoothly",
         "No modern objects, no snow"
-      ]
+      ],
+      "genDurationSec": 8
+    },
+    {
+      "id": "s11b-clip",
+      "name": "Clip · Starlight on the child",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow tilt down following the beam to the manger.\n\nInside the rough-stone stable at night, a single soft beam of golden starlight falls through a gap in the roof onto the swaddled newborn sleeping in the straw-filled hand-hewn wooden manger; dust glitters in the beam, and the donkey and ox rest in the shadows. Reverent and still. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "baby",
+          "role": "identity"
+        },
+        {
+          "asset": "manger",
+          "role": "detail"
+        },
+        {
+          "asset": "stable",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow tilt down following the beam to the manger",
+      "qa": [
+        "A beam of starlight falls onto the sleeping baby",
+        "The manger matches the prop sheet",
+        "No people other than the baby"
+      ],
+      "genDurationSec": 8
     },
     {
       "id": "s12-clip",
@@ -536,7 +613,7 @@
         "Snow falling past the camera",
         "No readable signs or logos"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 4
     },
     {
       "id": "s13-clip",
@@ -551,7 +628,7 @@
         "A small Christmas tree with red and gold lights in the foreground",
         "No readable labels or logos"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 4
     },
     {
       "id": "s15-clip",
@@ -575,7 +652,7 @@
         "Everyone else looks at their phones",
         "Snow and Christmas lights, no readable signs"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 4
     },
     {
       "id": "s16-clip",
@@ -599,7 +676,7 @@
         "The transformation is smooth, no hard cut",
         "No people"
       ],
-      "genDurationSec": 6,
+      "genDurationSec": 8,
       "keyframe": {
         "prompt": "References:\nImage 1 (Style frame): reference only, not a frame: overall look, light and palette; do not copy its framing.\n\nA grand, empty golden throne on a raised platform in a vast dark marble hall, lit from above by a single cold beam of light, deep blue shadows, symmetrical composition. Cinematic 35mm film still, soft film grain, no text.",
         "references": [
@@ -636,7 +713,7 @@
         "A small glowing nativity scene ahead",
         "Snow, no readable signs"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 8
     },
     {
       "id": "s18-clip",
@@ -656,7 +733,7 @@
         "Smooth transition, no hard change",
         "No text"
       ],
-      "genDurationSec": 8
+      "genDurationSec": 4
     },
     {
       "id": "s19-clip",
@@ -675,7 +752,8 @@
         "Golden specks drift over the rooftops",
         "The stable glows below",
         "No modern objects"
-      ]
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s20-clip",
@@ -747,7 +825,32 @@
         "The flame grows brighter",
         "The manger is blurred behind it",
         "No people"
-      ]
+      ],
+      "genDurationSec": 8
+    },
+    {
+      "id": "s21b-clip",
+      "name": "Clip · At the nativity",
+      "type": "video",
+      "prompt": "References:\nImage 1 (The seeker): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Christmas city): reference only, not a frame: overall look, light and palette; do not copy its framing.\nFraming: Slow push-in from behind the seeker's shoulder.\n\nIn a quiet snowy corner of a city park on Christmas night, the seeker, a young East Asian adult in a charcoal wool coat and a bright red scarf, kneels in the snow before a small, simple wooden nativity scene glowing with warm golden light and looks at the carved baby in the manger, while the blurred lights of the busy city glow behind. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "seeker",
+          "role": "identity"
+        },
+        {
+          "asset": "city",
+          "role": "look"
+        }
+      ],
+      "camera": "Slow push-in from behind the seeker's shoulder",
+      "qa": [
+        "The seeker wears the charcoal coat and red scarf",
+        "A small glowing wooden nativity scene",
+        "Snow and blurred city lights, no readable signs"
+      ],
+      "genDurationSec": 6
     },
     {
       "id": "s22-clip",
@@ -770,7 +873,32 @@
         "Both shepherds match their sheet",
         "A column of light breaks through the clouds",
         "Sheep and a campfire"
-      ]
+      ],
+      "genDurationSec": 6
+    },
+    {
+      "id": "s23b-clip",
+      "name": "Clip · A King on a bed of hay",
+      "type": "video",
+      "prompt": "References:\nImage 1 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nFraming: Slow macro slide along the hay.\n\nMacro shot gliding slowly along golden hay in a hand-hewn wooden manger until it reaches the edge of plain linen swaddling cloths and the newborn's tiny sleeping face in soft focus; warm oil-lamp light, deep shadows. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "baby",
+          "role": "identity"
+        },
+        {
+          "asset": "manger",
+          "role": "detail"
+        }
+      ],
+      "camera": "Slow macro slide along the hay",
+      "qa": [
+        "Golden hay in the wooden manger",
+        "Ends on the sleeping baby in soft focus",
+        "Warm lamp light, no text"
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s24-clip",
@@ -790,7 +918,31 @@
         "The village is visible below",
         "No readable text on the screen"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 4
+    },
+    {
+      "id": "s24b-clip",
+      "name": "Clip · Where the cattle lay",
+      "type": "video",
+      "prompt": "References:\nImage 1 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nFraming: Static low shot at the animals' eye level.\n\nInside the rough-stone stable at night, a donkey and an ox resting on the straw slowly turn their heads toward the glowing hand-hewn wooden manger, their breath misting in the warm oil-lamp light; deep blue shadows. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "source": "generate",
+      "references": [
+        {
+          "asset": "stable",
+          "role": "look"
+        },
+        {
+          "asset": "manger",
+          "role": "detail"
+        }
+      ],
+      "camera": "Static low shot at the animals' eye level",
+      "qa": [
+        "A donkey and an ox turn toward the manger",
+        "Warm lamp light, deep blue shadows",
+        "No people, no text"
+      ],
+      "genDurationSec": 4
     },
     {
       "id": "s25-clip",
@@ -841,7 +993,8 @@
         "Many radiant figures in tiers",
         "The village is small below",
         "Glorious, not frightening"
-      ]
+      ],
+      "genDurationSec": 8
     },
     {
       "id": "s27-clip",
@@ -865,7 +1018,7 @@
         "Warm light from the doorway on their faces",
         "Kneeling, reverent"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 4
     },
     {
       "id": "s28-clip",
@@ -893,7 +1046,7 @@
         "A golden beam with dust in the air",
         "Hands and baby look natural"
       ],
-      "genDurationSec": 6,
+      "genDurationSec": 4,
       "keyframe": {
         "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\n\nMary, in a faded-blue head covering and undyed cream robe, stands in near silhouette inside a stone stable and raises her swaddled newborn toward a beam of golden light shining down through a gap in the roof, dust glittering in the light, deep shadows around. Cinematic 35mm film still, soft film grain, no text.",
         "references": [
@@ -958,7 +1111,7 @@
         "People lower their phones and look up",
         "Same plaza and tree throughout"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 8
     },
     {
       "id": "s31-clip",
@@ -1004,18 +1157,18 @@
   ],
   "shots": [
     {
-      "id": "s01",
-      "title": "Nebula",
-      "description": "Intro. A slow journey through deep space. Hook line, part 1.",
-      "durationSec": 6,
-      "clip": "s01-clip",
+      "id": "s00",
+      "title": "The race",
+      "description": "Intro: the modern world racing to build a superintelligence. Hook line, part 1.",
+      "durationSec": 6.41,
+      "clip": "s00-clip",
       "layers": [
         {
-          "id": "s01-hook",
+          "id": "s00-hook",
           "type": "text",
           "text": "We're racing to build a superintelligence.",
-          "startSec": 0.8,
-          "endSec": 5.8,
+          "startSec": 0.9,
+          "endSec": 6.2,
           "position": {
             "x": 0.5,
             "y": 0.5
@@ -1032,31 +1185,31 @@
         {
           "preset": "fade-in",
           "params": {
-            "length": 0.3
+            "length": 0.2
           }
         }
       ]
     },
     {
-      "id": "s02",
-      "title": "The star appears",
-      "description": "Intro. One star brightens into gold. Hook line, part 2.",
-      "durationSec": 4,
-      "clip": "s02-clip",
+      "id": "s01",
+      "title": "Nebula",
+      "description": "Intro: back through time and space. Hook line, part 2.",
+      "durationSec": 5.02,
+      "clip": "s01-clip",
       "layers": [
         {
-          "id": "s02-hook",
+          "id": "s01-hook",
           "type": "text",
           "text": "2,000 years ago, the greatest Mind\nchose to become small.",
-          "startSec": 0.1,
-          "endSec": 4,
+          "startSec": 0.2,
+          "endSec": 4.9,
           "position": {
             "x": 0.5,
             "y": 0.5
           },
           "textStyle": "mv-line",
           "anim": {
-            "in": "fade",
+            "in": "blur-in",
             "out": "fade",
             "durationSec": 0.8
           }
@@ -1064,10 +1217,17 @@
       ]
     },
     {
+      "id": "s02",
+      "title": "The star appears",
+      "description": "Intro: one star brightens into gold.",
+      "durationSec": 3.34,
+      "clip": "s02-clip"
+    },
+    {
       "id": "s03",
       "title": "First light",
-      "description": "Verse 1: 'Before the stars had names'. Song title appears.",
-      "durationSec": 6,
+      "description": "Verse 1: 'Before the stars had names / Before the dark was taught to shine'. Song title appears.",
+      "durationSec": 5.78,
       "clip": "s03-clip",
       "layers": [
         {
@@ -1090,79 +1250,93 @@
       ]
     },
     {
+      "id": "s03b",
+      "title": "The Word",
+      "description": "Verse 1: 'There was a Word with God / And every thought was His design'.",
+      "durationSec": 7.43,
+      "clip": "s03b-clip"
+    },
+    {
       "id": "s04",
       "title": "The oceans",
-      "description": "Verse 1: 'The voice that spoke the oceans'.",
-      "durationSec": 6,
+      "description": "Verse 1: 'The voice that spoke the ocean'.",
+      "durationSec": 3.3,
       "clip": "s04-clip"
     },
     {
       "id": "s05",
       "title": "Sunrise over Judea",
       "description": "Verse 1: 'told the morning where to rise'.",
-      "durationSec": 6,
+      "durationSec": 3.31,
       "clip": "s05-clip"
     },
     {
       "id": "s06",
       "title": "Bethlehem at night",
-      "description": "Verse 1: night falls on Bethlehem under the star.",
-      "durationSec": 6,
+      "description": "Verse 1: 'Fell quiet in a manger': night over Bethlehem.",
+      "durationSec": 3.3,
       "clip": "s06-clip"
     },
     {
       "id": "s07",
       "title": "The manger",
-      "description": "Verse 1: 'fell quiet in a manger'.",
-      "durationSec": 6,
+      "description": "Verse 1: 'With tears in newborn eyes': the manger is revealed.",
+      "durationSec": 3.3,
       "clip": "s07-clip"
-    },
-    {
-      "id": "s08",
-      "title": "The tiny hand",
-      "description": "Chorus 1: 'Word made flesh'.",
-      "durationSec": 7,
-      "clip": "s08-clip"
     },
     {
       "id": "s09",
       "title": "Mother and child",
-      "description": "Chorus 1: 'heaven in a breath'.",
-      "durationSec": 7,
+      "description": "Chorus 1: 'Word made flesh / Heaven in a breath'.",
+      "durationSec": 6.71,
       "clip": "s09-clip"
+    },
+    {
+      "id": "s08",
+      "title": "The tiny hand",
+      "description": "Chorus 1: 'The hands that hung the stars'.",
+      "durationSec": 3.36,
+      "clip": "s08-clip"
     },
     {
       "id": "s10",
       "title": "Hand to her face",
-      "description": "Chorus 1: 'the hands that hung the stars now reach for Mary's face'.",
-      "durationSec": 6,
+      "description": "Chorus 1: 'Now reach for Mary's face'.",
+      "durationSec": 3.35,
       "clip": "s10-clip"
     },
     {
       "id": "s11",
       "title": "The quiet stable",
-      "description": "Chorus 1: 'You came so quietly'.",
-      "durationSec": 8,
+      "description": "Chorus 1: 'Oh, light from light / You came so quietly'.",
+      "durationSec": 6.71,
       "clip": "s11-clip"
+    },
+    {
+      "id": "s11b",
+      "title": "Starlight on the child",
+      "description": "Chorus 1: 'The greatest mind that's ever been / Became a child for me'.",
+      "durationSec": 6.71,
+      "clip": "s11b-clip"
     },
     {
       "id": "s12",
       "title": "Towers of light",
       "description": "Verse 2: 'We build our towers higher'.",
-      "durationSec": 5,
+      "durationSec": 3.35,
       "clip": "s12-clip"
     },
     {
       "id": "s13",
       "title": "The machines",
       "description": "Verse 2: 'we teach machines to think and speak'.",
-      "durationSec": 4.5,
+      "durationSec": 3.34,
       "clip": "s13-clip"
     },
     {
       "id": "s14",
       "title": "The tree of light",
-      "durationSec": 5,
+      "durationSec": 3.35,
       "render": "html",
       "clip": "neural-tree",
       "description": "Verse 2: 'we chase a power with no end'. Three.js: a neural network grows into a Christmas tree of light with an empty top (the star comes in s30)."
@@ -1171,49 +1345,49 @@
       "id": "s15",
       "title": "One looks up",
       "description": "Verse 2: 'and call the humble weak'.",
-      "durationSec": 4.5,
+      "durationSec": 3.34,
       "clip": "s15-clip"
     },
     {
       "id": "s16",
       "title": "Cradle, not throne",
-      "description": "Verse 2: 'chose a cradle, not a throne'.",
-      "durationSec": 4.5,
+      "description": "Verse 2: 'But You who held all knowledge / Chose a cradle, not a throne'.",
+      "durationSec": 6.69,
       "clip": "s16-clip"
     },
     {
       "id": "s17",
       "title": "Bring us home",
-      "description": "Verse 2: 'You came to bring us home'.",
-      "durationSec": 4.5,
+      "description": "Verse 2: 'You didn't rule us all / But came to bring us home'.",
+      "durationSec": 7.52,
       "clip": "s17-clip"
     },
     {
       "id": "s18",
       "title": "Data becomes snow",
-      "description": "Chorus 2: data streams soften into golden snowflakes.",
-      "durationSec": 7,
+      "description": "Chorus 2: 'Word made flesh': data streams soften into golden snowflakes.",
+      "durationSec": 3.39,
       "clip": "s18-clip"
     },
     {
       "id": "s19",
       "title": "Light over Bethlehem",
-      "description": "Chorus 2: the golden light drifts down to the stable.",
-      "durationSec": 6,
+      "description": "Chorus 2: 'Heaven in a breath': the golden light drifts down to the stable.",
+      "durationSec": 3.38,
       "clip": "s19-clip"
     },
     {
       "id": "s20",
       "title": "The watchful father",
-      "description": "Chorus 2: Mary rocks the baby, Joseph watches.",
-      "durationSec": 7,
+      "description": "Chorus 2: 'The hands that hung the stars / Now reach for Mary's face'.",
+      "durationSec": 6.77,
       "clip": "s20-clip"
     },
     {
       "id": "s21",
       "title": "Light from Light",
-      "description": "Chorus 2: 'Oh, Light from Light'.",
-      "durationSec": 6,
+      "description": "Chorus 2: 'Oh, light from light / You came so quietly'.",
+      "durationSec": 6.77,
       "clip": "s21-clip",
       "effects": [
         {
@@ -1225,18 +1399,18 @@
       ]
     },
     {
-      "id": "s22",
-      "title": "Shepherds look up",
-      "description": "Bridge: shepherds see the light.",
-      "durationSec": 6,
-      "clip": "s22-clip"
+      "id": "s21b",
+      "title": "At the nativity",
+      "description": "Chorus 2: 'The greatest mind that's ever been / Became a child for me'.",
+      "durationSec": 5.93,
+      "clip": "s21b-clip"
     },
     {
       "id": "s23",
       "title": "Who could have predicted",
-      "durationSec": 4,
       "render": "still",
       "description": "Bridge: 'Who could have predicted'. An AI chat line types itself and a cursor blinks.",
+      "durationSec": 3.34,
       "background": {
         "type": "radial",
         "stops": [
@@ -1255,7 +1429,7 @@
           "type": "text",
           "text": "Who could have predicted…?",
           "startSec": 0.2,
-          "endSec": 4,
+          "endSec": 3.3,
           "position": {
             "x": 0.5,
             "y": 0.5
@@ -1263,7 +1437,7 @@
           "textStyle": "mv-chat",
           "anim": {
             "in": "typewriter",
-            "durationSec": 1.8
+            "durationSec": 1.5
           },
           "inParams": {
             "cursor": "|",
@@ -1278,24 +1452,45 @@
       ]
     },
     {
+      "id": "s23b",
+      "title": "A King on a bed of hay",
+      "description": "Bridge: 'A King on a bed of hay'.",
+      "durationSec": 3.33,
+      "clip": "s23b-clip"
+    },
+    {
       "id": "s24",
       "title": "Screen to starlight",
-      "description": "Bridge: the screen dissolves into the star.",
-      "durationSec": 5,
+      "description": "Bridge: 'The answer to every question': the screen dissolves into the star.",
+      "durationSec": 3.34,
       "clip": "s24-clip"
+    },
+    {
+      "id": "s24b",
+      "title": "Where the cattle lay",
+      "description": "Bridge: 'Was crying where the cattle lay'.",
+      "durationSec": 3.34,
+      "clip": "s24b-clip"
+    },
+    {
+      "id": "s22",
+      "title": "Shepherds look up",
+      "description": "Bridge: 'Emmanuel, Emmanuel'.",
+      "durationSec": 5.84,
+      "clip": "s22-clip"
     },
     {
       "id": "s25",
       "title": "Emmanuel",
-      "description": "Bridge: 'Emmanuel, God with us'.",
-      "durationSec": 5,
+      "description": "Bridge: 'God with us / With us'.",
+      "durationSec": 5.84,
       "clip": "s25-clip"
     },
     {
       "id": "s26",
       "title": "Choir of light",
-      "description": "Final chorus (key change): the angelic choir fills the sky.",
-      "durationSec": 6,
+      "description": "Final chorus: 'Word made flesh / Heaven in a breath': the angelic choir fills the sky.",
+      "durationSec": 6.57,
       "clip": "s26-clip",
       "effects": [
         {
@@ -1309,52 +1504,51 @@
     {
       "id": "s27",
       "title": "Shepherds kneel",
-      "description": "Final chorus: the shepherds kneel at the stable door.",
-      "durationSec": 5,
+      "description": "Final chorus: 'The hands that hung the stars'.",
+      "durationSec": 3.28,
       "clip": "s27-clip"
     },
     {
       "id": "s28",
       "title": "Lifted into the light",
-      "description": "Final chorus: Mary raises the baby into a beam of light.",
-      "durationSec": 5,
+      "description": "Final chorus: 'Now reach for Mary's face'.",
+      "durationSec": 3.29,
       "clip": "s28-clip"
     },
     {
       "id": "s29",
       "title": "From the manger to the stars",
-      "description": "Final chorus: 'the greatest Mind that's ever been'.",
-      "durationSec": 7,
+      "description": "Final chorus: 'Oh, light from light / You came so quietly'.",
+      "durationSec": 6.57,
       "clip": "s29-clip"
     },
     {
       "id": "s30",
       "title": "The star on the tree",
-      "description": "Final chorus: 'became a child for me'. The empty top from s14 is filled.",
-      "durationSec": 5,
+      "description": "Final chorus: 'The greatest mind that's ever been / Became a child for me'. The empty top from s14 is filled.",
+      "durationSec": 7.39,
       "clip": "s30-clip"
     },
     {
       "id": "s31",
       "title": "Holding on",
-      "description": "Outro: 'Before the first word…'.",
-      "durationSec": 5,
+      "description": "Outro: 'Glory to the Lord / Before the first word'.",
+      "durationSec": 5.01,
       "clip": "s31-clip"
     },
     {
       "id": "s32",
       "title": "Before the first word",
-      "durationSec": 5,
       "render": "html",
       "clip": "star-card",
-      "description": "Outro: '…there was You.' A single star in darkness with John 1:14.",
+      "description": "Outro: 'There was You.' A single star in darkness with John 1:14; the song rings out to the end.",
       "layers": [
         {
           "id": "s32-verse",
           "type": "text",
           "text": "The Word became flesh and dwelt among us.",
-          "startSec": 0.4,
-          "endSec": 4.6,
+          "startSec": 0.6,
+          "endSec": 6.4,
           "position": {
             "x": 0.5,
             "y": 0.74
@@ -1370,8 +1564,8 @@
           "id": "s32-ref",
           "type": "text",
           "text": "JOHN 1:14",
-          "startSec": 1.0,
-          "endSec": 4.6,
+          "startSec": 1.2,
+          "endSec": 6.4,
           "position": {
             "x": 0.5,
             "y": 0.82
@@ -1388,17 +1582,29 @@
         {
           "preset": "fade-out",
           "params": {
-            "length": 0.3
+            "length": 0.25
           }
         }
       ],
       "qa": [
         "Verse and reference fully readable",
         "Fades to black at the very end"
-      ]
+      ],
+      "durationSec": 7.36
     }
   ],
   "connections": [
+    {
+      "from": "s00",
+      "to": "s01",
+      "kind": "cut",
+      "transition": {
+        "preset": "crossfade",
+        "params": {
+          "durationSec": 1.0
+        }
+      }
+    },
     {
       "from": "s02",
       "to": "s03",
@@ -1422,7 +1628,7 @@
       }
     },
     {
-      "from": "s22",
+      "from": "s21b",
       "to": "s23",
       "kind": "cut",
       "transition": {
@@ -1434,12 +1640,12 @@
     },
     {
       "from": "s23",
-      "to": "s24",
+      "to": "s23b",
       "kind": "cut",
       "transition": {
         "preset": "crossfade",
         "params": {
-          "durationSec": 1.0
+          "durationSec": 0.6
         }
       }
     },
@@ -1482,11 +1688,11 @@
       "id": "song",
       "asset": "song",
       "kind": "music",
-      "from": "s01",
+      "from": "s00",
       "to": "s32",
       "volume": 1,
       "fadeInSec": 0,
-      "fadeOutSec": 2,
+      "fadeOutSec": 1,
       "link": false
     }
   ]

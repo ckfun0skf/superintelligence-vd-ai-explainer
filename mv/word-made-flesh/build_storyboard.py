@@ -2,7 +2,44 @@
 import json
 import sys
 
-OUT = sys.argv[1]
+TIMING, OUT = sys.argv[1], sys.argv[2]
+timing = json.load(open(TIMING, encoding="utf-8"))
+BEATS = timing["beats"]
+END = timing["durationSec"]
+
+# Playback order and the beat each shot ends on ("end" = the end of the song file). Each lyric line is one bar (4 beats).
+CUTS = [
+    ("s00", 6), ("s01", 12), ("s02", 16),                                                    # Intro (instrumental)
+    ("s03", 23), ("s03b", 32), ("s04", 36), ("s05", 40), ("s06", 44), ("s07", 48),            # Verse 1
+    ("s09", 56), ("s08", 60), ("s10", 64), ("s11", 72), ("s11b", 80),                         # Chorus 1
+    ("s12", 84), ("s13", 88), ("s14", 92), ("s15", 96), ("s16", 104), ("s17", 113),           # Verse 2
+    ("s18", 117), ("s19", 121), ("s20", 129), ("s21", 137), ("s21b", 144),                    # Chorus 2
+    ("s23", 148), ("s23b", 152), ("s24", 156), ("s24b", 160), ("s22", 167), ("s25", 174),    # Bridge
+    ("s26", 182), ("s27", 186), ("s28", 190), ("s29", 198), ("s30", 207),                     # Final chorus
+    ("s31", 213), ("s32", "end"),                                                             # Outro
+]
+_ANCHORS = [(x["beat"], x["startSec"]) for x in timing["sections"]]
+_BEAT_LEN = 60 / timing["tempoBpm"]
+
+
+def beat_time(i):
+    """An even beat grid between the measured section starts (single detected beats jitter by up to 0.2 s)."""
+    for (ia, ta), (ib, tb) in zip(_ANCHORS, _ANCHORS[1:]):
+        if ia <= i <= ib:
+            if ia == 0:  # the intro starts before the first beat: count back from Verse 1 at the song tempo
+                return tb - (ib - i) * _BEAT_LEN
+            return ta + (i - ia) * (tb - ta) / (ib - ia)
+    ia, ta = _ANCHORS[-1]
+    return ta + (i - ia) * _BEAT_LEN
+
+
+DUR, START = {}, {}
+_prev = 0.0
+for _sid, _b in CUTS:
+    _t = round(END if _b == "end" else beat_time(_b), 2)
+    START[_sid], DUR[_sid] = _prev, round(_t - _prev, 2)
+    _prev = _t
+ORDER = [sid for sid, _ in CUTS]
 
 STYLE = (
     "Cinematic live-action Christmas film look: 35mm anamorphic lens, shallow depth of field, soft film grain, "
@@ -147,7 +184,7 @@ ASSETS = [
     },
     {
         "id": "neural-tree", "name": "Neural network Christmas tree", "type": "html", "aspect": "16:9",
-        "prompt": "Three.js animation, 5 seconds, 1920x1080, deep black-blue space background. A glowing neural network "
+        "prompt": "Three.js animation, about 3.3 seconds (one bar of the song), 1920x1080, deep black-blue space background. A glowing neural network "
                   "made of thin cyan-blue light lines and small bright nodes grows upward from the bottom centre; "
                   "pulses of white-blue light race along the lines. As it grows, the nodes arrange themselves into the "
                   "shape of a giant cone-shaped Christmas tree made of light (about 70% of the frame height by the "
@@ -157,13 +194,13 @@ ASSETS = [
                   "little cold. Everything is computed from time t so any frame can be rendered on its own. No text.",
         "source": "generate",
         "qa": ["A blue neural network grows into a Christmas tree shape", "The top of the tree is an empty gap with no star",
-               "Smooth motion over the whole 5 s, no text"],
+               "Smooth motion over the whole clip, no text"],
     },
     {
         "id": "star-card", "name": "The last star", "type": "html", "aspect": "16:9",
-        "prompt": "Three.js or canvas animation, 5 seconds, 1920x1080: complete darkness with a single small golden star "
+        "prompt": "Three.js or canvas animation, about 7.4 seconds, 1920x1080: complete darkness with a single small golden star "
                   "in the centre, softly glowing with a gentle bloom and a slow, subtle twinkle; a few very faint "
-                  "distant stars around it. Over the last 1.5 seconds the star slowly fades to black. Leave the lower "
+                  "distant stars around it. Over the last 2 seconds the star slowly fades to black. Leave the lower "
                   "third of the frame dark and empty for a line of text on top. Computed from time t only. No text.",
         "source": "generate",
         "qa": ["One golden star centred in darkness", "Fades to black at the end", "Lower third stays dark and empty"],
@@ -233,6 +270,7 @@ CLIPS = []
 
 
 def ai_shot(sid, title, desc, dur, action, camera, qa, refs=(), keyframe=None, framing=None, **extra):
+    dur = DUR[sid]
     refs = norm(refs)
     clip = {
         "id": f"{sid}-clip", "name": f"Clip · {title}", "type": "video",
@@ -260,33 +298,51 @@ def fade_text(lid, text, start, end, style, y, anim_in="blur-in"):
             "anim": {"in": anim_in, "out": "fade", "durationSec": 0.8}}
 
 
-# ---------------------------------------------------------------- Intro (0:00-0:10)
-ai_shot("s01", "Nebula", "Intro. A slow journey through deep space. Hook line, part 1.", 6,
+# ---------------------------------------------------------------- Intro (0:00-0:14.8, instrumental)
+ai_shot("s00", "The race", "Intro: the modern world racing to build a superintelligence. Hook line, part 1.", 0,
+        "Aerial night shot gliding slowly over a vast modern megacity on a snowy Christmas night: glass skyscrapers "
+        "wrapped in strings of warm Christmas lights, thin rivers of glowing blue data light flowing between the "
+        "towers, a huge data centre glowing cold blue at the edge of the city, snow falling past the camera. Cold blue "
+        "and teal with red and gold Christmas lights.",
+        "Slow aerial glide forward",
+        ["Christmas lights on the towers and blue data streams between them", "Snow falls past the camera",
+         "No readable signs, logos or text"],
+        refs=["city"],
+        layers=[fade_text("s00-hook", "We're racing to build a superintelligence.", 0.9, 6.2, "mv-line", 0.5)],
+        effects=[{"preset": "fade-in", "params": {"length": 0.2}}])
+
+ai_shot("s01", "Nebula", "Intro: back through time and space. Hook line, part 2.", 6,
         "A slow, steady forward push through a vast nebula of deep blue and violet gas filled with countless distant "
         "stars, the camera drifting gently deeper into space. Awe-filled and quiet, deep blue palette.",
         "Slow forward push through space",
         ["Deep blue and violet nebula with many stars", "Smooth, slow forward motion with no jumps",
          "No planets with logos, spacecraft or text"],
-        layers=[fade_text("s01-hook", "We're racing to build a superintelligence.", 0.8, 5.8, "mv-line", 0.5)],
-        effects=[{"preset": "fade-in", "params": {"length": 0.3}}])
+        layers=[fade_text("s01-hook", "2,000 years ago, the greatest Mind\nchose to become small.", 0.2, 4.9, "mv-line", 0.5)])
 
-ai_shot("s02", "The star appears", "Intro. One star brightens into gold. Hook line, part 2.", 4,
+ai_shot("s02", "The star appears", "Intro: one star brightens into gold.", 4,
         "In a dark starfield, one distant star slowly brightens into a brilliant warm golden point of light with soft "
         "rays while the camera keeps drifting toward it. Deep blue space with a single gold highlight.",
         "Slow drift toward the star",
         ["One star clearly brightens into warm gold", "Deep blue space around it", "No text"],
-        refs=[{"asset": "style", "role": "look"}],
-        layers=[fade_text("s02-hook", "2,000 years ago, the greatest Mind\nchose to become small.", 0.1, 4, "mv-line", 0.5, "fade")])
+        refs=[{"asset": "style", "role": "look"}])
 
-# ---------------------------------------------------------------- Verse 1 (0:10-0:40)
-ai_shot("s03", "First light", "Verse 1: 'Before the stars had names'. Song title appears.", 6,
+# ---------------------------------------------------------------- Verse 1 (0:14.8-0:41.2)
+ai_shot("s03", "First light", "Verse 1: 'Before the stars had names / Before the dark was taught to shine'. Song title appears.", 6,
         "Total darkness, then a thin line of golden light slowly spreads across the horizon, revealing the curve of "
         "an ocean planet at the first dawn of creation. Majestic and slow, warm gold against deep blue.",
         "Extreme wide shot from space, very slow drift",
         ["A line of golden light spreads across the planet's horizon", "Slow and majestic, no cuts", "No text"],
         layers=[fade_text("s03-title", "WORD MADE FLESH", 1.2, 5.6, "mv-title", 0.78)])
 
-ai_shot("s04", "The oceans", "Verse 1: 'The voice that spoke the oceans'.", 6,
+ai_shot("s03b", "The Word", "Verse 1: 'There was a Word with God / And every thought was His design'.", 0,
+        "In the darkness of deep space, threads of warm golden light swirl together and gently shape themselves into "
+        "a vast spiral galaxy, as if drawn by an unseen hand; countless new stars spark into being along its arms. "
+        "Majestic and slow, gold against deep blue.",
+        "Slow orbit around the forming galaxy",
+        ["Golden light forms a spiral galaxy", "New stars appear along its arms", "No planets with logos, no text"],
+        refs=[{"asset": "style", "role": "look"}])
+
+ai_shot("s04", "The oceans", "Verse 1: 'The voice that spoke the ocean'.", 6,
         "Huge ocean waves roll in slow motion under the first light of sunrise, sea spray glowing gold. Powerful yet "
         "peaceful, teal and gold palette.",
         "Low angle just above the water, moving slowly forward",
@@ -298,7 +354,7 @@ ai_shot("s05", "Sunrise over Judea", "Verse 1: 'told the morning where to rise'.
         "Static wide shot",
         ["Sun rises over desert hills with olive trees", "Shadows move across the land", "No modern buildings or text"])
 
-ai_shot("s06", "Bethlehem at night", "Verse 1: night falls on Bethlehem under the star.", 6,
+ai_shot("s06", "Bethlehem at night", "Verse 1: 'Fell quiet in a manger': night over Bethlehem.", 6,
         "Aerial night shot slowly descending toward the small ancient stone village of Bethlehem on a dark hillside, "
         "tiny oil lamps glowing in a few windows, the stone stable glowing at the edge of the village, one brilliant "
         "golden star shining in the deep blue sky above. Quiet and peaceful, no snow.",
@@ -306,7 +362,7 @@ ai_shot("s06", "Bethlehem at night", "Verse 1: night falls on Bethlehem under th
         ["Ancient village under one bright golden star", "The camera descends slowly", "No modern objects, no snow"],
         refs=["bethlehem", "style"])
 
-ai_shot("s07", "The manger", "Verse 1: 'fell quiet in a manger'.", 6,
+ai_shot("s07", "The manger", "Verse 1: 'With tears in newborn eyes': the manger is revealed.", 6,
         "Inside the rough-stone stable at night: close-up of a single clay oil lamp flame flickering, then the camera "
         "slowly pans right to reveal the hand-hewn wooden manger filled with golden straw. Warm amber light against "
         "deep blue shadows, shallow depth of field.",
@@ -315,7 +371,7 @@ ai_shot("s07", "The manger", "Verse 1: 'fell quiet in a manger'.", 6,
         refs=["stable", "manger"])
 
 # ---------------------------------------------------------------- Chorus 1 (0:40-1:08)
-ai_shot("s08", "The tiny hand", "Chorus 1: 'Word made flesh'.", 7,
+ai_shot("s08", "The tiny hand", "Chorus 1: 'The hands that hung the stars'.", 7,
         "The newborn's tiny hand slowly opens and closes, resting on plain off-white linen swaddling cloths in the "
         "straw-filled wooden manger, soft golden oil-lamp light. Tender and reverent, shallow depth of field.",
         "Extreme close-up, very slow push-in",
@@ -327,7 +383,7 @@ ai_shot("s08", "The tiny hand", "Chorus 1: 'Word made flesh'.", 7,
                   "refs": ["baby", "manger"],
                   "qa": ["The hand has five natural fingers", "Linen and straw in soft focus"]})
 
-ai_shot("s09", "Mother and child", "Chorus 1: 'heaven in a breath'.", 7,
+ai_shot("s09", "Mother and child", "Chorus 1: 'Word made flesh / Heaven in a breath'.", 7,
         "Mary, a young woman in a faded-blue head covering and an undyed cream robe, gently lifts the swaddled "
         "newborn close to her face. She is seen in silhouette, with warm candlelight behind her creating a golden rim "
         "light. Peaceful and intimate.",
@@ -342,20 +398,29 @@ ai_shot("s09", "Mother and child", "Chorus 1: 'heaven in a breath'.", 7,
                   "refs": ["mary", "baby", "stable"],
                   "qa": ["Her head covering and robe match the sheet", "Near silhouette with golden rim light"]})
 
-ai_shot("s10", "Hand to her face", "Chorus 1: 'the hands that hung the stars now reach for Mary's face'.", 6,
+ai_shot("s10", "Hand to her face", "Chorus 1: 'Now reach for Mary's face'.", 6,
         "In soft focus, the newborn's tiny hand reaches up and gently touches his young mother's cheek in warm "
         "candlelight; her face is mostly in shadow, her faded-blue head covering catching the light. Tender.",
         "Close-up, very slow movement",
         ["The baby's hand touches her cheek", "Her face stays mostly in shadow", "Hands look natural"],
         refs=["mary", "baby"])
 
-ai_shot("s11", "The quiet stable", "Chorus 1: 'You came so quietly'.", 8,
+ai_shot("s11", "The quiet stable", "Chorus 1: 'Oh, light from light / You came so quietly'.", 8,
         "Exterior of the small stone stable at the edge of ancient Bethlehem at night, warm golden light spilling "
         "softly from its doorway onto the ground, one brilliant star high in the deep blue sky above. The camera "
         "slowly pulls back and rises, showing how small and quiet the stable is. No snow.",
         "Slow pull-back and rise",
         ["Stable glowing under the star", "Camera pulls back and rises smoothly", "No modern objects, no snow"],
         refs=["bethlehem", "style"])
+
+ai_shot("s11b", "Starlight on the child", "Chorus 1: 'The greatest mind that's ever been / Became a child for me'.", 0,
+        "Inside the rough-stone stable at night, a single soft beam of golden starlight falls through a gap in the "
+        "roof onto the swaddled newborn sleeping in the straw-filled hand-hewn wooden manger; dust glitters in the "
+        "beam, and the donkey and ox rest in the shadows. Reverent and still.",
+        "Slow tilt down following the beam to the manger",
+        ["A beam of starlight falls onto the sleeping baby", "The manger matches the prop sheet",
+         "No people other than the baby"],
+        refs=["baby", "manger", "stable"])
 
 # ---------------------------------------------------------------- Verse 2 (1:08-1:36)
 ai_shot("s12", "Towers of light", "Verse 2: 'We build our towers higher'.", 5,
@@ -374,7 +439,7 @@ ai_shot("s13", "The machines", "Verse 2: 'we teach machines to think and speak'.
         ["Server racks with blue lights", "A small Christmas tree with red and gold lights in the foreground",
          "No readable labels or logos"])
 
-SHOTS.append({"id": "s14", "title": "The tree of light", "durationSec": 5, "render": "html", "clip": "neural-tree",
+SHOTS.append({"id": "s14", "title": "The tree of light", "durationSec": 0, "render": "html", "clip": "neural-tree",
               "description": "Verse 2: 'we chase a power with no end'. Three.js: a neural network grows into a "
                              "Christmas tree of light with an empty top (the star comes in s30)."})
 
@@ -388,7 +453,7 @@ ai_shot("s15", "One looks up", "Verse 2: 'and call the humble weak'.", 4.5,
          "Snow and Christmas lights, no readable signs"],
         refs=["seeker", "city"])
 
-ai_shot("s16", "Cradle, not throne", "Verse 2: 'chose a cradle, not a throne'.", 4.5,
+ai_shot("s16", "Cradle, not throne", "Verse 2: 'But You who held all knowledge / Chose a cradle, not a throne'.", 4.5,
         "The camera moves slowly forward as a grand empty golden throne in a vast dark hall fades and transforms into "
         "the simple hand-hewn wooden manger filled with straw in a humble stone stable, lit by a single warm oil "
         "lamp. Smooth, dreamlike transformation.",
@@ -401,7 +466,7 @@ ai_shot("s16", "Cradle, not throne", "Verse 2: 'chose a cradle, not a throne'.",
                   "refs": [{"asset": "style", "role": "look"}],
                   "qa": ["An empty golden throne in a dark hall", "Symmetrical, no people"]})
 
-ai_shot("s17", "Bring us home", "Verse 2: 'You came to bring us home'.", 4.5,
+ai_shot("s17", "Bring us home", "Verse 2: 'You didn't rule us all / But came to bring us home'.", 4.5,
         "Seen from behind, the seeker in a charcoal wool coat and bright red scarf walks away from a bright, busy "
         "Christmas plaza into a quiet snowy corner of a city park, toward a small, simple nativity scene of wooden "
         "figures around a manger, glowing with warm golden light.",
@@ -411,21 +476,21 @@ ai_shot("s17", "Bring us home", "Verse 2: 'You came to bring us home'.", 4.5,
         refs=["seeker", "city"])
 
 # ---------------------------------------------------------------- Chorus 2 (1:36-2:02)
-ai_shot("s18", "Data becomes snow", "Chorus 2: data streams soften into golden snowflakes.", 7,
+ai_shot("s18", "Data becomes snow", "Chorus 2: 'Word made flesh': data streams soften into golden snowflakes.", 7,
         "Streams of glowing blue data particles flowing across the night sky above a snowy city slowly soften into "
         "gently falling snowflakes that glow warm gold like starlight. Magical and peaceful, blue turning to gold.",
         "Slow tilt down from the sky",
         ["Blue particles turn into golden snowflakes", "Smooth transition, no hard change", "No text"],
         refs=["city"])
 
-ai_shot("s19", "Light over Bethlehem", "Chorus 2: the golden light drifts down to the stable.", 6,
+ai_shot("s19", "Light over Bethlehem", "Chorus 2: 'Heaven in a breath': the golden light drifts down to the stable.", 6,
         "Gentle golden specks of light drift down over the flat stone rooftops of ancient Bethlehem at night toward "
         "the small stable glowing with warm light. Deep blue night with gold highlights, no snow.",
         "Slow descending crane shot",
         ["Golden specks drift over the rooftops", "The stable glows below", "No modern objects"],
         refs=["bethlehem"])
 
-ai_shot("s20", "The watchful father", "Chorus 2: Mary rocks the baby, Joseph watches.", 7,
+ai_shot("s20", "The watchful father", "Chorus 2: 'The hands that hung the stars / Now reach for Mary's face'.", 7,
         "Inside the stone stable, Mary in her faded-blue head covering and cream robe gently rocks the swaddled "
         "newborn in her arms, while Joseph, bearded, in a brown wool cloak, stands quietly in the doorway watching over "
         "them, mostly in silhouette. Warm oil-lamp light, deep shadows, peaceful.",
@@ -439,7 +504,7 @@ ai_shot("s20", "The watchful father", "Chorus 2: Mary rocks the baby, Joseph wat
                   "refs": ["mary", "joseph", "stable"],
                   "qa": ["Both characters match their sheets", "Wide shot with the manger visible"]})
 
-ai_shot("s21", "Light from Light", "Chorus 2: 'Oh, Light from Light'.", 6,
+ai_shot("s21", "Light from Light", "Chorus 2: 'Oh, light from light / You came so quietly'.", 6,
         "Macro close-up of a small clay oil-lamp flame in slow motion, glowing brighter and brighter, with the blurred "
         "wooden manger and golden straw softly visible behind it. Warm gold light, reverent.",
         "Static macro shot, shallow depth of field",
@@ -447,8 +512,18 @@ ai_shot("s21", "Light from Light", "Chorus 2: 'Oh, Light from Light'.", 6,
         refs=["stable", "manger"],
         effects=[{"preset": "glow", "params": {"strength": 0.35}}])
 
+ai_shot("s21b", "At the nativity", "Chorus 2: 'The greatest mind that's ever been / Became a child for me'.", 0,
+        "In a quiet snowy corner of a city park on Christmas night, the seeker, a young East Asian adult in a charcoal "
+        "wool coat and a bright red scarf, kneels in the snow before a small, simple wooden nativity scene glowing with "
+        "warm golden light and looks at the carved baby in the manger, while the blurred lights of the busy city glow "
+        "behind.",
+        "Slow push-in from behind the seeker's shoulder",
+        ["The seeker wears the charcoal coat and red scarf", "A small glowing wooden nativity scene",
+         "Snow and blurred city lights, no readable signs"],
+        refs=["seeker", "city"])
+
 # ---------------------------------------------------------------- Bridge (2:02-2:22)
-ai_shot("s22", "Shepherds look up", "Bridge: shepherds see the light.", 6,
+ai_shot("s22", "Shepherds look up", "Bridge: 'Emmanuel, Emmanuel'.", 6,
         "The two shepherds (an older man with a long grey beard, brown cloak and staff, and a teenage boy in a "
         "sheepskin vest) sit with their sheep around a small campfire on a dark hillside, and slowly look up in awe "
         "as a soft column of white-gold light breaks through the clouds above them.",
@@ -457,24 +532,39 @@ ai_shot("s22", "Shepherds look up", "Bridge: shepherds see the light.", 6,
         refs=["shepherds", "style"])
 
 SHOTS.append({
-    "id": "s23", "title": "Who could have predicted", "durationSec": 4, "render": "still",
+    "id": "s23", "title": "Who could have predicted", "render": "still",
     "description": "Bridge: 'Who could have predicted'. An AI chat line types itself and a cursor blinks.",
+    "durationSec": 0,
     "background": {"type": "radial", "stops": [{"color": "#0d1b2e"}, {"color": "#02050a", "at": 1}]},
-    "layers": [{"id": "s23-chat", "type": "text", "text": "Who could have predicted…?", "startSec": 0.2, "endSec": 4,
+    "layers": [{"id": "s23-chat", "type": "text", "text": "Who could have predicted…?", "startSec": 0.2, "endSec": 3.3,
                 "position": {"x": 0.5, "y": 0.5}, "textStyle": "mv-chat",
-                "anim": {"in": "typewriter", "durationSec": 1.8},
+                "anim": {"in": "typewriter", "durationSec": 1.5},
                 "inParams": {"cursor": "|", "blink": 2, "after": "blink"}}],
     "qa": ["The line types itself with a blinking cursor", "Text fully readable and centred"],
 })
 
-ai_shot("s24", "Screen to starlight", "Bridge: the screen dissolves into the star.", 5,
+ai_shot("s23b", "A King on a bed of hay", "Bridge: 'A King on a bed of hay'.", 0,
+        "Macro shot gliding slowly along golden hay in a hand-hewn wooden manger until it reaches the edge of plain "
+        "linen swaddling cloths and the newborn's tiny sleeping face in soft focus; warm oil-lamp light, deep shadows.",
+        "Slow macro slide along the hay",
+        ["Golden hay in the wooden manger", "Ends on the sleeping baby in soft focus", "Warm lamp light, no text"],
+        refs=["baby", "manger"])
+
+ai_shot("s24", "Screen to starlight", "Bridge: 'The answer to every question': the screen dissolves into the star.", 5,
         "A dark glowing screen slowly dissolves into thousands of tiny golden particles that drift upward and gather "
         "into a single brilliant star above the quiet ancient village of Bethlehem at night. Magical, blue to gold.",
         "Slow tilt up",
         ["Particles gather into one star", "The village is visible below", "No readable text on the screen"],
         refs=["bethlehem"])
 
-ai_shot("s25", "Emmanuel", "Bridge: 'Emmanuel, God with us'.", 5,
+ai_shot("s24b", "Where the cattle lay", "Bridge: 'Was crying where the cattle lay'.", 0,
+        "Inside the rough-stone stable at night, a donkey and an ox resting on the straw slowly turn their heads toward "
+        "the glowing hand-hewn wooden manger, their breath misting in the warm oil-lamp light; deep blue shadows.",
+        "Static low shot at the animals' eye level",
+        ["A donkey and an ox turn toward the manger", "Warm lamp light, deep blue shadows", "No people, no text"],
+        refs=["stable", "manger"])
+
+ai_shot("s25", "Emmanuel", "Bridge: 'God with us / With us'.", 5,
         "The swaddled newborn sleeps peacefully in the straw-filled hand-hewn wooden manger, and the warm light around "
         "him gradually grows brighter and more golden. Reverent, shallow depth of field.",
         "Slow push-in",
@@ -482,7 +572,7 @@ ai_shot("s25", "Emmanuel", "Bridge: 'Emmanuel, God with us'.", 5,
         refs=["baby", "manger", "stable"])
 
 # ---------------------------------------------------------------- Final chorus (2:22-2:50)
-ai_shot("s26", "Choir of light", "Final chorus (key change): the angelic choir fills the sky.", 6,
+ai_shot("s26", "Choir of light", "Final chorus: 'Word made flesh / Heaven in a breath': the angelic choir fills the sky.", 6,
         "The night sky above ancient Bethlehem fills with countless radiant figures made of white-gold light, "
         "arranged in vast rising tiers like a cathedral in the clouds. Epic and glorious, gold and deep blue.",
         "Slow tilt up revealing the scale",
@@ -490,14 +580,14 @@ ai_shot("s26", "Choir of light", "Final chorus (key change): the angelic choir f
         refs=["bethlehem", "style"],
         effects=[{"preset": "glow", "params": {"strength": 0.4}}])
 
-ai_shot("s27", "Shepherds kneel", "Final chorus: the shepherds kneel at the stable door.", 5,
+ai_shot("s27", "Shepherds kneel", "Final chorus: 'The hands that hung the stars'.", 5,
         "The two shepherds (grey-bearded man with a staff, teenage boy in a sheepskin vest) kneel at the doorway of "
         "the small stone stable, warm golden light from inside falling across their amazed faces and rough cloaks.",
         "Low angle, slow push-in",
         ["Both shepherds match their sheet", "Warm light from the doorway on their faces", "Kneeling, reverent"],
         refs=["shepherds", "bethlehem"])
 
-ai_shot("s28", "Lifted into the light", "Final chorus: Mary raises the baby into a beam of light.", 5,
+ai_shot("s28", "Lifted into the light", "Final chorus: 'Now reach for Mary's face'.", 5,
         "In silhouette, Mary (faded-blue head covering, cream robe) gently raises her swaddled newborn toward a beam "
         "of golden light shining down through the stable roof, dust and light rays all around. Majestic yet tender.",
         "Slow orbit around her",
@@ -509,7 +599,7 @@ ai_shot("s28", "Lifted into the light", "Final chorus: Mary raises the baby into
                   "refs": ["mary", "baby", "stable"],
                   "qa": ["Near silhouette with the golden beam", "Her head covering matches the sheet"]})
 
-ai_shot("s29", "From the manger to the stars", "Final chorus: 'the greatest Mind that's ever been'.", 7,
+ai_shot("s29", "From the manger to the stars", "Final chorus: 'Oh, light from light / You came so quietly'.", 7,
         "An epic continuous pull-back: starting just above the glowing stable, the camera rises over the rooftops of "
         "ancient Bethlehem, above the clouds, and up to the curve of the Earth at night, with one brilliant golden star "
         "shining over the tiny point of light below. Breathtaking, deep blue and gold.",
@@ -518,7 +608,7 @@ ai_shot("s29", "From the manger to the stars", "Final chorus: 'the greatest Mind
          "The stable's light stays visible as a point"],
         refs=["bethlehem"])
 
-ai_shot("s30", "The star on the tree", "Final chorus: 'became a child for me'. The empty top from s14 is filled.", 5,
+ai_shot("s30", "The star on the tree", "Final chorus: 'The greatest mind that's ever been / Became a child for me'. The empty top from s14 is filled.", 5,
         "Snow falls in the Christmas plaza; carol singers holding candles and shoppers with gift bags slowly stop, "
         "lower their phones and look up as the star on top of the giant Christmas tree blazes into brilliant golden "
         "light, warm light touching their faces. Hopeful.",
@@ -528,7 +618,7 @@ ai_shot("s30", "The star on the tree", "Final chorus: 'became a child for me'. T
         refs=[{"asset": "plaza", "role": "start-frame"}, {"asset": "plaza@star-lit", "role": "end-frame"}])
 
 # ---------------------------------------------------------------- Outro (2:50-3:00)
-ai_shot("s31", "Holding on", "Outro: 'Before the first word…'.", 5,
+ai_shot("s31", "Holding on", "Outro: 'Glory to the Lord / Before the first word'.", 5,
         "The newborn's tiny hand grips his mother's finger in warm candlelight, as the light slowly fades to darkness.",
         "Extreme close-up, static",
         ["The baby's hand grips one finger naturally", "The light fades smoothly to dark", "Five fingers each"],
@@ -540,27 +630,33 @@ ai_shot("s31", "Holding on", "Outro: 'Before the first word…'.", 5,
                   "qa": ["Natural hands with the right number of fingers", "Warm candlelight, dark background"]})
 
 SHOTS.append({
-    "id": "s32", "title": "Before the first word", "durationSec": 5, "render": "html", "clip": "star-card",
-    "description": "Outro: '…there was You.' A single star in darkness with John 1:14.",
+    "id": "s32", "title": "Before the first word", "render": "html", "clip": "star-card",
+    "description": "Outro: 'There was You.' A single star in darkness with John 1:14; the song rings out to the end.",
     "layers": [
-        fade_text("s32-verse", "The Word became flesh and dwelt among us.", 0.4, 4.6, "mv-line", 0.74),
-        fade_text("s32-ref", "JOHN 1:14", 1.0, 4.6, "mv-ref", 0.82, "fade"),
+        fade_text("s32-verse", "The Word became flesh and dwelt among us.", 0.6, 6.4, "mv-line", 0.74),
+        fade_text("s32-ref", "JOHN 1:14", 1.2, 6.4, "mv-ref", 0.82, "fade"),
     ],
-    "effects": [{"preset": "fade-out", "params": {"length": 0.3}}],
+    "effects": [{"preset": "fade-out", "params": {"length": 0.25}}],
     "qa": ["Verse and reference fully readable", "Fades to black at the very end"],
 })
 
+# ---------------------------------------------------------------- playback order and lengths from the song
+for _shot in SHOTS:
+    _shot["durationSec"] = DUR[_shot["id"]]
+assert sorted(sh["id"] for sh in SHOTS) == sorted(ORDER), "every shot needs a place in CUTS"
+SHOTS.sort(key=lambda sh: ORDER.index(sh["id"]))
+
 # ---------------------------------------------------------------- connections and audio
 TRANS = {
-    ("s02", "s03"): ("dip-white", 0.8), ("s17", "s18"): ("crossfade", 0.8), ("s22", "s23"): ("crossfade", 0.6),
-    ("s23", "s24"): ("crossfade", 1.0), ("s25", "s26"): ("dip-white", 0.6), ("s29", "s30"): ("crossfade", 0.8),
-    ("s31", "s32"): ("crossfade", 1.0),
+    ("s00", "s01"): ("crossfade", 1.0), ("s02", "s03"): ("dip-white", 0.8), ("s17", "s18"): ("crossfade", 0.8),
+    ("s21b", "s23"): ("crossfade", 0.6), ("s23", "s23b"): ("crossfade", 0.6), ("s25", "s26"): ("dip-white", 0.6),
+    ("s29", "s30"): ("crossfade", 0.8), ("s31", "s32"): ("crossfade", 1.0),
 }
 connections = [{"from": a, "to": b, "kind": "cut", "transition": {"preset": p, "params": {"durationSec": d}}}
                for (a, b), (p, d) in TRANS.items()]
 
-audio = [{"id": "song", "asset": "song", "kind": "music", "from": "s01", "to": "s32", "volume": 1,
-          "fadeInSec": 0, "fadeOutSec": 2, "link": False}]
+audio = [{"id": "song", "asset": "song", "kind": "music", "from": "s00", "to": "s32", "volume": 1,
+          "fadeInSec": 0, "fadeOutSec": 1, "link": False}]
 
 shadow = {"color": "#000000", "blur": 0.35, "x": 0, "y": 0.04}
 doc = {
@@ -571,8 +667,9 @@ doc = {
         "logline": "The greatest Mind in the universe chose to become a small, vulnerable baby: a Christmas music "
                    "video that contrasts a modern city racing to build superintelligence with a quiet stable in "
                    "Bethlehem.",
-        "synopsis": "Planned against a 3:00 song: Intro 0:00, Verse 1 0:10, Chorus 1 0:40, Verse 2 1:08, Chorus 2 "
-                    "1:36, Bridge 2:02, Final chorus 2:22, Outro 2:50. Retime the shots to the final song.",
+        "synopsis": "Timed to the final song (" + str(END) + " s, " + str(timing["tempoBpm"]) + " BPM): "
+                    + ", ".join(f'{x["name"]} {x["startSec"]:.2f}s' for x in timing["sections"])
+                    + ". Every cut lands on a beat; each lyric line is one bar.",
         "style": STYLE,
         "language": "en",
         "aspect": "16:9",
@@ -596,4 +693,4 @@ doc = {
 with open(OUT, "w", encoding="utf-8") as f:
     json.dump(doc, f, ensure_ascii=False, indent=2)
     f.write("\n")
-print(f"wrote {OUT}: {len(SHOTS)} shots, {len(CLIPS)} clips, {sum(s['durationSec'] for s in SHOTS)} s")
+print(f"wrote {OUT}: {len(SHOTS)} shots, {len(CLIPS)} clips, {round(sum(s['durationSec'] for s in SHOTS), 2)} s")
