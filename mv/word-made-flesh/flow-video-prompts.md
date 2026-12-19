@@ -7,11 +7,11 @@
 
 建議先試方法 A。如果出嚟嘅效果唔滿意，或者 MV 唔夠長蓋唔晒成首歌，就用方法 B。
 
-**方法 B 用 Dionysus 管理（建議）**：`word-made-flesh.storyboard.json` 就係方法 B 成套鏡頭嘅 Dionysus 分鏡，**已經對好首歌嘅實際時間**（3:06，71.8 BPM，每個剪接點都喺拍子上，每句歌詞一小節）。佢係最新版本：比下面嘅鏡頭表多咗 6 個鏡頭，有幾個鏡頭嘅次序亦都調咗。
+**方法 B 用 Dionysus 管理（建議）**：`word-made-flesh.storyboard.json` 就係方法 B 成套鏡頭嘅 Dionysus 分鏡，**已經對好首歌嘅實際時間**（3:06，71.8 BPM）。前奏冇歌詞，鏡頭跟拍子剪；之後每個鏡頭都喺佢嗰句歌詞開始唱嗰刻轉，時間來自人手校對過嘅 `lyrics.srt`。佢係最新版本：比下面嘅鏡頭表多咗 6 個鏡頭，有幾個鏡頭嘅次序亦都調咗。
 
 - 第一次用：喺 Dionysus 揀 **Storyboard → Import JSON**。佢會按次序列出要生成嘅參考圖、關鍵幀同鏡頭，每個 prompt 都可以直接 copy。
 - 已經 import 過：再 import 一次，揀 **Apply changes**。所有 id 都冇改，所以已經上載嘅版本、揀咗嘅版本同剪裁都會保留。**唔好撳 Replace instead…**，佢會清走晒。
-- 首歌每段嘅開始時間同拍子記錄喺 `song-timing.json`。想改分鏡就改 `build_storyboard.py`，再行 `python3 build_storyboard.py song-timing.json word-made-flesh.storyboard.json` 重新生成。
+- 首歌每段嘅開始時間同拍子記錄喺 `song-timing.json`。想改分鏡就改 `build_storyboard.py`，再行 `python3 build_storyboard.py song-timing.json lyrics.srt word-made-flesh.storyboard.json` 重新生成。
 
 ---
 

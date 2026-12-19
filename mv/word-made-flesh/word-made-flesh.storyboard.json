@@ -4,7 +4,7 @@
   "meta": {
     "title": "Word Made Flesh",
     "logline": "The greatest Mind in the universe chose to become a small, vulnerable baby: a Christmas music video that contrasts a modern city racing to build superintelligence with a quiet stable in Bethlehem.",
-    "synopsis": "Timed to the final song (186.36 s, 71.8 BPM): Intro (instrumental) 0.00s, Verse 1 14.77s, Chorus 1 41.19s, Verse 2 68.03s, Chorus 2 95.62s, Bridge 121.86s, Final chorus 146.89s, Outro 173.99s. Every cut lands on a beat; each lyric line is one bar.",
+    "synopsis": "Timed to the final song (186.36 s, 71.8 BPM) and its hand-checked lyric subtitles: instrumental intro 0.00s, Verse 1 13.89s, Chorus 1 41.21s, Verse 2 67.83s, Chorus 2 94.71s, Bridge 121.84s, Final chorus 146.72s, Outro 173.67s. Each shot after the intro starts when its lyric line is first sung.",
     "style": "Cinematic live-action Christmas film look: 35mm anamorphic lens, shallow depth of field, soft film grain, slow and graceful camera moves. Two worlds: a modern city on a snowy Christmas night (cold blue and teal, warmed by red and gold Christmas lights and gently falling snow) and ancient Bethlehem at night (warm candle-gold and amber oil-lamp light against deep blue darkness). Reverent, tender, full of wonder. Faces mostly in silhouette, backlit or seen from behind; focus on hands, light and wide shots. No on-screen text, no logos, no dialogue.",
     "language": "en",
     "aspect": "16:9",
@@ -279,7 +279,7 @@
         "Snow falls past the camera",
         "No readable signs, logos or text"
       ],
-      "genDurationSec": 8
+      "genDurationSec": 6
     },
     {
       "id": "s01-clip",
@@ -328,8 +328,7 @@
         "A line of golden light spreads across the planet's horizon",
         "Slow and majestic, no cuts",
         "No text"
-      ],
-      "genDurationSec": 6
+      ]
     },
     {
       "id": "s03b-clip",
@@ -753,7 +752,7 @@
         "The stable glows below",
         "No modern objects"
       ],
-      "genDurationSec": 4
+      "genDurationSec": 6
     },
     {
       "id": "s20-clip",
@@ -781,7 +780,7 @@
         "Joseph in the doorway, mostly silhouette",
         "Warm lamp light"
       ],
-      "genDurationSec": 8,
+      "genDurationSec": 6,
       "keyframe": {
         "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Joseph): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 3 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\n\nInside a rough-stone stable at night, Mary (young woman, faded-blue head covering, undyed cream robe) sits on the straw holding her swaddled newborn beside a wooden manger, while Joseph (short dark beard, brown wool cloak) stands in the doorway behind them in near silhouette; warm oil-lamp light, deep blue shadows, wide shot. Cinematic 35mm film still, soft film grain, no text.",
         "references": [
@@ -850,7 +849,7 @@
         "A small glowing wooden nativity scene",
         "Snow and blurred city lights, no readable signs"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 8
     },
     {
       "id": "s22-clip",
@@ -874,7 +873,7 @@
         "A column of light breaks through the clouds",
         "Sheep and a campfire"
       ],
-      "genDurationSec": 6
+      "genDurationSec": 8
     },
     {
       "id": "s23b-clip",
@@ -1160,15 +1159,15 @@
       "id": "s00",
       "title": "The race",
       "description": "Intro: the modern world racing to build a superintelligence. Hook line, part 1.",
-      "durationSec": 6.41,
+      "durationSec": 5.58,
       "clip": "s00-clip",
       "layers": [
         {
           "id": "s00-hook",
           "type": "text",
           "text": "We're racing to build a superintelligence.",
-          "startSec": 0.9,
-          "endSec": 6.2,
+          "startSec": 0.8,
+          "endSec": 5.4,
           "position": {
             "x": 0.5,
             "y": 0.5
@@ -1194,7 +1193,7 @@
       "id": "s01",
       "title": "Nebula",
       "description": "Intro: back through time and space. Hook line, part 2.",
-      "durationSec": 5.02,
+      "durationSec": 5.01,
       "clip": "s01-clip",
       "layers": [
         {
@@ -1220,14 +1219,14 @@
       "id": "s02",
       "title": "The star appears",
       "description": "Intro: one star brightens into gold.",
-      "durationSec": 3.34,
+      "durationSec": 3.3,
       "clip": "s02-clip"
     },
     {
       "id": "s03",
       "title": "First light",
       "description": "Verse 1: 'Before the stars had names / Before the dark was taught to shine'. Song title appears.",
-      "durationSec": 5.78,
+      "durationSec": 6.0,
       "clip": "s03-clip",
       "layers": [
         {
@@ -1253,63 +1252,63 @@
       "id": "s03b",
       "title": "The Word",
       "description": "Verse 1: 'There was a Word with God / And every thought was His design'.",
-      "durationSec": 7.43,
+      "durationSec": 7.39,
       "clip": "s03b-clip"
     },
     {
       "id": "s04",
       "title": "The oceans",
       "description": "Verse 1: 'The voice that spoke the ocean'.",
-      "durationSec": 3.3,
+      "durationSec": 3.31,
       "clip": "s04-clip"
     },
     {
       "id": "s05",
       "title": "Sunrise over Judea",
       "description": "Verse 1: 'told the morning where to rise'.",
-      "durationSec": 3.31,
+      "durationSec": 3.45,
       "clip": "s05-clip"
     },
     {
       "id": "s06",
       "title": "Bethlehem at night",
       "description": "Verse 1: 'Fell quiet in a manger': night over Bethlehem.",
-      "durationSec": 3.3,
+      "durationSec": 3.19,
       "clip": "s06-clip"
     },
     {
       "id": "s07",
       "title": "The manger",
       "description": "Verse 1: 'With tears in newborn eyes': the manger is revealed.",
-      "durationSec": 3.3,
+      "durationSec": 3.98,
       "clip": "s07-clip"
     },
     {
       "id": "s09",
       "title": "Mother and child",
       "description": "Chorus 1: 'Word made flesh / Heaven in a breath'.",
-      "durationSec": 6.71,
+      "durationSec": 6.64,
       "clip": "s09-clip"
     },
     {
       "id": "s08",
       "title": "The tiny hand",
       "description": "Chorus 1: 'The hands that hung the stars'.",
-      "durationSec": 3.36,
+      "durationSec": 2.79,
       "clip": "s08-clip"
     },
     {
       "id": "s10",
       "title": "Hand to her face",
       "description": "Chorus 1: 'Now reach for Mary's face'.",
-      "durationSec": 3.35,
+      "durationSec": 3.44,
       "clip": "s10-clip"
     },
     {
       "id": "s11",
       "title": "The quiet stable",
       "description": "Chorus 1: 'Oh, light from light / You came so quietly'.",
-      "durationSec": 6.71,
+      "durationSec": 7.04,
       "clip": "s11-clip"
     },
     {
@@ -1323,20 +1322,20 @@
       "id": "s12",
       "title": "Towers of light",
       "description": "Verse 2: 'We build our towers higher'.",
-      "durationSec": 3.35,
+      "durationSec": 2.83,
       "clip": "s12-clip"
     },
     {
       "id": "s13",
       "title": "The machines",
       "description": "Verse 2: 'we teach machines to think and speak'.",
-      "durationSec": 3.34,
+      "durationSec": 3.86,
       "clip": "s13-clip"
     },
     {
       "id": "s14",
       "title": "The tree of light",
-      "durationSec": 3.35,
+      "durationSec": 3.45,
       "render": "html",
       "clip": "neural-tree",
       "description": "Verse 2: 'we chase a power with no end'. Three.js: a neural network grows into a Christmas tree of light with an empty top (the star comes in s30)."
@@ -1345,49 +1344,49 @@
       "id": "s15",
       "title": "One looks up",
       "description": "Verse 2: 'and call the humble weak'.",
-      "durationSec": 3.34,
+      "durationSec": 3.19,
       "clip": "s15-clip"
     },
     {
       "id": "s16",
       "title": "Cradle, not throne",
       "description": "Verse 2: 'But You who held all knowledge / Chose a cradle, not a throne'.",
-      "durationSec": 6.69,
+      "durationSec": 6.64,
       "clip": "s16-clip"
     },
     {
       "id": "s17",
       "title": "Bring us home",
       "description": "Verse 2: 'You didn't rule us all / But came to bring us home'.",
-      "durationSec": 7.52,
+      "durationSec": 6.91,
       "clip": "s17-clip"
     },
     {
       "id": "s18",
       "title": "Data becomes snow",
       "description": "Chorus 2: 'Word made flesh': data streams soften into golden snowflakes.",
-      "durationSec": 3.39,
+      "durationSec": 3.45,
       "clip": "s18-clip"
     },
     {
       "id": "s19",
       "title": "Light over Bethlehem",
       "description": "Chorus 2: 'Heaven in a breath': the golden light drifts down to the stable.",
-      "durationSec": 3.38,
+      "durationSec": 4.05,
       "clip": "s19-clip"
     },
     {
       "id": "s20",
       "title": "The watchful father",
       "description": "Chorus 2: 'The hands that hung the stars / Now reach for Mary's face'.",
-      "durationSec": 6.77,
+      "durationSec": 5.96,
       "clip": "s20-clip"
     },
     {
       "id": "s21",
       "title": "Light from Light",
       "description": "Chorus 2: 'Oh, light from light / You came so quietly'.",
-      "durationSec": 6.77,
+      "durationSec": 6.76,
       "clip": "s21-clip",
       "effects": [
         {
@@ -1402,7 +1401,7 @@
       "id": "s21b",
       "title": "At the nativity",
       "description": "Chorus 2: 'The greatest mind that's ever been / Became a child for me'.",
-      "durationSec": 5.93,
+      "durationSec": 6.91,
       "clip": "s21b-clip"
     },
     {
@@ -1410,7 +1409,7 @@
       "title": "Who could have predicted",
       "render": "still",
       "description": "Bridge: 'Who could have predicted'. An AI chat line types itself and a cursor blinks.",
-      "durationSec": 3.34,
+      "durationSec": 3.45,
       "background": {
         "type": "radial",
         "stops": [
@@ -1455,42 +1454,42 @@
       "id": "s23b",
       "title": "A King on a bed of hay",
       "description": "Bridge: 'A King on a bed of hay'.",
-      "durationSec": 3.33,
+      "durationSec": 3.19,
       "clip": "s23b-clip"
     },
     {
       "id": "s24",
       "title": "Screen to starlight",
       "description": "Bridge: 'The answer to every question': the screen dissolves into the star.",
-      "durationSec": 3.34,
+      "durationSec": 3.19,
       "clip": "s24-clip"
     },
     {
       "id": "s24b",
       "title": "Where the cattle lay",
       "description": "Bridge: 'Was crying where the cattle lay'.",
-      "durationSec": 3.34,
+      "durationSec": 3.05,
       "clip": "s24b-clip"
     },
     {
       "id": "s22",
       "title": "Shepherds look up",
       "description": "Bridge: 'Emmanuel, Emmanuel'.",
-      "durationSec": 5.84,
+      "durationSec": 6.27,
       "clip": "s22-clip"
     },
     {
       "id": "s25",
       "title": "Emmanuel",
       "description": "Bridge: 'God with us / With us'.",
-      "durationSec": 5.84,
+      "durationSec": 5.73,
       "clip": "s25-clip"
     },
     {
       "id": "s26",
       "title": "Choir of light",
       "description": "Final chorus: 'Word made flesh / Heaven in a breath': the angelic choir fills the sky.",
-      "durationSec": 6.57,
+      "durationSec": 7.14,
       "clip": "s26-clip",
       "effects": [
         {
@@ -1505,35 +1504,35 @@
       "id": "s27",
       "title": "Shepherds kneel",
       "description": "Final chorus: 'The hands that hung the stars'.",
-      "durationSec": 3.28,
+      "durationSec": 2.51,
       "clip": "s27-clip"
     },
     {
       "id": "s28",
       "title": "Lifted into the light",
       "description": "Final chorus: 'Now reach for Mary's face'.",
-      "durationSec": 3.29,
+      "durationSec": 3.52,
       "clip": "s28-clip"
     },
     {
       "id": "s29",
       "title": "From the manger to the stars",
       "description": "Final chorus: 'Oh, light from light / You came so quietly'.",
-      "durationSec": 6.57,
+      "durationSec": 6.74,
       "clip": "s29-clip"
     },
     {
       "id": "s30",
       "title": "The star on the tree",
       "description": "Final chorus: 'The greatest mind that's ever been / Became a child for me'. The empty top from s14 is filled.",
-      "durationSec": 7.39,
+      "durationSec": 7.04,
       "clip": "s30-clip"
     },
     {
       "id": "s31",
       "title": "Holding on",
       "description": "Outro: 'Glory to the Lord / Before the first word'.",
-      "durationSec": 5.01,
+      "durationSec": 5.85,
       "clip": "s31-clip"
     },
     {
@@ -1590,7 +1589,7 @@
         "Verse and reference fully readable",
         "Fades to black at the very end"
       ],
-      "durationSec": 7.36
+      "durationSec": 6.84
     }
   ],
   "connections": [

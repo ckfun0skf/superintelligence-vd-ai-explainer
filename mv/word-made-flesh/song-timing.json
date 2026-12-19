@@ -3,7 +3,7 @@
  "durationSec": 186.36,
  "soundEndsSec": 183.0,
  "tempoBpm": 71.8,
- "note": "Beats from librosa beat tracking; section starts from repeat matching of chorus and verse melodies, snapped to the nearest beat. Each lyric line is about one bar (4 beats).",
+ "note": "Beats from librosa beat tracking; startSec is each section's downbeat. firstLineSec is when its first lyric line is sung, from the hand-checked lyrics.srt, which sets the cut times. The intro is instrumental.",
  "sections": [
   {
    "name": "Intro (instrumental)",
@@ -13,37 +13,44 @@
   {
    "name": "Verse 1",
    "beat": 16,
-   "startSec": 14.768
+   "startSec": 14.768,
+   "firstLineSec": 13.89
   },
   {
    "name": "Chorus 1",
    "beat": 48,
-   "startSec": 41.192
+   "startSec": 41.192,
+   "firstLineSec": 41.21
   },
   {
    "name": "Verse 2",
    "beat": 80,
-   "startSec": 68.034
+   "startSec": 68.034,
+   "firstLineSec": 67.83
   },
   {
    "name": "Chorus 2",
-   "beat": 113,
-   "startSec": 95.62
+   "beat": 112,
+   "startSec": 94.645,
+   "firstLineSec": 94.71
   },
   {
    "name": "Bridge",
    "beat": 144,
-   "startSec": 121.858
+   "startSec": 121.858,
+   "firstLineSec": 121.84
   },
   {
    "name": "Final chorus",
    "beat": 174,
-   "startSec": 146.889
+   "startSec": 146.889,
+   "firstLineSec": 146.72
   },
   {
    "name": "Outro",
    "beat": 207,
-   "startSec": 173.987
+   "startSec": 173.987,
+   "firstLineSec": 173.67
   }
  ],
  "beats": [

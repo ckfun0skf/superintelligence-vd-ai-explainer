@@ -1,44 +1,68 @@
 """Build the Dionysus storyboard JSON for the "Word Made Flesh" Christmas MV."""
 import json
+import re
 import sys
 
-TIMING, OUT = sys.argv[1], sys.argv[2]
+TIMING, LYRICS_SRT, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 timing = json.load(open(TIMING, encoding="utf-8"))
-BEATS = timing["beats"]
 END = timing["durationSec"]
-
-# Playback order and the beat each shot ends on ("end" = the end of the song file). Each lyric line is one bar (4 beats).
-CUTS = [
-    ("s00", 6), ("s01", 12), ("s02", 16),                                                    # Intro (instrumental)
-    ("s03", 23), ("s03b", 32), ("s04", 36), ("s05", 40), ("s06", 44), ("s07", 48),            # Verse 1
-    ("s09", 56), ("s08", 60), ("s10", 64), ("s11", 72), ("s11b", 80),                         # Chorus 1
-    ("s12", 84), ("s13", 88), ("s14", 92), ("s15", 96), ("s16", 104), ("s17", 113),           # Verse 2
-    ("s18", 117), ("s19", 121), ("s20", 129), ("s21", 137), ("s21b", 144),                    # Chorus 2
-    ("s23", 148), ("s23b", 152), ("s24", 156), ("s24b", 160), ("s22", 167), ("s25", 174),    # Bridge
-    ("s26", 182), ("s27", 186), ("s28", 190), ("s29", 198), ("s30", 207),                     # Final chorus
-    ("s31", 213), ("s32", "end"),                                                             # Outro
-]
-_ANCHORS = [(x["beat"], x["startSec"]) for x in timing["sections"]]
 _BEAT_LEN = 60 / timing["tempoBpm"]
+_VERSE1_BEAT = next(x for x in timing["sections"] if x["name"] == "Verse 1")
 
 
-def beat_time(i):
-    """An even beat grid between the measured section starts (single detected beats jitter by up to 0.2 s)."""
-    for (ia, ta), (ib, tb) in zip(_ANCHORS, _ANCHORS[1:]):
-        if ia <= i <= ib:
-            if ia == 0:  # the intro starts before the first beat: count back from Verse 1 at the song tempo
-                return tb - (ib - i) * _BEAT_LEN
-            return ta + (i - ia) * (tb - ta) / (ib - ia)
-    ia, ta = _ANCHORS[-1]
-    return ta + (i - ia) * _BEAT_LEN
+def parse_srt(path):
+    """{line number: (start s, end s, text)} from the hand-checked lyric subtitles."""
+    def ts(x):
+        h, m, sec = x.strip().replace(",", ".").split(":")
+        return int(h) * 3600 + int(m) * 60 + float(sec)
+    out = {}
+    for block in re.split(r"\n\s*\n", open(path, encoding="utf-8-sig").read().strip()):
+        rows = block.strip().splitlines()
+        a, b = rows[1].split("-->")
+        out[int(rows[0])] = (ts(a), ts(b), " ".join(rows[2:]))
+    return out
 
 
-DUR, START = {}, {}
-_prev = 0.0
-for _sid, _b in CUTS:
-    _t = round(END if _b == "end" else beat_time(_b), 2)
-    START[_sid], DUR[_sid] = _prev, round(_t - _prev, 2)
-    _prev = _t
+LYRICS = parse_srt(LYRICS_SRT)
+
+# Playback order and where each shot starts: ("line", n) = when lyric line n is first sung (from lyrics.srt);
+# ("beat", i) = beat i of the instrumental intro, counted back from Verse 1's downbeat at the song tempo; ("sec", t) = t s.
+CUTS = [
+    ("s00", ("sec", 0.0)), ("s01", ("beat", 5)), ("s02", ("beat", 11)),                                   # Intro
+    ("s03", ("line", 1)), ("s03b", ("line", 3)), ("s04", ("line", 5)), ("s05", ("line", 6)),
+    ("s06", ("line", 7)), ("s07", ("line", 8)),                                                          # Verse 1
+    ("s09", ("line", 9)), ("s08", ("line", 11)), ("s10", ("line", 12)), ("s11", ("line", 13)),
+    ("s11b", ("line", 15)),                                                                              # Chorus 1
+    ("s12", ("line", 17)), ("s13", ("line", 18)), ("s14", ("line", 19)), ("s15", ("line", 20)),
+    ("s16", ("line", 21)), ("s17", ("line", 23)),                                                        # Verse 2
+    ("s18", ("line", 25)), ("s19", ("line", 26)), ("s20", ("line", 27)), ("s21", ("line", 29)),
+    ("s21b", ("line", 31)),                                                                              # Chorus 2
+    ("s23", ("line", 33)), ("s23b", ("line", 34)), ("s24", ("line", 35)), ("s24b", ("line", 36)),
+    ("s22", ("line", 37)), ("s25", ("line", 39)),                                                        # Bridge
+    ("s26", ("line", 41)), ("s27", ("line", 43)), ("s28", ("line", 44)), ("s29", ("line", 45)),
+    ("s30", ("line", 47)),                                                                               # Final chorus
+    ("s31", ("line", 49)), ("s32", ("line", 51)),                                                        # Outro
+]
+# Clips already generated at a fixed length: the next shot starts early instead of the shot outrunning its clip.
+MAX_LEN = {"s01": 6, "s02": 4, "s03": 6}
+SECTION_LINES = [("Verse 1", 1), ("Chorus 1", 9), ("Verse 2", 17), ("Chorus 2", 25), ("Bridge", 33),
+                 ("Final chorus", 41), ("Outro", 49)]
+
+
+def cut_time(spec):
+    kind, n = spec
+    if kind == "line":
+        return LYRICS[n][0]
+    if kind == "sec":
+        return n
+    return max(0.0, _VERSE1_BEAT["startSec"] - (_VERSE1_BEAT["beat"] - n) * _BEAT_LEN)
+
+
+_starts = [round(cut_time(spec), 2) for _, spec in CUTS] + [END]
+for _i, (_sid, _) in enumerate(CUTS):
+    if _sid in MAX_LEN and _starts[_i + 1] - _starts[_i] > MAX_LEN[_sid]:
+        _starts[_i + 1] = round(_starts[_i] + MAX_LEN[_sid], 2)
+DUR = {sid: round(_starts[i + 1] - _starts[i], 2) for i, (sid, _) in enumerate(CUTS)}
 ORDER = [sid for sid, _ in CUTS]
 
 STYLE = (
@@ -308,7 +332,7 @@ ai_shot("s00", "The race", "Intro: the modern world racing to build a superintel
         ["Christmas lights on the towers and blue data streams between them", "Snow falls past the camera",
          "No readable signs, logos or text"],
         refs=["city"],
-        layers=[fade_text("s00-hook", "We're racing to build a superintelligence.", 0.9, 6.2, "mv-line", 0.5)],
+        layers=[fade_text("s00-hook", "We're racing to build a superintelligence.", 0.8, 5.4, "mv-line", 0.5)],
         effects=[{"preset": "fade-in", "params": {"length": 0.2}}])
 
 ai_shot("s01", "Nebula", "Intro: back through time and space. Hook line, part 2.", 6,
@@ -667,9 +691,10 @@ doc = {
         "logline": "The greatest Mind in the universe chose to become a small, vulnerable baby: a Christmas music "
                    "video that contrasts a modern city racing to build superintelligence with a quiet stable in "
                    "Bethlehem.",
-        "synopsis": "Timed to the final song (" + str(END) + " s, " + str(timing["tempoBpm"]) + " BPM): "
-                    + ", ".join(f'{x["name"]} {x["startSec"]:.2f}s' for x in timing["sections"])
-                    + ". Every cut lands on a beat; each lyric line is one bar.",
+        "synopsis": "Timed to the final song (" + str(END) + " s, " + str(timing["tempoBpm"]) + " BPM) and its "
+                    "hand-checked lyric subtitles: instrumental intro 0.00s, "
+                    + ", ".join(f"{name} {LYRICS[n][0]:.2f}s" for name, n in SECTION_LINES)
+                    + ". Each shot after the intro starts when its lyric line is first sung.",
         "style": STYLE,
         "language": "en",
         "aspect": "16:9",
