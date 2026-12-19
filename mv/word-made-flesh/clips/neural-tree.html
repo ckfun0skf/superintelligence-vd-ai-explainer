@@ -51,7 +51,9 @@ const COL = {
 const COMMON_VERT = /* glsl */`
   uniform float uTime; uniform float uReflect; uniform float uScale;
   float reflFade(vec4 wp) { return uReflect > 0.5 ? 0.16 * exp(-abs(wp.y) * 0.85) : 1.0; }
-  float depthFade(vec4 mv) { return mix(0.3, 1.0, smoothstep(19.0, 5.0, -mv.z)); }
+  float depthFade(vec4 mv) { return mix(0.3, 1.0, 1.0 - smoothstep(5.0, 19.0, -mv.z)); }
+  // Point size kept positive and bounded: some phone GPUs misbehave with huge or negative sizes.
+  float pointSize(float s, vec4 mv) { return clamp(s / max(-mv.z, 0.05), 0.0, 256.0); }
 `;
 
 // Neurons and ornaments: soft sprites with a hot core; they flash as they ignite.
@@ -69,7 +71,7 @@ const nodeMat = (reflect) => new THREE.ShaderMaterial({
       float tw = 0.78 + 0.22 * sin(uTime * 2.6 + aSeed * 47.0);
       vColor = aColor * aBright * tw * (1.0 + 2.2 * flash);
       vA = life * depthFade(mv) * reflFade(wp);
-      gl_PointSize = aSize * uScale * (1.0 + 0.9 * flash) / -mv.z;
+      gl_PointSize = pointSize(aSize * uScale * (1.0 + 0.9 * flash), mv);
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: /* glsl */`
@@ -111,10 +113,12 @@ const edgeMat = (reflect) => new THREE.ShaderMaterial({
     void main() {
       float grow = clamp((uTime - vBirth) / vDur, 0.0, 1.0);
       if (vAlong > grow) discard;
-      float head = (1.0 - step(0.999, grow)) * exp(-pow((grow - vAlong) * 9.0, 2.0));
+      float hd = (grow - vAlong) * 9.0;
+      float head = (1.0 - step(0.999, grow)) * exp(-hd * hd);
       float ph = fract(vAlong * 0.8 - uTime * vSpeed + vSeed);
-      float pulse = pow(smoothstep(0.72, 1.0, ph), 3.0) * smoothstep(0.0, 0.5, uTime - vBirth - vDur);
-      float fade = mix(1.0, pow(1.0 - vAlong, 1.6), vFade);
+      float pk = smoothstep(0.72, 1.0, ph);
+      float pulse = pk * pk * pk * smoothstep(0.0, 0.5, uTime - vBirth - vDur);
+      float fade = mix(1.0, pow(clamp(1.0 - vAlong, 1e-4, 1.0), 1.6), vFade);
       vec3 base = mix(uColA, uColB, clamp(vH / uTop, 0.0, 1.0));
       vec3 c = base * (0.2 + 1.6 * pulse) + uHot * (2.4 * head + 0.7 * pulse);
       gl_FragColor = vec4(c * vBright * fade * vA, 1.0);
@@ -133,10 +137,12 @@ const garlandMat = (reflect) => new THREE.ShaderMaterial({
       vec4 mv = viewMatrix * wp;
       float age = uTime - aBirth;
       float life = smoothstep(0.0, 0.12, age);
-      float dash = pow(0.5 + 0.5 * sin(aT * 95.0 - uTime * 7.5), 10.0);
+      float ds = clamp(0.5 + 0.5 * sin(aT * 95.0 - uTime * 7.5), 0.0, 1.0);
+      float d2 = ds * ds, d4 = d2 * d2, d8 = d4 * d4;
+      float dash = d8 * d2;
       vB = (0.16 + 1.5 * dash + 2.0 * exp(-max(age, 0.0) * 8.0) * life);
       vA = life * depthFade(mv) * reflFade(wp);
-      gl_PointSize = 0.026 * uScale / -mv.z;
+      gl_PointSize = pointSize(0.026 * uScale, mv);
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: /* glsl */`
@@ -172,9 +178,9 @@ const coreMat = (reflect) => new THREE.ShaderMaterial({
     varying float vFacing; varying float vY; varying float vA;
     void main() {
       float k = clamp(vY / uTop, 0.0, 1.0);
-      float birth = uG0 + (uG1 - uG0) * pow(k, 0.85);
+      float birth = uG0 + (uG1 - uG0) * pow(max(k, 1e-4), 0.85);
       float on = smoothstep(0.0, 0.35, uTime - birth);
-      float g = pow(vFacing, 2.5) * (1.0 - 0.6 * k) * 0.055;
+      float g = pow(clamp(vFacing, 1e-4, 1.0), 2.5) * (1.0 - 0.6 * k) * 0.055;
       vec3 c = mix(vec3(0.08, 0.25, 1.0), vec3(0.2, 0.7, 1.0), k);
       gl_FragColor = vec4(c * g * on * vA, 1.0);
     }`,
@@ -193,7 +199,7 @@ const dustMat = new THREE.ShaderMaterial({
       p.x += 0.12 * sin(uTime * 0.7 + aSeed * 30.0);
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
       vA = (0.25 + 0.35 * sin(aSeed * 91.0 + uTime * 1.7)) * smoothstep(0.0, 1.2, uTime + aSeed);
-      gl_PointSize = aSize * uScale / -mv.z;
+      gl_PointSize = pointSize(aSize * uScale, mv);
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: /* glsl */`
@@ -242,15 +248,25 @@ const floorMat = new THREE.ShaderMaterial({
       float rd = d * 1.4;
       float g = abs(fract(rd + 0.5) - 0.5) / max(fwidth(rd), 1e-4);
       float rings = (1.0 - min(g, 1.0)) * exp(-d * 0.42) * 0.09;
-      float skirt = exp(-pow((d - uR * 1.12) * 18.0, 2.0)) * 0.15;
+      float sk = (d - uR * 1.12) * 18.0;
+      float skirt = exp(-sk * sk) * 0.15;
       float age = uTime - 0.06;
-      float rip = age > 0.0 ? exp(-pow((d - age * 3.2) * 4.0, 2.0)) * exp(-age * 2.2) * exp(-d * 0.18) * 0.45 : 0.0;
+      float rk = (d - age * 3.2) * 4.0;
+      float rip = age > 0.0 ? exp(-rk * rk) * exp(-age * 2.2) * exp(-d * 0.18) * 0.45 : 0.0;
       vec3 c = vec3(0.12, 0.42, 1.0) * (pool + rings) + vec3(0.3, 0.8, 1.0) * (skirt * smoothstep(0.05, 0.5, uTime) + rip);
       gl_FragColor = vec4(c * on, 1.0);
     }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
 
+// A pixel that is not a finite number (NaN or Inf) becomes black, and very bright ones are capped,
+// so one bad pixel from a GPU can never spread through the blur into black squares.
+const SAFE = /* glsl */`
+    vec3 safe(vec3 c) {
+      float m = max(c.r, max(c.g, c.b));
+      bool bad = any(isnan(c)) || any(isinf(c)) || !(m < 1e4) || !(m > -1.0);
+      return bad ? vec3(0.0) : clamp(c, 0.0, 256.0);
+    }`;
 // Post: bright pass, blur chain and the final grade.
 const QUAD_VERT = /* glsl */`varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 const brightMat = new THREE.ShaderMaterial({
@@ -258,9 +274,10 @@ const brightMat = new THREE.ShaderMaterial({
   vertexShader: QUAD_VERT,
   fragmentShader: /* glsl */`
     uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uThr; varying vec2 vUv;
+    ${SAFE}
     void main() {
-      vec3 c = 0.25 * (texture2D(tSrc, vUv + uTexel * vec2(-0.5, -0.5)).rgb + texture2D(tSrc, vUv + uTexel * vec2(0.5, -0.5)).rgb
-                     + texture2D(tSrc, vUv + uTexel * vec2(-0.5, 0.5)).rgb + texture2D(tSrc, vUv + uTexel * vec2(0.5, 0.5)).rgb);
+      vec3 c = 0.25 * (safe(texture2D(tSrc, vUv + uTexel * vec2(-0.5, -0.5)).rgb) + safe(texture2D(tSrc, vUv + uTexel * vec2(0.5, -0.5)).rgb)
+                     + safe(texture2D(tSrc, vUv + uTexel * vec2(-0.5, 0.5)).rgb) + safe(texture2D(tSrc, vUv + uTexel * vec2(0.5, 0.5)).rgb));
       float l = max(c.r, max(c.g, c.b));
       gl_FragColor = vec4(c * clamp((l - uThr) / max(l, 1e-4), 0.0, 1.0), 1.0);
     }`,
@@ -302,21 +319,22 @@ const finalMat = new THREE.ShaderMaterial({
     uniform sampler2D tScene; uniform sampler2D tB0; uniform sampler2D tB1; uniform sampler2D tB2; uniform sampler2D tB3; uniform sampler2D tB4;
     uniform float uTime; uniform vec2 uRes; uniform float uExposure; uniform float uBloom; uniform float uFade;
     varying vec2 vUv;
+    ${SAFE}
     vec3 aces(vec3 x) { return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
     float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     void main() {
       vec2 cc = vUv - 0.5;
       float ca = 0.006 * dot(cc, cc);
-      vec3 col = vec3(texture2D(tScene, vUv + cc * ca).r, texture2D(tScene, vUv).g, texture2D(tScene, vUv - cc * ca).b);
-      vec3 bloom = texture2D(tB0, vUv).rgb * 0.5 + texture2D(tB1, vUv).rgb * 0.55 + texture2D(tB2, vUv).rgb * 0.55
-                 + texture2D(tB3, vUv).rgb * 0.45 + texture2D(tB4, vUv).rgb * 0.35;
+      vec3 col = vec3(safe(texture2D(tScene, vUv + cc * ca).rgb).r, safe(texture2D(tScene, vUv).rgb).g, safe(texture2D(tScene, vUv - cc * ca).rgb).b);
+      vec3 bloom = safe(texture2D(tB0, vUv).rgb * 0.5 + texture2D(tB1, vUv).rgb * 0.55 + texture2D(tB2, vUv).rgb * 0.55
+                 + texture2D(tB3, vUv).rgb * 0.45 + texture2D(tB4, vUv).rgb * 0.35);
       vec2 q = vec2(cc.x * uRes.x / uRes.y, cc.y);
       vec3 bg = mix(vec3(0.005, 0.012, 0.034), vec3(0.0005, 0.001, 0.004), smoothstep(0.0, 0.9, length(q - vec2(0.0, -0.08))));
       col = bg + col + bloom * uBloom;
       col = aces(col * uExposure);
-      float vig = smoothstep(1.2, 0.3, length(q * vec2(0.85, 1.15)));
+      float vig = 1.0 - smoothstep(0.3, 1.2, length(q * vec2(0.85, 1.15)));
       col *= mix(0.35, 1.0, vig) * uFade;
-      col = pow(col, vec3(1.0 / 2.2));
+      col = pow(max(col, vec3(1e-6)), vec3(1.0 / 2.2));
       col += (hash(vUv * uRes + fract(uTime * 7.13) * 100.0) - 0.5) * 0.03;
       gl_FragColor = vec4(col, 1.0);
     }`,
