@@ -2,7 +2,7 @@
 <html><head><script type="application/json" id="dionysus-clip">{
  "format": "dionysus.htmlclip/1",
  "name": "Neural network Christmas tree",
- "description": "Shot s14: a neural network lights up from the base in a rising wave and becomes a tall, tiered Christmas tree of cold blue light: layers of neurons joined by thin lines with data pulses racing upward, a spiral garland of light, a few bright ornament nodes, a reflective floor with a ripple, drifting dust and distant stars. The very top stays empty, a dark gap where a star should be (it is filled in s30). The camera starts low and close and cranes back to reveal the whole tree. Bloom, tone mapping, vignette and grain are done in the clip. Everything is computed from t.",
+ "description": "Shot s14 ('we chase a power with no end'): in a dark server hall, the AI buddy from the chat (white robot, Santa hat, glowing eyes) swoops in like a magic sprite and flies a spiral up around an empty spot, throwing streams of light into it; a fir tree of cold blue light grows wherever it passes. Branches made of neurons reach out from the rising trunk, fork into twigs like dendrites and droop like a real fir; data pulses run along them, faint links join the tips into a network and the tips light up like bulbs. The tree is tree-shaped at every moment. At the top there is no star: the buddy stops, a thin beam keeps climbing out of the frame, and the buddy looks up after it with wide, golden eyes. Fairy-dust sparkles trail behind it, server-rack lights glow out of focus behind and the tiled floor reflects the tree. The camera cranes up with the buddy. Bloom, tone mapping, vignette and grain are done in the clip. Everything is computed from t.",
  "durationSec": 3.45,
  "width": 1920,
  "height": 1080,
@@ -30,164 +30,233 @@ function rng(seed) {
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smooth = (x) => { x = clamp01(x); return x * x * (3 - 2 * x); };
 const easeInOut = (x) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(x));
-const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 2.4);
 const lerp = (a, b, k) => a + (b - a) * k;
+const seg = (t, a, b) => smooth((t - a) / (b - a));
 
 // The animation is designed for 3.45 s and stretches to the clip's real length.
 const DESIGN = 3.45;
-// Tree: height to the (empty) apex, base radius, where the network stops, and the lighting-up window.
-const H = 4.3, R = 1.8, TOP = 0.84 * H, TIERS = 5, RINGS_PER_TIER = 4;
-const GROW0 = 0.06, GROW1 = 2.4;
-const birthAt = (y) => GROW0 + (GROW1 - GROW0) * Math.pow(clamp01(y / TOP), 0.85);
+// Tree: height of the top whorl area, cone height, base branch length, number of whorls, lowest whorl.
+const TOP = 4.1, H = 4.5, R = 1.75, WHORLS = 15, Y0 = 0.36;
+
+// Branch length at height y (before each branch's own jitter); the buddy's flight keeps clear of it.
+const branchLen = (y) => R * Math.pow(1 - clamp01((y - Y0) / (H - Y0)), 0.95);
+
+// ---------------------------------------------------------------- the buddy's flight
+// 0 - FLY0: it dives in from the left; FLY0 - FLY1: one turn of a rising spiral around the trunk,
+// slowing as it nears the top; after FLY1 it hovers by the top and, when the beam goes up, looks up.
+const FLY0 = 0.35, FLY1 = 2.45, TH0 = -0.9, TURNS = 1.0, BY0 = 0.35, BY1 = 4.25, BOT_SCALE = 0.32;
+const flyY = (u) => BY0 + (BY1 - BY0) * (1 - Math.pow(1 - clamp01(u), 1.6));
+const flyTh = (u) => TH0 + TURNS * Math.PI * 2 * (1 - Math.pow(1 - clamp01(u), 1.25));
+const flyR = (y) => branchLen(Math.min(y, H)) * 1.1 + 0.55;
+const helix = (u) => { const y = flyY(u), th = flyTh(u), r = flyR(y); return new THREE.Vector3(Math.sin(th) * r, y, Math.cos(th) * r); };
+// The dive: a curve from off-frame left that meets the spiral going its way.
+const DIVE = (() => {
+  const p3 = helix(0), dir = helix(0.004).sub(p3).normalize();
+  const p2 = p3.clone().addScaledVector(dir, -1.1); p2.y = Math.max(p2.y, 0.15);
+  return [new THREE.Vector3(-5.2, 2.8, -0.4), new THREE.Vector3(-3.8, 1.0, 0.2), p2, p3];
+})();
+const HOVER = new THREE.Vector3(Math.sin(TH0) * 0.95, 4.32, Math.cos(TH0) * 0.95);
+function botPos(T) {
+  if (T < FLY0) {
+    const k = clamp01(T / FLY0), m = 1 - k;
+    const [a, b, c, d] = DIVE;
+    return a.clone().multiplyScalar(m * m * m).addScaledVector(b, 3 * m * m * k).addScaledVector(c, 3 * m * k * k).addScaledVector(d, k * k * k);
+  }
+  if (T < FLY1) return helix((T - FLY0) / (FLY1 - FLY0));
+  const p = helix(1).lerp(HOVER, seg(T, FLY1, FLY1 + 0.6));
+  p.y += 0.035 * Math.sin((T - FLY1) * 5.0);
+  return p;
+}
+// When the buddy reaches height y on its spiral (the tree grows just behind it).
+function botReach(y) {
+  if (y <= BY0) return FLY0 * (0.85 + 0.15 * clamp01(y / BY0));
+  const k = clamp01((y - BY0) / (BY1 - BY0));
+  return FLY0 + (FLY1 - FLY0) * (1 - Math.pow(1 - k, 1 / 1.6));
+}
+const botAngleAt = (T) => (T < FLY0 ? TH0 : flyTh((T - FLY0) / (FLY1 - FLY0)));
+
+// Past the top, a thin beam keeps climbing, faster and faster, out of the frame.
+const TB = 2.6, BV = 0.8, BACC = 6.0;
+const beamY = (T) => { const d = Math.max(0, T - TB); return TOP + BV * d + 0.5 * BACC * d * d; };
+const beamArrive = (y) => TB + (-BV + Math.sqrt(BV * BV + 2 * BACC * Math.max(0, y - TOP))) / BACC;
+
+// The camera cranes up with the buddy and orbits a little.
+function camAt(T) {
+  const ang = lerp(-0.3, 0.1, easeInOut(T / DESIGN));
+  const dist = lerp(6.6, 7.6, easeInOut(T / 3.0));
+  return { pos: new THREE.Vector3(Math.sin(ang) * dist, lerp(0.6, 3.0, easeInOut(T / 2.8)), Math.cos(ang) * dist), lookY: lerp(1.0, 3.1, easeInOut(T / 2.6)) };
+}
+
+// The buddy's pose: where it faces, how it banks, its face and hands.
+function botPose(T) {
+  const pos = botPos(T);
+  const vel = botPos(T + 0.01).sub(botPos(T - 0.01)).multiplyScalar(50);
+  const fly = 1 - seg(T, FLY1 - 0.25, FLY1 + 0.35);
+  const look = seg(T, 2.62, 2.95);
+  const toCam = camAt(T).pos.sub(pos); toCam.y = 0; toCam.normalize();
+  const v2 = new THREE.Vector3(vel.x, 0, vel.z);
+  const sp = v2.length();
+  const dir = toCam.clone().multiplyScalar(0.62 + 0.38 * (1 - fly));
+  if (sp > 1e-3) dir.addScaledVector(v2.multiplyScalar(1 / sp), 0.38 * fly);
+  // When it looks up, it turns a little toward the beam rising from the trunk.
+  const toTrunk = new THREE.Vector3(-pos.x, 0, -pos.z);
+  if (toTrunk.lengthSq() > 1e-6) dir.addScaledVector(toTrunk.normalize(), 0.45 * look);
+  const yaw = Math.atan2(dir.x, dir.z);
+  const happy = look > 0.5 ? 0 : 1;
+  return {
+    pos, yaw,
+    roll: -0.26 * fly * clamp01(sp / 3),
+    pitch: 0.08 * fly - 0.4 * look,
+    face: { lx: lerp(0.35, 0.3, look), ly: lerp(-0.1, -1, look), happy, wide: look, squint: 0, gold: look, open: 1 },
+    out: [lerp(-1.35, -1.4, look), lerp(-0.35, -0.45, look) + 0.06 * Math.sin(T * 13), lerp(-0.4, 0.35, look)],
+    inn: [lerp(1.3, 1.4, look), lerp(0.12, -0.45, look) + 0.06 * Math.sin(T * 13 + 1.5), lerp(0.65, 0.35, look)],
+  };
+}
+// Where its casting hand is, in the world (for the streams of light it throws into the tree).
+function handWorld(T) {
+  const b = botPose(T);
+  const h = new THREE.Vector3(...b.inn).multiplyScalar(BOT_SCALE).applyAxisAngle(new THREE.Vector3(0, 1, 0), b.yaw);
+  return b.pos.clone().add(h);
+}
 
 const COL = {
-  deep: new THREE.Color(0.10, 0.28, 1.0),
-  cyan: new THREE.Color(0.18, 0.78, 1.0),
-  hot: new THREE.Color(0.82, 0.96, 1.0),
-  violet: new THREE.Color(0.48, 0.38, 1.0),
+  deep: new THREE.Color(0.10, 0.30, 1.0),
+  cyan: new THREE.Color(0.20, 0.80, 1.0),
+  hot: new THREE.Color(0.84, 0.96, 1.0),
+  violet: new THREE.Color(0.55, 0.42, 1.0),
 };
 
 // ---------------------------------------------------------------- shaders
 const COMMON_VERT = /* glsl */`
   uniform float uTime; uniform float uReflect; uniform float uScale;
-  float reflFade(vec4 wp) { return uReflect > 0.5 ? 0.16 * exp(-abs(wp.y) * 0.85) : 1.0; }
-  float depthFade(vec4 mv) { return mix(0.3, 1.0, 1.0 - smoothstep(5.0, 19.0, -mv.z)); }
+  float reflFade(vec4 wp) { return uReflect > 0.5 ? 0.18 * exp(-abs(wp.y) * 0.8) : 1.0; }
+  float depthFade(vec4 mv) { return mix(0.35, 1.0, 1.0 - smoothstep(6.0, 15.0, -mv.z)); }
   // Point size kept positive and bounded: some phone GPUs misbehave with huge or negative sizes.
   float pointSize(float s, vec4 mv) { return clamp(s / max(-mv.z, 0.05), 0.0, 256.0); }
 `;
 
-// Neurons and ornaments: soft sprites with a hot core; they flash as they ignite.
+// Neurons, bulbs and needles: soft sprites with a hot core; they flash as the growth reaches them.
 const nodeMat = (reflect) => new THREE.ShaderMaterial({
   uniforms: { uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 } },
   vertexShader: COMMON_VERT + /* glsl */`
-    attribute float aSize; attribute float aBirth; attribute float aBright; attribute float aSeed; attribute vec3 aColor;
-    varying vec3 vColor; varying float vA;
-    void main() {
-      vec4 wp = modelMatrix * vec4(position, 1.0);
-      vec4 mv = viewMatrix * wp;
-      float age = uTime - aBirth;
-      float life = smoothstep(0.0, 0.18, age);
-      float flash = age > 0.0 ? exp(-age * 5.0) : 0.0;
-      float tw = 0.78 + 0.22 * sin(uTime * 2.6 + aSeed * 47.0);
-      vColor = aColor * aBright * tw * (1.0 + 2.2 * flash);
-      vA = life * depthFade(mv) * reflFade(wp);
-      gl_PointSize = pointSize(aSize * uScale * (1.0 + 0.9 * flash), mv);
-      gl_Position = projectionMatrix * mv;
-    }`,
-  fragmentShader: /* glsl */`
-    varying vec3 vColor; varying float vA;
-    void main() {
-      vec2 p = gl_PointCoord * 2.0 - 1.0;
-      float r2 = dot(p, p);
-      if (r2 > 1.0) discard;
-      float core = exp(-r2 * 22.0), halo = exp(-r2 * 5.0) * 0.28;
-      vec3 c = mix(vColor, vec3(1.0) * length(vColor) * 0.75, core * 0.6) * (core * 2.4 + halo);
-      gl_FragColor = vec4(c * vA, 1.0);
-    }`,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-});
-
-// Synapses: they draw themselves upward, then carry pulses of light.
-const edgeMat = (reflect) => new THREE.ShaderMaterial({
-  uniforms: {
-    uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uTop: { value: TOP },
-    uColA: { value: COL.deep }, uColB: { value: COL.cyan }, uHot: { value: COL.hot },
-  },
-  vertexShader: COMMON_VERT + /* glsl */`
-    attribute float aAlong; attribute float aBirth; attribute float aDur; attribute float aBright;
-    attribute float aSeed; attribute float aFade; attribute float aSpeed;
-    varying float vAlong; varying float vBirth; varying float vDur; varying float vBright;
-    varying float vSeed; varying float vFade; varying float vSpeed; varying float vA; varying float vH;
-    void main() {
-      vec4 wp = modelMatrix * vec4(position, 1.0);
-      vec4 mv = viewMatrix * wp;
-      vAlong = aAlong; vBirth = aBirth; vDur = aDur; vBright = aBright; vSeed = aSeed; vFade = aFade; vSpeed = aSpeed;
-      vA = depthFade(mv) * reflFade(wp);
-      vH = position.y;
-      gl_Position = projectionMatrix * mv;
-    }`,
-  fragmentShader: /* glsl */`
-    uniform float uTime; uniform float uTop; uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uHot;
-    varying float vAlong; varying float vBirth; varying float vDur; varying float vBright;
-    varying float vSeed; varying float vFade; varying float vSpeed; varying float vA; varying float vH;
-    void main() {
-      float grow = clamp((uTime - vBirth) / vDur, 0.0, 1.0);
-      if (vAlong > grow) discard;
-      float hd = (grow - vAlong) * 9.0;
-      float head = (1.0 - step(0.999, grow)) * exp(-hd * hd);
-      float ph = fract(vAlong * 0.8 - uTime * vSpeed + vSeed);
-      float pk = smoothstep(0.72, 1.0, ph);
-      float pulse = pk * pk * pk * smoothstep(0.0, 0.5, uTime - vBirth - vDur);
-      float fade = mix(1.0, pow(clamp(1.0 - vAlong, 1e-4, 1.0), 1.6), vFade);
-      vec3 base = mix(uColA, uColB, clamp(vH / uTop, 0.0, 1.0));
-      vec3 c = base * (0.2 + 1.6 * pulse) + uHot * (2.4 * head + 0.7 * pulse);
-      gl_FragColor = vec4(c * vBright * fade * vA, 1.0);
-    }`,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-});
-
-// The garland: a dense spiral of light with bright dashes running up it.
-const garlandMat = (reflect) => new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uHot: { value: COL.hot }, uCyan: { value: COL.cyan } },
-  vertexShader: COMMON_VERT + /* glsl */`
-    attribute float aT; attribute float aBirth;
-    varying float vB; varying float vA;
+    attribute float aSize; attribute float aBirth; attribute float aBright; attribute float aSeed; attribute float aFlash; attribute vec3 aColor;
+    varying vec3 vColor; varying float vA; varying float vCore;
     void main() {
       vec4 wp = modelMatrix * vec4(position, 1.0);
       vec4 mv = viewMatrix * wp;
       float age = uTime - aBirth;
       float life = smoothstep(0.0, 0.12, age);
-      float ds = clamp(0.5 + 0.5 * sin(aT * 95.0 - uTime * 7.5), 0.0, 1.0);
-      float d2 = ds * ds, d4 = d2 * d2, d8 = d4 * d4;
-      float dash = d8 * d2;
-      vB = (0.16 + 1.5 * dash + 2.0 * exp(-max(age, 0.0) * 8.0) * life);
+      float flash = age > 0.0 ? exp(-age * 6.0) * aFlash : 0.0;
+      float tw = 0.75 + 0.25 * sin(uTime * (2.0 + 2.0 * aSeed) + aSeed * 47.0);
+      vColor = aColor * aBright * tw * (1.0 + 2.5 * flash);
       vA = life * depthFade(mv) * reflFade(wp);
-      gl_PointSize = pointSize(0.026 * uScale, mv);
+      vCore = aFlash;
+      gl_PointSize = pointSize(aSize * uScale * (1.0 + 0.8 * flash), mv);
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: /* glsl */`
-    uniform vec3 uHot; uniform vec3 uCyan;
-    varying float vB; varying float vA;
+    varying vec3 vColor; varying float vA; varying float vCore;
     void main() {
       vec2 p = gl_PointCoord * 2.0 - 1.0;
       float r2 = dot(p, p);
       if (r2 > 1.0) discard;
-      float k = exp(-r2 * 6.0);
-      gl_FragColor = vec4(mix(uCyan, uHot, 0.6) * vB * k * vA, 1.0);
+      float core = exp(-r2 * 20.0), halo = exp(-r2 * 4.5) * 0.3;
+      vec3 c = mix(vColor, vec3(1.0) * length(vColor) * 0.7, core * 0.55 * vCore) * (core * (1.0 + 1.4 * vCore) + halo);
+      gl_FragColor = vec4(c * vA, 1.0);
     }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
 
-// A faint glow inside the tree, so it reads as a lit volume and not only as a wire frame.
-const coreMat = (reflect) => new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uTop: { value: TOP }, uG0: { value: GROW0 }, uG1: { value: GROW1 } },
+// Trunk, branches, twigs and links: each vertex knows when the growth reaches it and how far it is
+// from the root along the tree, so lines draw themselves outward and pulses run from the root to the tips.
+const edgeMat = (reflect) => new THREE.ShaderMaterial({
+  uniforms: {
+    uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uTop: { value: TOP }, uGain: { value: 1 },
+    uColA: { value: COL.deep }, uColB: { value: COL.cyan }, uHot: { value: COL.hot },
+  },
   vertexShader: COMMON_VERT + /* glsl */`
-    uniform float uTop;
-    varying float vFacing; varying float vY; varying float vA;
+    attribute float aArr; attribute float aPath; attribute float aBright; attribute float aSeed;
+    varying float vArr; varying float vPath; varying float vBright; varying float vSeed; varying float vA; varying float vH;
     void main() {
       vec4 wp = modelMatrix * vec4(position, 1.0);
       vec4 mv = viewMatrix * wp;
-      vec3 n = normalize(normalMatrix * normal);
-      vFacing = abs(dot(n, normalize(-mv.xyz)));
-      vY = position.y + 0.5 * uTop * 1.04;
-      vA = reflFade(wp);
+      vArr = aArr; vPath = aPath; vBright = aBright; vSeed = aSeed;
+      vA = depthFade(mv) * reflFade(wp);
+      vH = position.y;
       gl_Position = projectionMatrix * mv;
     }`,
   fragmentShader: /* glsl */`
-    uniform float uTime; uniform float uTop; uniform float uG0; uniform float uG1;
-    varying float vFacing; varying float vY; varying float vA;
+    uniform float uTime; uniform float uTop; uniform float uGain; uniform vec3 uColA; uniform vec3 uColB; uniform vec3 uHot;
+    varying float vArr; varying float vPath; varying float vBright; varying float vSeed; varying float vA; varying float vH;
     void main() {
-      float k = clamp(vY / uTop, 0.0, 1.0);
-      float birth = uG0 + (uG1 - uG0) * pow(max(k, 1e-4), 0.85);
-      float on = smoothstep(0.0, 0.35, uTime - birth);
-      float g = pow(clamp(vFacing, 1e-4, 1.0), 2.5) * (1.0 - 0.6 * k) * 0.055;
-      vec3 c = mix(vec3(0.08, 0.25, 1.0), vec3(0.2, 0.7, 1.0), k);
-      gl_FragColor = vec4(c * g * on * vA, 1.0);
+      float age = uTime - vArr;
+      if (age < 0.0) discard;
+      float head = exp(-age * 12.0);
+      float ph = fract(vPath * 0.7 - uTime * 1.5 + vSeed);
+      float pk = smoothstep(0.84, 1.0, ph);
+      float pulse = pk * pk * smoothstep(0.08, 0.4, age);
+      vec3 base = mix(uColA, uColB, clamp(vH / uTop, 0.0, 1.0));
+      vec3 c = base * (0.4 + 1.5 * pulse) + uHot * (2.0 * head + 0.7 * pulse);
+      gl_FragColor = vec4(c * vBright * vA * uGain, 1.0);
     }`,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
 
-// Dust and far stars
+// The spark at the tip of the leader.
+const sparkMat = (reflect) => new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uReflect: { value: reflect ? 1 : 0 }, uScale: { value: 1 }, uInt: { value: 1 }, uTail: { value: 0 } },
+  vertexShader: COMMON_VERT + /* glsl */`
+    uniform float uInt; varying float vA; varying float vFlip;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vec4 mv = viewMatrix * wp;
+      vA = uInt * reflFade(wp);
+      vFlip = uReflect > 0.5 ? -1.0 : 1.0;
+      gl_PointSize = pointSize(0.7 * uScale, mv);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    uniform float uTail; varying float vA; varying float vFlip;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float r2 = dot(p, p);
+      if (r2 > 1.0) discard;
+      // A small hot head, and a thin streak below it (above it in the reflection) when it moves fast.
+      float ty = p.y * vFlip;
+      float tail = exp(-p.x * p.x * 900.0) * smoothstep(0.0, 0.06, ty) * exp(-ty * 2.2) * (1.0 - smoothstep(0.85, 1.0, ty)) * uTail;
+      float c = exp(-r2 * 160.0) * 2.4 + exp(-r2 * 35.0) * 0.3 + exp(-r2 * 6.0) * 0.04 + tail * 1.5;
+      gl_FragColor = vec4(vec3(0.66, 0.88, 1.0) * c * vA, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// Out-of-focus server-rack lights far behind the tree: soft discs with a faint rim, a few blinking.
+const bokehMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uReflect: { value: 0 } },
+  vertexShader: COMMON_VERT + /* glsl */`
+    attribute float aSize; attribute float aSeed; attribute vec3 aColor;
+    varying vec3 vColor;
+    void main() {
+      vec4 mv = modelViewMatrix * vec4(position, 1.0);
+      float blink = aSeed > 0.85 ? 0.55 + 0.45 * step(0.5, fract(uTime * (0.8 + aSeed) + aSeed * 13.0)) : 1.0;
+      vColor = aColor * blink * smoothstep(-0.3, 0.4, uTime + aSeed * 0.3);
+      gl_PointSize = pointSize(aSize * uScale, mv);
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    varying vec3 vColor;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float r = length(p);
+      if (r > 1.0) discard;
+      float disc = 1.0 - smoothstep(0.78, 1.0, r);
+      float rim = smoothstep(0.55, 0.92, r) * disc;
+      gl_FragColor = vec4(vColor * (disc * 0.75 + rim * 0.35), 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// Dust in the air.
 const dustMat = new THREE.ShaderMaterial({
   uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uReflect: { value: 0 } },
   vertexShader: COMMON_VERT + /* glsl */`
@@ -195,11 +264,10 @@ const dustMat = new THREE.ShaderMaterial({
     varying float vA;
     void main() {
       vec3 p = position;
-      p.y = mod(p.y + uTime * aSpeed, 6.5) - 0.8;
+      p.y = mod(p.y + uTime * aSpeed, 6.5) - 0.5;
       p.x += 0.12 * sin(uTime * 0.7 + aSeed * 30.0);
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      vA = (0.25 + 0.35 * sin(aSeed * 91.0 + uTime * 1.7)) * smoothstep(0.0, 1.2, uTime + aSeed)
-             * smoothstep(1.5, 3.5, -mv.z);   // no big blurry specks right in front of the lens
+      vA = (0.25 + 0.3 * sin(aSeed * 91.0 + uTime * 1.7)) * smoothstep(1.5, 3.5, -mv.z);   // no big blurry specks right in front of the lens
       gl_PointSize = pointSize(aSize * uScale, mv);
       gl_Position = projectionMatrix * mv;
     }`,
@@ -209,53 +277,80 @@ const dustMat = new THREE.ShaderMaterial({
       vec2 p = gl_PointCoord * 2.0 - 1.0;
       float r2 = dot(p, p);
       if (r2 > 1.0) discard;
-      gl_FragColor = vec4(vec3(0.35, 0.65, 1.0) * exp(-r2 * 3.0) * 0.7 * max(vA, 0.0), 1.0);
-    }`,
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-});
-const starMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 } },
-  vertexShader: /* glsl */`
-    attribute float aSize; attribute float aSeed; uniform float uTime; varying float vA;
-    void main() {
-      vec4 mv = modelViewMatrix * vec4(position, 1.0);
-      vA = 0.35 + 0.3 * sin(aSeed * 70.0 + uTime * 2.0);
-      gl_PointSize = aSize;
-      gl_Position = projectionMatrix * mv;
-    }`,
-  fragmentShader: /* glsl */`
-    varying float vA;
-    void main() {
-      vec2 p = gl_PointCoord * 2.0 - 1.0;
-      float r2 = dot(p, p);
-      if (r2 > 1.0) discard;
-      gl_FragColor = vec4(vec3(0.7, 0.82, 1.0) * exp(-r2 * 4.0) * 0.5 * vA, 1.0);
+      gl_FragColor = vec4(vec3(0.35, 0.65, 1.0) * exp(-r2 * 3.0) * 0.6 * max(vA, 0.0), 1.0);
     }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
 
-// The floor: a pool of light, fine rings, a glowing skirt at the base and a ripple when the tree ignites.
+// The buddy's magic: fairy dust that trails behind it and drifts down, and streams of light it throws
+// into the tree, each one flying in an arc to where a branch is about to grow and popping there.
+const sparkleMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uScale: { value: 1 }, uReflect: { value: 0 } },
+  vertexShader: COMMON_VERT + /* glsl */`
+    attribute vec3 aTarget; attribute vec3 aVel; attribute float aEmit; attribute float aLife; attribute float aKind;
+    attribute float aSize; attribute float aSeed; attribute vec3 aColor;
+    varying vec3 vColor; varying float vA; varying float vStar;
+    void main() {
+      float age = uTime - aEmit;
+      vec3 p; float a;
+      if (aKind < 0.5) {
+        p = position + aVel * age + vec3(0.0, -0.2, 0.0) * age * age;
+        a = smoothstep(0.0, 0.04, age) * (1.0 - smoothstep(aLife * 0.45, aLife, age));
+      } else {
+        float k = clamp(age / aLife, 0.0, 1.0);
+        float e = 1.0 - (1.0 - k) * (1.0 - k);
+        p = mix(position, aTarget, e) + vec3(0.0, aVel.y * sin(3.14159 * e), 0.0);
+        float after = age - aLife;
+        a = smoothstep(0.0, 0.03, age) * (after < 0.0 ? 0.75 : 1.3 * exp(-after * 18.0));
+      }
+      if (age < 0.0 || a < 0.003) a = 0.0;
+      float tw = 0.55 + 0.45 * sin(uTime * 26.0 + aSeed * 60.0);
+      vColor = aColor * tw;
+      vA = a;
+      vStar = aSize > 0.034 ? 1.0 : 0.0;
+      vec4 mv = modelViewMatrix * vec4(p, 1.0);
+      gl_PointSize = a > 0.0 ? pointSize(aSize * uScale, mv) : 0.0;
+      gl_Position = projectionMatrix * mv;
+    }`,
+  fragmentShader: /* glsl */`
+    varying vec3 vColor; varying float vA; varying float vStar;
+    void main() {
+      vec2 p = gl_PointCoord * 2.0 - 1.0;
+      float r2 = dot(p, p);
+      if (r2 > 1.0) discard;
+      // A hot dot, and on the bigger sparkles a thin four-point glint.
+      float glint = vStar * (exp(-abs(p.x) * 26.0) * exp(-abs(p.y) * 3.5) + exp(-abs(p.y) * 26.0) * exp(-abs(p.x) * 3.5)) * 0.8;
+      float c = exp(-r2 * 26.0) * 1.6 + exp(-r2 * 6.0) * 0.18 + glint;
+      gl_FragColor = vec4(vColor * c * vA, 1.0);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+
+// The floor: dark tiles with faint seams, a pool of light under the tree that grows with it,
+// and one ripple when the spark leaves the floor.
 const floorMat = new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uR: { value: R } },
+  uniforms: { uTime: { value: 0 }, uGrow: { value: 0 }, uBot: { value: new THREE.Vector3(0, 10, 0) } },
   vertexShader: /* glsl */`
     varying vec3 vW;
     void main() { vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
   fragmentShader: /* glsl */`
-    uniform float uTime; uniform float uR; varying vec3 vW;
+    uniform float uTime; uniform float uGrow; uniform vec3 uBot; varying vec3 vW;
     void main() {
       float d = length(vW.xz);
-      float on = smoothstep(0.0, 0.6, uTime);
-      float pool = exp(-d * d * 0.3) * 0.16;
-      float rd = d * 1.4;
-      float g = abs(fract(rd + 0.5) - 0.5) / max(fwidth(rd), 1e-4);
-      float rings = (1.0 - min(g, 1.0)) * exp(-d * 0.42) * 0.09;
-      float sk = (d - uR * 1.12) * 18.0;
-      float skirt = exp(-sk * sk) * 0.15;
-      float age = uTime - 0.06;
-      float rk = (d - age * 3.2) * 4.0;
-      float rip = age > 0.0 ? exp(-rk * rk) * exp(-age * 2.2) * exp(-d * 0.18) * 0.45 : 0.0;
-      vec3 c = vec3(0.12, 0.42, 1.0) * (pool + rings) + vec3(0.3, 0.8, 1.0) * (skirt * smoothstep(0.05, 0.5, uTime) + rip);
-      gl_FragColor = vec4(c * on, 1.0);
+      vec2 g2 = vW.xz / 0.62 + 0.5;
+      vec2 fw = max(fwidth(g2), vec2(1e-4));
+      vec2 g = abs(fract(g2) - 0.5) / fw;
+      float seam = (1.0 - min(min(g.x, g.y), 1.0)) * (1.0 - smoothstep(0.15, 0.6, max(fw.x, fw.y)));
+      float pool = exp(-d * d * 0.28) * (0.05 + 0.13 * uGrow);
+      float lit = exp(-d * 0.22);
+      float grid = seam * lit * (0.03 + 0.09 * uGrow);
+      float age = uTime - 0.3;
+      float rk = (d - age * 3.4) * 6.0;
+      float rip = age > 0.0 ? exp(-rk * rk) * exp(-age * 2.6) * exp(-d * 0.25) * 0.1 : 0.0;
+      vec2 bd = vW.xz - uBot.xz;
+      float under = exp(-dot(bd, bd) * 5.0) * 0.16 / (1.0 + 3.0 * max(uBot.y, 0.0));
+      vec3 c = vec3(0.10, 0.36, 1.0) * (pool + grid) + vec3(0.3, 0.8, 1.0) * (rip + under);
+      gl_FragColor = vec4(c, 1.0);
     }`,
   transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
@@ -313,7 +408,7 @@ const blurMat = new THREE.ShaderMaterial({
 const finalMat = new THREE.ShaderMaterial({
   uniforms: {
     tScene: { value: null }, tB0: { value: null }, tB1: { value: null }, tB2: { value: null }, tB3: { value: null }, tB4: { value: null },
-    uTime: { value: 0 }, uRes: { value: new THREE.Vector2() }, uExposure: { value: 1.05 }, uBloom: { value: 0.9 }, uFade: { value: 1 },
+    uTime: { value: 0 }, uRes: { value: new THREE.Vector2() }, uExposure: { value: 1.05 }, uBloom: { value: 0.85 }, uFade: { value: 1 },
   },
   vertexShader: QUAD_VERT,
   fragmentShader: /* glsl */`
@@ -330,11 +425,11 @@ const finalMat = new THREE.ShaderMaterial({
       vec3 bloom = safe(texture2D(tB0, vUv).rgb * 0.5 + texture2D(tB1, vUv).rgb * 0.55 + texture2D(tB2, vUv).rgb * 0.55
                  + texture2D(tB3, vUv).rgb * 0.45 + texture2D(tB4, vUv).rgb * 0.35);
       vec2 q = vec2(cc.x * uRes.x / uRes.y, cc.y);
-      vec3 bg = mix(vec3(0.005, 0.012, 0.034), vec3(0.0005, 0.001, 0.004), smoothstep(0.0, 0.9, length(q - vec2(0.0, -0.08))));
+      vec3 bg = mix(vec3(0.006, 0.016, 0.042), vec3(0.0008, 0.0015, 0.005), smoothstep(0.0, 0.95, length(q - vec2(0.0, 0.05))));
       col = bg + col + bloom * uBloom;
       col = aces(col * uExposure);
-      float vig = 1.0 - smoothstep(0.3, 1.2, length(q * vec2(0.85, 1.15)));
-      col *= mix(0.35, 1.0, vig) * uFade;
+      float vig = 1.0 - smoothstep(0.35, 1.25, length(q * vec2(0.85, 1.1)));
+      col *= mix(0.4, 1.0, vig) * uFade;
       col = pow(max(col, vec3(1e-6)), vec3(1.0 / 2.2));
       col += (hash(vUv * uRes + fract(uTime * 7.13) * 100.0) - 0.5) * 0.03;
       gl_FragColor = vec4(col, 1.0);
@@ -343,101 +438,131 @@ const finalMat = new THREE.ShaderMaterial({
 });
 
 // ---------------------------------------------------------------- the tree
-function radiusAt(y) {
-  const k = clamp01(y / H);
-  const s = (y / TOP * TIERS) % 1;                  // where we are inside a tier: 0 = its flared bottom
-  return R * (1 - k) * (1.24 - 0.48 * s);
-}
-
+// A fir made of neurons. Whorls of branches leave the trunk as the leader passes them, so the tree is
+// a cone at every moment: long, finished branches below, short new ones just under the spark.
 function buildTree(R_) {
-  const nodes = [];      // { p: Vector3, ring, outer, birth, size, bright, color }
-  const rings = [];
-  const nRings = TIERS * RINGS_PER_TIER;
+  const lines = [];      // polylines: { pts: [{p, arr, path}], bright, seed }
+  const nodes = [];      // { p, birth, size, bright, color, flash }
+  const tips = [];       // per whorl: [{ p, arr, a }]
   const golden = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < nRings; i++) {
-    const tier = Math.floor(i / RINGS_PER_TIER), s = (i % RINGS_PER_TIER) / RINGS_PER_TIER;
-    const y = (tier + s) / TIERS * TOP + 0.1 - 0.04 * (1 - s);
-    const r = radiusAt(y);
-    const n = Math.max(6, Math.round(7 + 30 * r / R));
-    const ring = { outer: [], inner: [], y, r };
-    for (let j = 0; j < n; j++) {
-      const a = (j + 0.35 * (R_() - 0.5)) / n * Math.PI * 2 + i * golden;
-      const rr = r * (0.93 + 0.08 * R_());
-      const yy = Math.max(0.03, y + 0.035 * (R_() - 0.5) - 0.12 * (1 - s) * (rr / R));
-      const node = { p: new THREE.Vector3(Math.cos(a) * rr, yy, Math.sin(a) * rr), ring: i, outer: true, a };
-      ring.outer.push(nodes.length); nodes.push(node);
+  const heightCol = (y) => COL.deep.clone().lerp(COL.cyan, Math.min(1, (y / TOP) * 1.15));
+  const addNode = (p, birth, size, bright, color, flash = 1) => nodes.push({ p, birth, size, bright, color, flash });
+
+  // Needles: tiny faint points around a branch, so it reads as a soft fir bough and not a bare wire.
+  const needles = (pointAt, len, density, spread) => {
+    const n = Math.round(len * density);
+    for (let k = 0; k < n; k++) {
+      const s = 0.06 + 0.94 * R_();
+      const q = pointAt(s);
+      const rad = spread * (1.15 - 0.55 * s) * Math.sqrt(R_());
+      const th = R_() * Math.PI * 2;
+      const p = q.p.clone().add(new THREE.Vector3(Math.cos(th) * rad, Math.sin(th) * rad * 0.55 - 0.02 * R_(), Math.sin(th + 1.3) * rad));
+      const c = R_() < 0.1 ? COL.hot.clone() : heightCol(p.y);
+      addNode(p, q.arr + 0.04 + 0.12 * R_(), 0.013 + 0.012 * R_(), 0.22 + 0.32 * R_(), c, 0);
     }
-    const ni = Math.round(n * 0.22);
-    for (let j = 0; j < ni; j++) {
-      const a = R_() * Math.PI * 2, rr = r * (0.2 + 0.45 * R_());
-      const node = { p: new THREE.Vector3(Math.cos(a) * rr, y + 0.06 * (R_() - 0.5), Math.sin(a) * rr), ring: i, outer: false, a };
-      ring.inner.push(nodes.length); nodes.push(node);
+  };
+
+  for (let w = 0; w < WHORLS; w++) {
+    const k = w / (WHORLS - 1);
+    const y = Y0 + k * (TOP - 0.3 - Y0) + 0.05 * (R_() - 0.5);
+    const kk = clamp01((y - Y0) / (H - Y0));
+    const Lw = R * Math.pow(1 - kk, 0.95);
+    const n = Math.max(4, Math.round(4.5 + 3.5 * Lw / R));
+    const whorlReach = botReach(y), botA = botAngleAt(whorlReach);
+    const whorlBirth = whorlReach + 0.1;
+    addNode(new THREE.Vector3(0, y, 0), whorlBirth, 0.05, 0.85, COL.hot.clone());
+    const row = [];
+    for (let b = 0; b < n; b++) {
+      const a0 = w * golden + (b + 0.3 * (R_() - 0.5)) / n * Math.PI * 2;
+      const L = Lw * (0.86 + 0.24 * R_());
+      const curve = 0.35 * (R_() - 0.5);
+      const up = 0.24 + 0.16 * kk, droop = 0.46 - 0.22 * kk;
+      // Branches next to the buddy sprout first; the growth spreads round the whorl from there.
+      let da = Math.abs(a0 - botA) % (Math.PI * 2); if (da > Math.PI) da = Math.PI * 2 - da;
+      const birth = whorlBirth + 0.32 * da / Math.PI + 0.02 * R_();
+      const dur = 0.28 + 0.38 * (L / R);
+      // Branch shape and growth: s from 0 (trunk) to 1 (tip); growth eases out, so arrival(s) inverts it.
+      const at = (s) => {
+        const a = a0 + curve * s;
+        const p = new THREE.Vector3(Math.cos(a) * L * s, y + L * (up * s - droop * s * s), Math.sin(a) * L * s);
+        return { p, arr: birth + dur * (1 - Math.sqrt(Math.max(0, 1 - s))), path: y + L * s, a };
+      };
+      const pts = [];
+      for (let i = 0; i <= 10; i++) pts.push(at(i / 10));
+      lines.push({ pts, bright: 0.85, seed: R_() });
+      const tip = pts[pts.length - 1];
+      row.push({ p: tip.p, arr: tip.arr, a: a0 + curve });
+      needles(at, L, 46, 0.075);
+
+      // Twigs fork off like dendrites, alternating sides, and droop more than the branch.
+      const forks = L > 0.45 ? [0.32, 0.52, 0.72] : L > 0.22 ? [0.45, 0.7] : [0.6];
+      forks.forEach((sf0, fi) => {
+        const sf = sf0 + 0.06 * (R_() - 0.5);
+        const F = at(sf);
+        const sides = L > 0.7 && R_() < 0.6 ? [1, -1] : [fi % 2 ? 1 : -1];
+        addNode(F.p.clone(), F.arr, 0.03, 0.5, heightCol(F.p.y));
+        for (const side of sides) {
+          const ta = F.a + side * (0.55 + 0.3 * R_());
+          const lt = Math.max(0.07, L * (0.42 - 0.3 * sf) * (0.8 + 0.4 * R_()));
+          const tb = F.arr + 0.02, td = 0.16 + 0.3 * lt;
+          const tat = (s) => ({
+            p: F.p.clone().add(new THREE.Vector3(Math.cos(ta) * lt * s, lt * (0.12 * s - 0.55 * s * s), Math.sin(ta) * lt * s)),
+            arr: tb + td * (1 - Math.sqrt(Math.max(0, 1 - s))), path: F.path + lt * s,
+          });
+          const tp = [];
+          for (let i = 0; i <= 4; i++) tp.push(tat(i / 4));
+          lines.push({ pts: tp, bright: 0.6, seed: R_() });
+          const tt = tp[tp.length - 1];
+          addNode(tt.p, tt.arr, 0.038 + 0.012 * R_(), 0.7, R_() < 0.5 ? COL.hot.clone() : heightCol(tt.p.y));
+          needles(tat, lt, 40, 0.05);
+        }
+      });
     }
-    rings.push(ring);
-  }
-  for (const nd of nodes) {
-    nd.birth = birthAt(nd.p.y) + 0.06 * R_();
-    nd.size = nd.outer ? 0.05 + 0.03 * R_() : 0.035 + 0.02 * R_();
-    nd.bright = nd.outer ? 0.75 + 0.35 * R_() : 0.4 + 0.2 * R_();
-    const k = nd.p.y / TOP;
-    nd.color = COL.deep.clone().lerp(COL.cyan, Math.min(1, k * 1.2));
-  }
-  // Ornaments: a few brighter, bigger neurons in ice white and soft violet
-  const outerIdx = nodes.map((n, i) => (n.outer ? i : -1)).filter((i) => i >= 0);
-  for (let k = 0; k < 26; k++) {
-    const nd = nodes[outerIdx[Math.floor(R_() * outerIdx.length)]];
-    nd.size *= 2.6; nd.bright = 1.25;
-    nd.color = R_() < 0.6 ? COL.hot.clone() : COL.violet.clone().lerp(COL.hot, 0.25);
+    tips.push(row);
   }
 
-  const edges = [];      // { a, b (Vector3), birth, dur, bright, fade, speed }
+  // Branch tips are the tree's bulbs; some are bigger ornaments in ice white and soft violet.
+  tips.forEach((row) => row.forEach((t) => {
+    const orn = R_() < 0.2;
+    const c = orn ? (R_() < 0.55 ? COL.hot.clone() : COL.violet.clone().lerp(COL.hot, 0.2)) : COL.hot.clone().lerp(COL.cyan, 0.35 * R_());
+    addNode(t.p, t.arr, orn ? 0.12 : 0.07 + 0.015 * R_(), orn ? 1.25 : 1.0, c);
+  }));
+
+  // Faint links from each tip to the nearest tips of the whorl above: the network over the tree.
   const angDist = (x, y) => { let d = Math.abs(x - y) % (Math.PI * 2); return d > Math.PI ? Math.PI * 2 - d : d; };
-  const link = (ia, ib, bright, extra = {}) => {
-    const A = nodes[ia].p, B = nodes[ib].p;
-    const lowY = Math.min(A.y, B.y);
-    const [p0, p1] = A.y <= B.y ? [A, B] : [B, A];
-    edges.push({ a: p0, b: p1, birth: birthAt(lowY) + 0.04 + 0.05 * R_(), dur: 0.2 + 0.15 * R_(), bright, fade: 0, speed: 0.55 + 0.6 * R_(), ...extra });
-  };
-  for (let i = 0; i < rings.length; i++) {
-    const ring = rings[i], next = rings[i + 1];
-    ring.outer.forEach((ia, j) => {
-      link(ia, ring.outer[(j + 1) % ring.outer.length], 0.5);
-      if (next) {
-        const near = next.outer.slice().sort((x, y) => angDist(nodes[x].a, nodes[ia].a) - angDist(nodes[y].a, nodes[ia].a));
-        link(ia, near[0], 0.95); link(ia, near[1], 0.7);
-      }
-    });
-    ring.inner.forEach((ia) => {
-      const near = ring.outer.slice().sort((x, y) => nodes[x].p.distanceTo(nodes[ia].p) - nodes[y].p.distanceTo(nodes[ia].p));
-      link(ia, near[0], 0.28); link(ia, near[1], 0.2);
-      if (next && next.inner.length) {
-        const up = next.inner.slice().sort((x, y) => nodes[x].p.distanceTo(nodes[ia].p) - nodes[y].p.distanceTo(nodes[ia].p))[0];
-        link(ia, up, 0.3);
-      }
-    });
+  for (let w = 0; w + 1 < tips.length; w++) {
+    for (const t of tips[w]) {
+      const near = tips[w + 1].slice().sort((x, y) => angDist(x.a, t.a) - angDist(y.a, t.a));
+      near.slice(0, 2).forEach((u, j) => {
+        const b = Math.max(t.arr, u.arr) + 0.06, d = 0.25;
+        const pts = [];
+        for (let i = 0; i <= 3; i++) {
+          const s = i / 3;
+          pts.push({ p: t.p.clone().lerp(u.p, s), arr: b + d * s, path: 0 });
+        }
+        lines.push({ pts, bright: j ? 0.13 : 0.24, seed: R_() });
+      });
+    }
   }
-  // Faint reaches from the top ring toward the empty apex: they fade out before they get there.
-  const apex = new THREE.Vector3(0, H, 0);
-  for (const ia of rings[rings.length - 1].outer) {
-    const A = nodes[ia].p;
-    edges.push({ a: A, b: A.clone().lerp(apex, 0.4), birth: GROW1 + 0.05 + 0.1 * R_(), dur: 0.35, bright: 0.6, fade: 1, speed: 0.9 });
-  }
-  // A thin trunk of light up the middle
-  for (let k = 0; k < 16; k++) {
-    const y0 = k / 16 * TOP * 0.92, y1 = (k + 1) / 16 * TOP * 0.92;
-    edges.push({ a: new THREE.Vector3(0, y0, 0), b: new THREE.Vector3(0, y1, 0), birth: birthAt(y0), dur: 0.12, bright: 0.55, fade: 0, speed: 1.4 });
-  }
-  return { nodes, edges };
+
+  // The trunk and, past the top, the leader's endless reach.
+  const trunk = [];
+  for (let y = 0; y <= TOP + 0.001; y += 0.1) trunk.push({ p: new THREE.Vector3(0, y, 0), arr: botReach(y) + 0.06, path: y });
+  lines.push({ pts: trunk, bright: 0.75, seed: 0.37 });
+  const reach = [];
+  for (let y = TOP; y <= TOP + 7.0; y += 0.1) reach.push({ p: new THREE.Vector3(0, y, 0), arr: beamArrive(y), path: y });
+  lines.push({ pts: reach, bright: 0.55, seed: 0.81 });
+  return { lines, nodes };
 }
 
 function nodeGeometry(nodes) {
   const g = new THREE.BufferGeometry();
   const n = nodes.length;
   const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
-  const size = new Float32Array(n), birth = new Float32Array(n), bright = new Float32Array(n), seed = new Float32Array(n);
+  const size = new Float32Array(n), birth = new Float32Array(n), bright = new Float32Array(n), seed = new Float32Array(n), flash = new Float32Array(n);
   nodes.forEach((nd, i) => {
     pos.set([nd.p.x, nd.p.y, nd.p.z], i * 3); col.set([nd.color.r, nd.color.g, nd.color.b], i * 3);
-    size[i] = nd.size; birth[i] = nd.birth; bright[i] = nd.bright; seed[i] = (i * 0.618034) % 1;
+    size[i] = nd.size; birth[i] = nd.birth; bright[i] = nd.bright; seed[i] = (i * 0.618034) % 1; flash[i] = nd.flash;
   });
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
@@ -445,53 +570,66 @@ function nodeGeometry(nodes) {
   g.setAttribute("aBirth", new THREE.BufferAttribute(birth, 1));
   g.setAttribute("aBright", new THREE.BufferAttribute(bright, 1));
   g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  g.setAttribute("aFlash", new THREE.BufferAttribute(flash, 1));
   return g;
 }
 
-function edgeGeometry(edges, R_) {
-  const g = new THREE.BufferGeometry();
-  const n = edges.length * 2;
+function lineGeometry(lines) {
+  let n = 0;
+  for (const l of lines) n += (l.pts.length - 1) * 2;
   const pos = new Float32Array(n * 3);
-  const attrs = { aAlong: new Float32Array(n), aBirth: new Float32Array(n), aDur: new Float32Array(n), aBright: new Float32Array(n), aSeed: new Float32Array(n), aFade: new Float32Array(n), aSpeed: new Float32Array(n) };
-  edges.forEach((e, i) => {
-    const seed = R_();
-    [[e.a, 0], [e.b, 1]].forEach(([p, along], k) => {
-      const v = i * 2 + k;
-      pos.set([p.x, p.y, p.z], v * 3);
-      attrs.aAlong[v] = along; attrs.aBirth[v] = e.birth; attrs.aDur[v] = e.dur; attrs.aBright[v] = e.bright;
-      attrs.aSeed[v] = seed; attrs.aFade[v] = e.fade; attrs.aSpeed[v] = e.speed;
-    });
-  });
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  for (const [k, v] of Object.entries(attrs)) g.setAttribute(k, new THREE.BufferAttribute(v, 1));
-  return g;
-}
-
-function garlandGeometry() {
-  const N = 4200, turns = 5.2;
-  const pos = new Float32Array(N * 3), at = new Float32Array(N), birth = new Float32Array(N);
-  for (let i = 0; i < N; i++) {
-    const k = i / (N - 1);
-    const y = 0.1 + k * (TOP * 0.97 - 0.1);
-    const a = k * turns * Math.PI * 2 + 0.6;
-    const r = R * (1 - y / H) * 1.12 + 0.02;
-    pos.set([Math.cos(a) * r, y, Math.sin(a) * r], i * 3);
-    at[i] = k; birth[i] = birthAt(y) + 0.12;
+  const A = { aArr: new Float32Array(n), aPath: new Float32Array(n), aBright: new Float32Array(n), aSeed: new Float32Array(n) };
+  let v = 0;
+  for (const l of lines) {
+    for (let i = 0; i + 1 < l.pts.length; i++) {
+      for (const q of [l.pts[i], l.pts[i + 1]]) {
+        pos.set([q.p.x, q.p.y, q.p.z], v * 3);
+        A.aArr[v] = q.arr; A.aPath[v] = q.path; A.aBright[v] = l.bright; A.aSeed[v] = l.seed;
+        v++;
+      }
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute("aT", new THREE.BufferAttribute(at, 1));
-  g.setAttribute("aBirth", new THREE.BufferAttribute(birth, 1));
+  for (const [k, a] of Object.entries(A)) g.setAttribute(k, new THREE.BufferAttribute(a, 1));
+  return g;
+}
+
+// Rack lights: columns of small LEDs on racks standing in rows behind the tree, all far out of focus.
+function bokehGeometry(R_) {
+  const P = [], S = [], E = [], C = [];
+  const cols = [[0.25, 0.5, 1.0], [0.2, 0.75, 1.0], [0.35, 0.45, 1.0], [1.0, 0.62, 0.3]];
+  for (let row = 0; row < 3; row++) {
+    const z = -12 - row * 7 + 2 * (R_() - 0.5);
+    for (let x = -24; x <= 24; x += 1.6 + 0.8 * R_()) {
+      if (R_() < 0.35) continue;                     // gaps between racks
+      const top = 2.5 + R_() * (3.5 + row * 2.0);
+      const leds = 1 + Math.floor(R_() * 4);
+      for (let i = 0; i < leds; i++) {
+        P.push(x + 0.4 * (R_() - 0.5), 0.3 + R_() * top, z + 1.5 * (R_() - 0.5));
+        S.push((0.3 + 0.4 * R_()) * (1 + 0.25 * row));
+        E.push(R_());
+        const c = R_() < 0.03 ? cols[3] : cols[Math.floor(R_() * 3)];
+        const b = (0.025 + 0.07 * R_()) * (1 - 0.25 * row);
+        C.push(c[0] * b, c[1] * b, c[2] * b);
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(P), 3));
+  g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(S), 1));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(new Float32Array(E), 1));
+  g.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(C), 3));
   return g;
 }
 
 function dustGeometry(R_) {
-  const N = 520;
+  const N = 320;
   const pos = new Float32Array(N * 3), size = new Float32Array(N), seed = new Float32Array(N), speed = new Float32Array(N);
   for (let i = 0; i < N; i++) {
     const a = R_() * Math.PI * 2, r = 0.6 + 5.5 * Math.sqrt(R_());
-    pos.set([Math.cos(a) * r, R_() * 6.5 - 0.8, Math.sin(a) * r], i * 3);
-    size[i] = 0.012 + 0.03 * R_() * R_(); seed[i] = R_(); speed[i] = 0.05 + 0.12 * R_();
+    pos.set([Math.cos(a) * r, R_() * 6.5 - 0.5, Math.sin(a) * r], i * 3);
+    size[i] = 0.012 + 0.026 * R_() * R_(); seed[i] = R_(); speed[i] = 0.05 + 0.12 * R_();
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
@@ -501,19 +639,175 @@ function dustGeometry(R_) {
   return g;
 }
 
-function starGeometry(R_) {
-  const N = 900;
-  const pos = new Float32Array(N * 3), size = new Float32Array(N), seed = new Float32Array(N);
+function sparkleGeometry(R_) {
+  const P = [], TG = [], V = [], EM = [], LF = [], KD = [], SZ = [], SD = [], C = [];
+  const dust = [[0.85, 0.95, 1.0], [0.45, 0.85, 1.0], [0.7, 0.62, 1.0], [1.0, 0.86, 0.55]];
+  const pick = () => { const r = R_(); return r < 0.5 ? dust[0] : r < 0.78 ? dust[1] : r < 0.88 ? dust[2] : dust[3]; };
+  const push = (p, tg, v, em, lf, kind, size, col, b) => {
+    P.push(p.x, p.y, p.z); TG.push(tg.x, tg.y, tg.z); V.push(v.x, v.y, v.z);
+    EM.push(em); LF.push(lf); KD.push(kind); SZ.push(size); SD.push(R_()); C.push(col[0] * b, col[1] * b, col[2] * b);
+  };
+  const rnd3 = (r) => { const u = R_() * 2 - 1, a = R_() * Math.PI * 2, s = Math.sqrt(1 - u * u), m = r * Math.cbrt(R_()); return new THREE.Vector3(Math.cos(a) * s * m, u * m, Math.sin(a) * s * m); };
+  // Fairy dust behind the buddy while it flies, then a light sprinkle around it while it hovers.
+  const N = 1500;
   for (let i = 0; i < N; i++) {
-    const u = R_() * 2 - 1, a = R_() * Math.PI * 2, s = Math.sqrt(1 - u * u);
-    pos.set([Math.cos(a) * s * 45, Math.abs(u) * 30 + 2, Math.sin(a) * s * 45], i * 3);
-    size[i] = 1 + 2.2 * R_() * R_(); seed[i] = R_();
+    const te = 0.03 + (FLY1 + 0.1 - 0.03) * (i + R_()) / N;
+    const b = botPos(te), v = botPos(te + 0.01).sub(botPos(te - 0.01)).multiplyScalar(50);
+    const o = b.clone().addScaledVector(v, -0.012).add(rnd3(0.16 * BOT_SCALE / 0.28));
+    const big = R_() < 0.14;
+    push(o, o, rnd3(0.28).add(new THREE.Vector3(0, -0.1, 0)), te, 0.5 + 0.7 * R_(), 0, big ? 0.04 + 0.02 * R_() : 0.016 + 0.014 * R_(), pick(), big ? 1.2 : 0.8 + 0.5 * R_());
+  }
+  for (let i = 0; i < 160; i++) {
+    const te = FLY1 + (DESIGN - FLY1) * R_();
+    const o = botPos(te).add(rnd3(0.32));
+    const big = R_() < 0.2;
+    push(o, o, rnd3(0.12).add(new THREE.Vector3(0, -0.06, 0)), te, 0.5 + 0.5 * R_(), 0, big ? 0.04 : 0.016 + 0.01 * R_(), pick(), 0.8);
+  }
+  // Streams thrown from its hand into the tree, aimed just below it, near its side of the trunk.
+  const M = 700;
+  for (let i = 0; i < M; i++) {
+    const te = FLY0 - 0.06 + (FLY1 - 0.3 - FLY0 + 0.06) * (i + R_()) / M;
+    const o = handWorld(te).add(rnd3(0.03));
+    const yt = Math.min(TOP, Math.max(0.05, botPos(te).y - 0.1 + 0.16 * R_()));
+    const a = botAngleAt(te) + 0.9 * (R_() - 0.5), rr = branchLen(yt) * (0.05 + 0.75 * R_());
+    const tg = new THREE.Vector3(Math.sin(a) * rr, yt, Math.cos(a) * rr);
+    push(o, tg, new THREE.Vector3(0, 0.12 + 0.25 * R_(), 0), te, 0.26 + 0.2 * R_(), 1, R_() < 0.1 ? 0.04 : 0.018 + 0.012 * R_(), R_() < 0.6 ? dust[0] : dust[1], 0.9 + 0.5 * R_());
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
-  g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(P), 3));
+  g.setAttribute("aTarget", new THREE.BufferAttribute(new Float32Array(TG), 3));
+  g.setAttribute("aVel", new THREE.BufferAttribute(new Float32Array(V), 3));
+  g.setAttribute("aEmit", new THREE.BufferAttribute(new Float32Array(EM), 1));
+  g.setAttribute("aLife", new THREE.BufferAttribute(new Float32Array(LF), 1));
+  g.setAttribute("aKind", new THREE.BufferAttribute(new Float32Array(KD), 1));
+  g.setAttribute("aSize", new THREE.BufferAttribute(new Float32Array(SZ), 1));
+  g.setAttribute("aSeed", new THREE.BufferAttribute(new Float32Array(SD), 1));
+  g.setAttribute("aColor", new THREE.BufferAttribute(new Float32Array(C), 3));
   return g;
+}
+
+// ---------------------------------------------------------------- the buddy (same model as the AI chat clip)
+function buildBot(renderer, scene) {
+  // Soft studio reflections from a few glowing panels (no image files needed), tinted for the cold hall.
+  const room = new THREE.Scene();
+  room.background = new THREE.Color(0x070d1c);
+  const panel = (hex, k, pos, wh) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(wh[0], wh[1]), new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), side: THREE.DoubleSide }));
+    m.position.set(pos[0], pos[1], pos[2]); m.lookAt(0, 0, 0); room.add(m);
+  };
+  panel(0xf2f6ff, 3.0, [0, 6, 3], [8, 3]);
+  panel(0xfff0dc, 1.8, [-6, 2, 4], [3, 5]);
+  panel(0x5aa8ff, 3.0, [6, 1, -3], [3, 6]);
+  panel(0x3f7dff, 1.2, [0, -6, 3], [6, 2]);
+  const pm = new THREE.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(room, 0.04).texture;
+  pm.dispose();
+
+  const rig = new THREE.Group();
+  rig.scale.setScalar(BOT_SCALE);
+  scene.add(rig);
+  const head = new THREE.Group(); rig.add(head);
+  const shell = new THREE.MeshPhysicalMaterial({ color: 0xf0f3fb, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 48), shell);
+  body.scale.set(1.1, 0.96, 0.98); head.add(body);
+
+  // The face is a curved visor with a canvas texture, so the eyes can change shape each frame.
+  const faceCanvas = document.createElement("canvas");
+  faceCanvas.width = 600; faceCanvas.height = 320;
+  const faceCtx = faceCanvas.getContext("2d");
+  const faceTex = new THREE.CanvasTexture(faceCanvas);
+  faceTex.colorSpace = THREE.SRGBColorSpace;
+  faceTex.anisotropy = 4;
+  const faceMat = new THREE.MeshPhysicalMaterial({ map: faceTex, emissiveMap: faceTex, emissive: 0xffffff, emissiveIntensity: 1.1, transparent: true, roughness: 0.18, clearcoat: 0.6, clearcoatRoughness: 0.1, envMapIntensity: 0.4 });
+  const face = new THREE.Mesh(new THREE.SphereGeometry(1.012, 64, 32, Math.PI / 2 - 0.8, 1.6, Math.PI / 2 - 0.5, 0.98), faceMat);
+  face.scale.copy(body.scale); head.add(face);
+
+  // Ears with glowing rings
+  const earMat = new THREE.MeshPhysicalMaterial({ color: 0xdfe5f2, roughness: 0.35, clearcoat: 0.8 });
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0x0a1a30, emissive: 0x58c8ff, emissiveIntensity: 2.2 });
+  const dark = [];                                  // parts left out of the glow, so the buddy stays crisp
+  dark.push(body);
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.27, 0.16, 40), earMat);
+    ear.rotation.z = Math.PI / 2; ear.position.set(s * 1.1, 0.02, 0); head.add(ear); dark.push(ear);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.035, 16, 40), ringMat);
+    ring.rotation.y = Math.PI / 2; ring.position.set(s * 1.19, 0.02, 0); head.add(ring);
+  }
+
+  // A floppy Santa hat
+  const hat = new THREE.Group();
+  hat.position.set(0.1, 0.8, -0.04); hat.rotation.set(-0.12, 0, -0.26); head.add(hat);
+  const red = new THREE.MeshPhysicalMaterial({ color: 0xc8202f, roughness: 0.72, sheen: 1, sheenColor: new THREE.Color(0xff7a7a), sheenRoughness: 0.5 });
+  const fur = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 });
+  const pts = [];
+  for (let i = 0; i <= 24; i++) { const k = i / 24; pts.push(new THREE.Vector2(0.64 * Math.pow(1 - k, 1.1) + 0.02, k * 1.2)); }
+  const coneGeo = new THREE.LatheGeometry(pts, 48);
+  const pos = coneGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) { const k = pos.getY(i) / 1.2; pos.setX(i, pos.getX(i) + 0.42 * Math.pow(k, 2.2)); pos.setY(i, pos.getY(i) - 0.12 * Math.pow(k, 3)); }
+  coneGeo.computeVertexNormals();
+  const cone = new THREE.Mesh(coneGeo, red); hat.add(cone); dark.push(cone);
+  const brim = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.15, 20, 56), fur);
+  brim.rotation.x = Math.PI / 2; hat.add(brim); dark.push(brim);
+  const pom = new THREE.Mesh(new THREE.SphereGeometry(0.17, 32, 24), fur);
+  pom.position.set(0.44, 1.06, 0); hat.add(pom); dark.push(pom);
+
+  // Two floating hands
+  const handGeo = new THREE.SphereGeometry(0.24, 32, 24);
+  const handOut = new THREE.Mesh(handGeo, shell); handOut.scale.set(1, 1.15, 0.95); rig.add(handOut); dark.push(handOut);
+  const handIn = new THREE.Mesh(handGeo, shell); handIn.scale.set(1, 1.15, 0.95); rig.add(handIn); dark.push(handIn);
+
+  // Light: a soft sky, a warm key from the camera side, a cold rim, and the tree's own glow beside it.
+  scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x0a1430, 0.55));
+  const key = new THREE.DirectionalLight(0xfff4ea, 1.9); key.position.set(-2, 6, 8); scene.add(key);
+  const rim = new THREE.DirectionalLight(0x6fb6ff, 2.4); rim.position.set(3, 3, -6); scene.add(rim);
+  const treeLight = new THREE.PointLight(0x58b8ff, 3.5, 0, 2); scene.add(treeLight);
+
+  return { rig, head, faceCtx, faceTex, handOut, handIn, treeLight, dark: dark.map((m) => ({ m, mat: m.material })) };
+}
+
+function lerpRGB(a, b, k) { return a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(","); }
+
+function drawFace(c, e) {
+  const W = 600, H = 320;
+  c.clearRect(0, 0, W, H);
+  c.beginPath(); c.roundRect(40, 26, 520, 268, 118);
+  const vg = c.createLinearGradient(0, 26, 0, 294);
+  vg.addColorStop(0, "#1b2542"); vg.addColorStop(1, "#060a14");
+  c.fillStyle = vg; c.fill();
+  const col = lerpRGB([127, 230, 255], [255, 214, 140], e.gold);
+  const cx = 300 + e.lx * 44, cy = 160 + e.ly * 34;
+  c.fillStyle = c.strokeStyle = `rgb(${col})`;
+  c.shadowColor = `rgba(${col},0.9)`; c.shadowBlur = 26;
+  for (const s of [-1, 1]) {
+    const x = cx + s * 96;
+    if (e.happy > 0.5) {
+      c.lineWidth = 15; c.lineCap = "round";
+      c.beginPath(); c.arc(x, cy + 16, 30, Math.PI * 1.15, Math.PI * 1.85); c.stroke();
+    } else {
+      const ew = 50 * (1 + 0.18 * e.wide);
+      let eh = 84 * (1 + 0.12 * e.wide) * Math.max(0.08, e.open);
+      if (s === 1) eh *= 1 - 0.45 * e.squint;
+      c.beginPath(); c.roundRect(x - ew / 2, cy - eh / 2, ew, eh, ew / 2); c.fill();
+      if (eh > 34) {
+        c.save(); c.shadowBlur = 0; c.fillStyle = "rgba(255,255,255,0.92)";
+        c.beginPath(); c.arc(x - ew * 0.17, cy - eh * 0.2, 7 + 5 * e.wide, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+    }
+  }
+  c.shadowBlur = 0;
+  for (const s of [-1, 1]) {
+    const bx = cx + s * 168, by = cy + 58;
+    const bl = c.createRadialGradient(bx, by, 0, bx, by, 36);
+    bl.addColorStop(0, "rgba(255,120,150,0.42)"); bl.addColorStop(1, "rgba(255,120,150,0)");
+    c.fillStyle = bl; c.fillRect(bx - 36, by - 36, 72, 72);
+  }
+  c.strokeStyle = c.fillStyle = `rgba(${col},0.95)`;
+  c.lineWidth = 8; c.lineCap = "round";
+  const my = cy + 68;
+  if (e.wide > 0.5 && e.happy < 0.5) { c.beginPath(); c.ellipse(cx, my, 9, 11, 0, 0, Math.PI * 2); c.fill(); }
+  else if (e.squint > 0.5) { c.beginPath(); c.moveTo(cx - 14, my + 2); c.quadraticCurveTo(cx, my - 6, cx + 14, my + 2); c.stroke(); }
+  else { c.beginPath(); c.arc(cx, my - 8, 14 + 4 * e.happy, Math.PI * 0.18, Math.PI * 0.82); c.stroke(); }
 }
 
 // ---------------------------------------------------------------- set-up and render
@@ -531,49 +825,72 @@ dionysus.clip({
 
     const R_ = rng(20261225);
     const scene = new THREE.Scene();
+    const bot = buildBot(renderer, scene);
     const camera = new THREE.PerspectiveCamera(35, W / Hh, 0.05, 200);
-    const { nodes, edges } = buildTree(R_);
-    const nodeG = nodeGeometry(nodes), edgeG = edgeGeometry(edges, R_), garG = garlandGeometry();
-    const coreG = new THREE.ConeGeometry(R * 1.02, TOP * 1.04, 72, 1, true);
-    const mats = [];
+    const { lines, nodes } = buildTree(R_);
+    const lineG = lineGeometry(lines), nodeG = nodeGeometry(nodes);
+    const sparkG = new THREE.BufferGeometry();
+    sparkG.setAttribute("position", new THREE.BufferAttribute(new Float32Array([0, 0, 0]), 3));
+    const mats = [], sparks = [];
     const add = (parent, obj) => { parent.add(obj); mats.push(obj.material); return obj; };
     const tree = new THREE.Group(), mirror = new THREE.Group();
     mirror.scale.y = -1;
     scene.add(tree, mirror);
     for (const [grp, refl] of [[tree, false], [mirror, true]]) {
-      add(grp, new THREE.LineSegments(edgeG, edgeMat(refl)));
-      add(grp, new THREE.Points(garG, garlandMat(refl)));
+      add(grp, new THREE.LineSegments(lineG, edgeMat(refl)));
       add(grp, new THREE.Points(nodeG, nodeMat(refl)));
-      const core = add(grp, new THREE.Mesh(coreG, coreMat(refl)));
-      core.position.y = TOP * 1.04 / 2;
+      sparks.push(add(grp, new THREE.Points(sparkG, sparkMat(refl))));
     }
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), floorMat);
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), floorMat);
     floor.rotation.x = -Math.PI / 2; add(scene, floor);
+    add(scene, new THREE.Points(bokehGeometry(R_), bokehMat));
     add(scene, new THREE.Points(dustGeometry(R_), dustMat));
-    add(scene, new THREE.Points(starGeometry(R_), starMat));
+    add(scene, new THREE.Points(sparkleGeometry(rng(1225)), sparkleMat));
     scene.traverse((o) => { o.frustumCulled = false; });
 
-    const rt = (w, h, samples = 0) => new THREE.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { type: THREE.HalfFloatType, samples, depthBuffer: samples > 0 });
+    const rt = (w, h, samples = 0, depth = samples > 0) => new THREE.WebGLRenderTarget(Math.max(1, Math.round(w)), Math.max(1, Math.round(h)), { type: THREE.HalfFloatType, samples, depthBuffer: depth });
     const rtScene = rt(W, Hh, 4);
+    // The glow is taken from a half-size render in which the buddy's body is black: its eyes and ear
+    // rings still glow, but its white shell and red hat stay crisp instead of blooming into a haze.
+    const rtGlow = rt(W / 2, Hh / 2, 0, true);
+    const black = new THREE.MeshBasicMaterial({ color: 0x000000 });
     const levels = [2, 4, 8, 16, 32].map((d) => ({ a: rt(W / d, Hh / d), b: rt(W / d, Hh / d), w: Math.max(1, Math.round(W / d)), h: Math.max(1, Math.round(Hh / d)) }));
     const quadScene = new THREE.Scene(), quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), brightMat);
     quad.frustumCulled = false; quadScene.add(quad);
-    S = { renderer, scene, camera, mats, rtScene, levels, quadScene, quadCam, quad, W, Hh };
+    S = { renderer, scene, camera, mats, sparks, bot, rtScene, rtGlow, black, levels, quadScene, quadCam, quad, W, Hh };
   },
 
   render(t, ctx) {
-    const { renderer, scene, camera, mats, rtScene, levels, quadScene, quadCam, quad, W, Hh } = S;
+    const { renderer, scene, camera, mats, sparks, bot, rtScene, rtGlow, black, levels, quadScene, quadCam, quad, W, Hh } = S;
     const T = t * DESIGN / Math.max(0.1, ctx.duration || DESIGN);
     const p = clamp01(T / DESIGN);
 
-    // Camera: starts low and close on the igniting base, cranes back and up to reveal the whole tree.
-    const e = easeInOut(p), o = easeOut(p);
-    const ang = lerp(-0.22, 0.17, e);
-    const dist = lerp(5.0, 10.4, o);
-    camera.position.set(Math.sin(ang) * dist, lerp(0.45, 2.15, e), Math.cos(ang) * dist);
-    camera.lookAt(0, lerp(1.0, 2.2, e), 0);
+    const cam = camAt(T);
+    camera.position.copy(cam.pos);
+    camera.lookAt(0, cam.lookY, 0);
     camera.updateMatrixWorld();
+
+    // The buddy
+    const b = botPose(T);
+    bot.rig.position.copy(b.pos);
+    bot.rig.rotation.set(0, b.yaw, b.roll, "YXZ");
+    bot.head.rotation.set(b.pitch, 0, 0);
+    bot.handOut.position.set(...b.out);
+    bot.handIn.position.set(...b.inn);
+    drawFace(bot.faceCtx, b.face);
+    bot.faceTex.needsUpdate = true;
+    bot.treeLight.position.set(0, Math.min(b.pos.y, TOP), 0);
+    floorMat.uniforms.uBot.value.copy(b.pos);
+    floorMat.uniforms.uGrow.value = smooth(T / 2.4);
+
+    // The spark at the head of the beam that keeps climbing past the top.
+    const by = beamY(T), speed = (beamY(T + 0.02) - by) / 0.02;
+    for (const sp of sparks) {
+      sp.position.y = by;
+      sp.material.uniforms.uInt.value = seg(T, TB - 0.02, TB + 0.1);
+      sp.material.uniforms.uTail.value = clamp01((speed - 0.4) / 2.5);
+    }
 
     const scale = Hh / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
     for (const m of mats) {
@@ -584,9 +901,22 @@ dionysus.clip({
     const pass = (mat, target) => { quad.material = mat; renderer.setRenderTarget(target); renderer.render(quadScene, quadCam); };
     renderer.setRenderTarget(rtScene);
     renderer.render(scene, camera);
+    // Half size: points get half the pixels and lines (still one pixel wide) half the light, so the glow
+    // matches what a full-size render would give.
+    const glowPass = (on) => {
+      for (const m of mats) {
+        if (m.uniforms.uScale) m.uniforms.uScale.value = on ? scale * rtGlow.height / Hh : scale;
+        if (m.uniforms.uGain) m.uniforms.uGain.value = on ? rtGlow.height / Hh : 1;
+      }
+      for (const d of bot.dark) d.m.material = on ? black : d.mat;
+    };
+    glowPass(true);
+    renderer.setRenderTarget(rtGlow);
+    renderer.render(scene, camera);
+    glowPass(false);
 
-    brightMat.uniforms.tSrc.value = rtScene.texture;
-    brightMat.uniforms.uTexel.value.set(1 / W, 1 / Hh);
+    brightMat.uniforms.tSrc.value = rtGlow.texture;
+    brightMat.uniforms.uTexel.value.set(1 / rtGlow.width, 1 / rtGlow.height);
     pass(brightMat, levels[0].a);
     levels.forEach((L, i) => {
       if (i > 0) {
@@ -602,7 +932,7 @@ dionysus.clip({
     f.tScene.value = rtScene.texture;
     [f.tB0, f.tB1, f.tB2, f.tB3, f.tB4].forEach((u, i) => (u.value = levels[i].a.texture));
     f.uTime.value = T; f.uRes.value.set(W, Hh);
-    f.uFade.value = smooth(T / 0.12);
+    f.uFade.value = 1;                // no fade: the shot opens on a hard cut
     pass(finalMat, null);
   },
 });

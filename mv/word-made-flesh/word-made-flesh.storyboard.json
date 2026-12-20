@@ -219,7 +219,7 @@
       "name": "Neural network Christmas tree",
       "type": "html",
       "aspect": "16:9",
-      "prompt": "Three.js animation, 3.45 seconds (one bar of the song), 1920x1080, near-black navy night with distant stars. A neural network lights up from the base in a rising wave and becomes a tall Christmas tree of cold blue light with five flared tiers like a real fir: rings of neurons (soft glowing points with hot white cores that flash as they ignite) joined by thin lines that draw themselves upward, then carry pulses of light toward the top. A fine spiral garland of light with running dashes, about 26 bright ornament neurons in ice white and soft violet, a faint glow inside the tree, a dark reflective floor with a soft pool of light, fine rings and one ripple when the base ignites, drifting dust. The very top stays EMPTY and dark: faint lines reach toward it and fade out, a gap where a star should be (s30 fills it). The camera starts low and close on the igniting base and cranes back and up, orbiting about 20 degrees, until the whole tree fills about 70-80% of the frame height. Hand-made bloom, ACES tone mapping, slight lens fringing, vignette and fine grain. Cold blue and cyan, no warm colours. Everything is computed from time t. No text.",
+      "prompt": "Three.js animation, 3.45 seconds (one bar of the song), 1920x1080, a dark server hall: out-of-focus blue server-rack lights far behind and a dark tiled floor that reflects. The AI buddy from the chat clip (round white robot, dark visor with glowing eyes, glowing ear rings, two floating hands, red Santa hat) dives in from the left like a magic sprite, trailing fairy-dust sparkles, and flies one rising turn of a spiral round an empty spot, throwing streams of light from its hand into it. A fir tree of cold blue light grows wherever it passes, tree-shaped at every moment: a trunk rising with the buddy, whorls of branches made of neurons that reach out, fork into twigs like dendrites and droop like a real fir, soft needle points, data pulses running from the root to the tips, faint links joining the tips into a network, the tips lighting up like bulbs (a few bigger ornaments in ice white and soft violet). At the top there is NO star: the buddy stops beside the top, happy, then a thin beam keeps climbing from the top, faster and faster, out of the frame, and the buddy looks up after it with wide golden eyes ('a power with no end'). The camera starts low, cranes up with the buddy and orbits a little, ending level with it. Hand-made bloom (the buddy's body kept out of it so it stays crisp), ACES tone mapping, slight lens fringing, vignette and fine grain. Cold blue and cyan; the only warm colours are the hat and the buddy's eyes at the end. Everything is computed from time t. No text.",
       "source": "generate",
       "qa": [
         "A blue neural network grows into a Christmas tree shape",
@@ -1433,7 +1433,7 @@
       "durationSec": 3.45,
       "render": "html",
       "clip": "neural-tree",
-      "description": "Verse 2: 'we chase a power with no end'. Three.js: a neural network lights up from the base and becomes a tiered Christmas tree of cold blue light while the camera cranes back; the top stays empty (the star comes in s30)."
+      "description": "Verse 2: 'we chase a power with no end'. Three.js: the AI buddy flies a spiral like a magic sprite and a fir tree of cold blue neurons grows behind it; at the top there is no star, a beam keeps climbing and the buddy looks up after it (the star comes in s30)."
     },
     {
       "id": "s15",
