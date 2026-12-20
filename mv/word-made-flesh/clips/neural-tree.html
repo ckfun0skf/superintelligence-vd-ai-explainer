@@ -198,7 +198,8 @@ const dustMat = new THREE.ShaderMaterial({
       p.y = mod(p.y + uTime * aSpeed, 6.5) - 0.8;
       p.x += 0.12 * sin(uTime * 0.7 + aSeed * 30.0);
       vec4 mv = modelViewMatrix * vec4(p, 1.0);
-      vA = (0.25 + 0.35 * sin(aSeed * 91.0 + uTime * 1.7)) * smoothstep(0.0, 1.2, uTime + aSeed);
+      vA = (0.25 + 0.35 * sin(aSeed * 91.0 + uTime * 1.7)) * smoothstep(0.0, 1.2, uTime + aSeed)
+             * smoothstep(1.5, 3.5, -mv.z);   // no big blurry specks right in front of the lens
       gl_PointSize = pointSize(aSize * uScale, mv);
       gl_Position = projectionMatrix * mv;
     }`,

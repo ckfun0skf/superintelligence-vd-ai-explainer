@@ -1768,7 +1768,7 @@
       "kind": "music",
       "from": "s00",
       "to": "s32",
-      "volume": 1,
+      "volume": 0.9,
       "fadeInSec": 0,
       "fadeOutSec": 1,
       "link": false

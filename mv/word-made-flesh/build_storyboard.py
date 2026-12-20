@@ -743,7 +743,8 @@ TRANS = {
 connections = [{"from": a, "to": b, "kind": "cut", "transition": {"preset": p, "params": {"durationSec": d}}}
                for (a, b), (p, d) in TRANS.items()]
 
-audio = [{"id": "song", "asset": "song", "kind": "music", "from": "s00", "to": "s32", "volume": 1,
+# The song MP3 already peaks at +0.1 dBFS (about -14.5 LUFS): 0.9 (-0.9 dB) leaves headroom so YouTube's re-encode does not clip.
+audio = [{"id": "song", "asset": "song", "kind": "music", "from": "s00", "to": "s32", "volume": 0.9,
           "fadeInSec": 0, "fadeOutSec": 1, "link": False},
          {"id": "keys", "asset": "keys", "kind": "sfx", "from": "c00", "atSec": 0, "volume": 1}]
 
