@@ -1,0 +1,76 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Cinzel"; src: url(fonts/Cinzel-900.woff2) format("woff2"); font-weight: 400 900; }
+@font-face { font-family: "Montserrat"; src: url(fonts/Montserrat-900.woff2) format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #000; }
+#c { position: relative; width: 1280px; height: 720px; overflow: hidden; background: #02040c; }
+#c > * { position: absolute; }
+#tree { width: 1434px; height: 806px; left: var(--treeX, -470px); top: -60px; filter: saturate(1.15) brightness(1.08); }
+#baby { width: 1408px; height: 792px; left: 430px; top: -40px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0px, rgba(0,0,0,.55) 150px, #000 340px);
+  filter: brightness(0.98) saturate(1.1) contrast(1.12); }
+#warm { inset: 0; background: radial-gradient(ellipse 420px 300px at 860px 330px, rgba(255,196,110,.14), transparent 70%); mix-blend-mode: screen; }
+#rays { left: 690px; top: -120px; width: 420px; height: 620px; transform: rotate(14deg); transform-origin: 50% 0;
+  background: linear-gradient(to bottom, rgba(255,226,170,.38), rgba(255,206,140,.1) 55%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 35%, #000 65%, transparent); filter: blur(18px); mix-blend-mode: screen; }
+#star { width: 420px; height: 420px; left: 800px; top: -140px; mix-blend-mode: screen; filter: brightness(1.5) saturate(1.2); }
+#botglow { left: 150px; top: 150px; width: 520px; height: 460px; background: radial-gradient(closest-side, rgba(80,170,255,.35), transparent); filter: blur(10px); }
+#bot { width: var(--botW, 600px); height: var(--botW, 600px); left: var(--botX, 100px); top: var(--botY, 90px); filter: drop-shadow(0 0 18px rgba(90,180,255,.55)); }
+#dust { inset: 0; }
+#vig { inset: 0; background: radial-gradient(ellipse 85% 85% at 55% 45%, transparent 55%, rgba(0,0,8,.65)); }
+#shade { left: 0; right: 0; bottom: 0; height: 260px; background: linear-gradient(to top, rgba(2,4,12,.85), rgba(2,4,12,.45) 45%, transparent); }
+.title { left: 46px; bottom: 34px; margin: 0; font-family: "Cinzel"; font-weight: 900; font-size: 84px; line-height: .92; letter-spacing: .035em;
+  background: linear-gradient(180deg, #fff6d8 0%, #ffd98a 42%, #e2a845 70%, #b77c2c 100%); -webkit-background-clip: text; color: transparent;
+  filter: drop-shadow(0 3px 0 rgba(60,30,0,.9)) drop-shadow(0 0 22px rgba(255,190,90,.45)); }
+.kicker { left: 50px; bottom: 128px; font-family: "Montserrat"; font-weight: 800; font-size: 22px; letter-spacing: .22em; color: #cfe9ff;
+  text-shadow: 0 2px 6px rgba(0,0,0,.9), 0 0 14px rgba(80,170,255,.6); }
+.hook { left: 44px; top: 30px; margin: 0; font-family: "Montserrat"; font-weight: 900; font-size: 92px; line-height: .9; letter-spacing: -.01em; color: #fff;
+  text-shadow: 0 5px 0 rgba(0,0,0,.85), 0 0 30px rgba(0,0,0,.6); }
+.hook b { text-shadow: none; color: transparent; background: linear-gradient(180deg, #fffbe8 0%, #ffe08a 45%, #ffb83d 100%); -webkit-background-clip: text;
+  filter: drop-shadow(0 5px 0 rgba(70,35,0,.95)) drop-shadow(0 0 18px rgba(255,190,80,.65)); }
+.small-title { right: auto; left: 50px; bottom: 30px; font-family: "Cinzel"; font-weight: 800; font-size: 40px; letter-spacing: .12em;
+  background: linear-gradient(180deg, #fff6d8, #ffd98a 50%, #d39a3d); -webkit-background-clip: text; color: transparent;
+  filter: drop-shadow(0 2px 0 rgba(40,20,0,.9)) drop-shadow(0 0 14px rgba(255,190,90,.4)); }
+</style></head>
+<body><div id="c">
+  <img id="tree" src="../refs/ref2-neural-tree.png">
+  <img id="baby" src="../refs/ref3-baby-manger.png">
+  <div id="warm"></div>
+  <div id="rays"></div>
+  <img id="star" src="../refs/ref4-star.png">
+  <div id="botglow"></div>
+  <canvas id="dust" width="1920" height="1080" style="width:1280px;height:720px"></canvas>
+  <img id="bot" src="../refs/ref1-bot.png">
+  <div id="vig"></div>
+  <div id="shade"></div>
+  <div id="text"></div>
+</div>
+<script>
+const P = Object.fromEntries(new URLSearchParams(location.search));
+const c = document.getElementById("c");
+for (const k of ["treeX", "botX", "botY", "botW"]) if (P[k]) c.style.setProperty("--" + k, P[k] + "px");
+const text = document.getElementById("text");
+if ((P.v || "a") === "a") {
+  text.outerHTML = '<div class="kicker">A CHRISTMAS SONG ABOUT AI</div><h1 class="title">WORD MADE FLESH</h1>';
+} else {
+  text.outerHTML = '<h1 class="hook">GREATER<br>THAN <b>AI?</b></h1><div class="small-title">WORD MADE FLESH</div>';
+}
+// Fairy dust: from the buddy's raised hand, in an arc up toward the light over the child.
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const g = document.getElementById("dust").getContext("2d"); g.scale(1.5, 1.5);
+const A = [+(P.hx || 545), +(P.hy || 300)], B = [740, 120], C = [880, 250];
+for (let i = 0; i < 260; i++) {
+  const t = Math.pow(rnd(), 0.8), m = 1 - t;
+  const x = m * m * A[0] + 2 * m * t * B[0] + t * t * C[0] + (rnd() - 0.5) * 46 * (0.3 + t);
+  const y = m * m * A[1] + 2 * m * t * B[1] + t * t * C[1] + (rnd() - 0.5) * 46 * (0.3 + t);
+  const r = 0.6 + 2.2 * Math.pow(rnd(), 3);
+  const col = t < 0.5 ? [150 + 210 * t, 225, 255 - 120 * t] : [255, 225 - 20 * (t - 0.5), 150 - 60 * (t - 0.5)];
+  const a = 0.35 + 0.65 * rnd();
+  const grd = g.createRadialGradient(x, y, 0, x, y, r * 4);
+  grd.addColorStop(0, `rgba(255,255,255,${a})`); grd.addColorStop(0.25, `rgba(${col.map(Math.round)},${a * 0.8})`); grd.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grd; g.beginPath(); g.arc(x, y, r * 4, 0, Math.PI * 2); g.fill();
+  if (r > 2.0) { g.strokeStyle = `rgba(255,255,255,${a * 0.7})`; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x - r * 5, y); g.lineTo(x + r * 5, y); g.moveTo(x, y - r * 5); g.lineTo(x, y + r * 5); g.stroke(); }
+}
+document.fonts.ready.then(() => { window.__ready = true; });
+</script></body></html>
