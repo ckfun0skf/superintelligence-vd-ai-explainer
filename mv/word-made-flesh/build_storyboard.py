@@ -473,9 +473,11 @@ ai_shot("s09", "Mother and child", "Chorus 1: 'Word made flesh / Heaven in a bre
 
 ai_shot("s10", "Hand to her face", "Chorus 1: 'Now reach for Mary's face'.", 6,
         "In soft focus, the newborn's tiny hand reaches up and gently touches his young mother's cheek in warm "
-        "candlelight; her face is mostly in shadow, her faded-blue head covering catching the light. Tender.",
+        "candlelight; her face is softly lit in profile, her faded-blue head covering catching the light. Tender. "
+        "The picture fills the whole 16:9 frame edge to edge: no black border, no rounded corners, no letterbox.",
         "Close-up, very slow movement",
-        ["The baby's hand touches her cheek", "Her face stays mostly in shadow", "Hands look natural"],
+        ["The baby's hand touches her cheek", "Mary matches her sheet", "Hands look natural",
+         "Fills the whole frame, no black border or rounded corners"],
         refs=["mary", "baby"])
 
 ai_shot("s11", "The quiet stable", "Chorus 1: 'Oh, light from light / You came so quietly'.", 8,
@@ -579,10 +581,14 @@ ai_shot("s20", "The watchful father", "Chorus 2: 'The hands that hung the stars 
                   "qa": ["Both characters match their sheets", "Wide shot with the manger visible"]})
 
 ai_shot("s21", "Light from Light", "Chorus 2: 'Oh, light from light / You came so quietly'.", 6,
-        "Macro close-up of a small clay oil-lamp flame in slow motion, glowing brighter and brighter, with the blurred "
-        "wooden manger and golden straw softly visible behind it. Warm gold light, reverent.",
+        "Macro close-up in slow motion of the small flame of an ancient first-century Judean clay oil lamp: a round, "
+        "closed terracotta lamp with a small filling hole on top and a short spout at the front where the flame burns "
+        "(not an open bowl). The flame stays a natural size while its warm glow slowly grows brighter and brighter "
+        "and spreads across the frame, with the blurred wooden manger and golden straw softly visible behind it. "
+        "Photorealistic, warm gold light, reverent. The picture fills the whole 16:9 frame edge to edge, no border.",
         "Static macro shot, shallow depth of field",
-        ["The flame grows brighter", "The manger is blurred behind it", "No people"],
+        ["The glow grows brighter, the flame stays a natural size", "A closed clay lamp with a spout, not an open bowl",
+         "The manger is blurred behind it", "No people"],
         refs=["stable", "manger"],
         effects=[{"preset": "glow", "params": {"strength": 0.35}}])
 

@@ -184,9 +184,9 @@ Extreme close-up of a newborn baby's tiny hand slowly opening and closing, resti
 A young mother in a simple robe and soft blue head covering gently lifts a swaddled newborn close to her face, seen in silhouette with warm candlelight behind her creating a golden rim light. Slow orbiting camera, peaceful and intimate, deep blue shadows with gold highlights, cinematic film look. No text, no dialogue.
 ```
 
-**S10｜6 秒｜手掂到面**（對應 *now reach for Mary's face*） [I-1, I-2]
+**S10｜6 秒｜手掂到面**（對應 *now reach for Mary's face*） [I-1, I-2]　*12 月 20 日：要重做（上一版有黑框圓角，亦唔夠長）*
 ```
-Close-up in soft focus: a newborn's tiny hand reaches up and gently touches his young mother's cheek in warm candlelight, her face mostly in shadow. Very slow camera movement, shallow depth of field, tender, cinematic 35mm film look. No text, no dialogue.
+Close-up in soft focus: a newborn's tiny hand reaches up and gently touches his young mother's cheek in warm candlelight, her face softly lit in profile, her faded-blue head covering catching the light. Very slow camera movement, shallow depth of field, tender, cinematic 35mm film look. The picture fills the whole 16:9 frame edge to edge: no black border, no rounded corners, no letterbox. No text, no dialogue.
 ```
 
 **S11｜8 秒｜馬槽外面** [I-3, I-5]
@@ -246,9 +246,9 @@ Gentle golden specks of light drift down over the flat stone rooftops of an anci
 Inside a stone stable, a young mother gently rocks her swaddled newborn in her arms, while the silhouette of a man in a simple robe stands quietly in the doorway watching over them. Warm oil-lamp light, deep shadows, static wide shot, peaceful, cinematic film look. No text, no dialogue.
 ```
 
-**S21｜6 秒｜燭火**（對應 *Oh, Light from Light*）
+**S21｜6 秒｜燭火**（對應 *Oh, Light from Light*）　*12 月 20 日：建議重做（上一版盞燈似印度 diya，火太高）*
 ```
-Extreme close-up of a small oil lamp flame in slow motion, glowing brighter and brighter, with a blurred manger and straw softly visible behind it. Warm gold light, shallow depth of field, reverent, cinematic macro shot. No text, no dialogue.
+Macro close-up in slow motion of the small flame of an ancient first-century Judean clay oil lamp: a round, closed terracotta lamp with a small filling hole on top and a short spout at the front where the flame burns (not an open bowl). The flame stays a natural size while its warm glow slowly grows brighter and brighter and spreads across the frame, with a blurred wooden manger and golden straw softly visible behind it. Photorealistic, warm gold light, shallow depth of field, reverent, cinematic 35mm film look. The picture fills the whole 16:9 frame edge to edge, no border. No text, no dialogue.
 ```
 
 ### Bridge（計劃 2:02–2:22）

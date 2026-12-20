@@ -611,7 +611,7 @@
       "id": "s10-clip",
       "name": "Clip · Hand to her face",
       "type": "video",
-      "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nFraming: Close-up, very slow movement.\n\nIn soft focus, the newborn's tiny hand reaches up and gently touches his young mother's cheek in warm candlelight; her face is mostly in shadow, her faded-blue head covering catching the light. Tender. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "prompt": "References:\nImage 1 (Mary): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nImage 2 (Baby Jesus): reference sheet only, not a frame: keep this identity (face, hair, clothes); do not copy the sheet's layout.\nFraming: Close-up, very slow movement.\n\nIn soft focus, the newborn's tiny hand reaches up and gently touches his young mother's cheek in warm candlelight; her face is softly lit in profile, her faded-blue head covering catching the light. Tender. The picture fills the whole 16:9 frame edge to edge: no black border, no rounded corners, no letterbox. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
       "source": "generate",
       "references": [
         {
@@ -626,8 +626,9 @@
       "camera": "Close-up, very slow movement",
       "qa": [
         "The baby's hand touches her cheek",
-        "Her face stays mostly in shadow",
-        "Hands look natural"
+        "Mary matches her sheet",
+        "Hands look natural",
+        "Fills the whole frame, no black border or rounded corners"
       ],
       "genDurationSec": 4
     },
@@ -896,7 +897,7 @@
       "id": "s21-clip",
       "name": "Clip · Light from Light",
       "type": "video",
-      "prompt": "References:\nImage 1 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nFraming: Static macro shot, shallow depth of field.\n\nMacro close-up of a small clay oil-lamp flame in slow motion, glowing brighter and brighter, with the blurred wooden manger and golden straw softly visible behind it. Warm gold light, reverent. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
+      "prompt": "References:\nImage 1 (The stable (inside)): reference only, not a frame: overall look, light and palette; do not copy its framing.\nImage 2 (The manger): reference only, not a frame: materials, colours and objects only.\nFraming: Static macro shot, shallow depth of field.\n\nMacro close-up in slow motion of the small flame of an ancient first-century Judean clay oil lamp: a round, closed terracotta lamp with a small filling hole on top and a short spout at the front where the flame burns (not an open bowl). The flame stays a natural size while its warm glow slowly grows brighter and brighter and spreads across the frame, with the blurred wooden manger and golden straw softly visible behind it. Photorealistic, warm gold light, reverent. The picture fills the whole 16:9 frame edge to edge, no border. Cinematic 35mm film look, soft film grain. No text, no logos, no dialogue.",
       "source": "generate",
       "references": [
         {
@@ -910,7 +911,8 @@
       ],
       "camera": "Static macro shot, shallow depth of field",
       "qa": [
-        "The flame grows brighter",
+        "The glow grows brighter, the flame stays a natural size",
+        "A closed clay lamp with a spout, not an open bowl",
         "The manger is blurred behind it",
         "No people"
       ],
