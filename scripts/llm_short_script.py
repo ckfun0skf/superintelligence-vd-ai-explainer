@@ -1,0 +1,36 @@
+"""Narration of the LLM short (series/llm-short), as sent to Manus (narration-for-manus.md).
+
+Used to forced-align the Manus audio. Each entry is (storyboard beat, line).
+"""
+LINES = [
+    (0, 'You want to build a machine that can think like a human.', 0),
+    (0, 'So first, it has to learn our language.', 0),
+    (1, "But there's a problem. Machines don't understand words. They only understand numbers.", 0),
+    (1, 'So you chop text into small pieces, called tokens, and give each one a number.', 0),
+    (1, "Congratulations. You've just built a tokenizer.", 0),
+    (2, 'But that number is only a label. It says nothing about what the word means.', 0),
+    (2, 'So you give every token a whole list of numbers, thousands of them, to capture its meaning.', 0),
+    (2, "Congratulations. You've just built an embedding table.", 0),
+    (3, 'But meaning also depends on the words around it. A river bank is not a savings bank.', 0),
+    (3, 'So you let the tokens look at each other, and work out which ones matter.', 0),
+    (3, 'Do that again and again, layer after layer.', 0),
+    (3, "Congratulations. You've just built a transformer.", 0),
+    (4, "But it still can't say anything.", 0),
+    (4, 'So you add one last layer, that gives every possible next token a chance.', 0),
+    (4, 'Pick one, add it to the end, and go again.', 0),
+    (4, "Congratulations. You've just built a language model.", 0),
+    (5, 'But all it speaks is nonsense, because its numbers are still random.', 0),
+    (5, 'So you show it real text, hide the next word, and make it guess.', 0),
+    (5, 'Wrong? Nudge the numbers, just a little.', 0),
+    (5, 'Now do that with billions of numbers, across trillions of words...', 0),
+    (5, 'and the nonsense slowly turns into language.', 0),
+    (5, "Congratulations. You've just built a large language model.", 0),
+    (6, 'But ask it a question, and you might not get an answer.', 0),
+    (6, 'It only predicts what comes next. So it might just carry on your question, or even add more questions.', 0),
+    (6, 'So you add special tokens to mark who is speaking, you or the machine, and train it on example conversations.', 0),
+    (6, 'And every time you send a message, it reads the whole chat again, from the very top.', 0),
+    (6, "Congratulations. You've just built an AI assistant.", 0),
+    (7, "And underneath it all, it's still just predicting what comes next.", 0),
+    (7, 'So... does it really think like a human?', 0),
+    (7, 'Tell me what you think. And if you want to look inside, watch the full video.', 0),
+]

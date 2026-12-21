@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#070b13" />
+    <title>Short: Build a machine that thinks like a human</title>
+    <meta name="description" content="A vertical 3D short: tokenizer, embedding table, transformer, language model, AI assistant. Companion to Deep Dive 03 — Inside a Language Model." />
+    <link rel="icon" href="../../favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="page-heading">
+        <a class="back-link" href="../../">Deep Dive series</a>
+        <div class="series-label">SHORT · LANGUAGE MODELS</div>
+        <h1>Build a machine that thinks like a human</h1>
+      </header>
+      <div class="layout">
+        <section class="player-shell" aria-label="Vertical short preview">
+          <div id="film" class="film" role="img" aria-label="3D animation: a machine is built storey by storey into an AI assistant">
+            <canvas id="webgl" aria-hidden="true"></canvas>
+            <svg id="stage" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+          </div>
+          <div class="player-controls">
+            <button id="play-toggle" class="play-button" type="button" aria-label="Play">▶</button>
+            <span id="time-current" class="time-readout">0:00</span>
+            <input id="seek-bar" type="range" min="0" max="1000" value="0" aria-label="Seek" />
+            <span id="time-total" class="time-readout">0:00</span>
+          </div>
+        </section>
+        <aside class="side">
+          <nav class="chapter-rail" aria-label="Beats">
+            <button type="button" data-scene="0">A machine that thinks</button>
+            <button type="button" data-scene="1">1 · Tokenizer</button>
+            <button type="button" data-scene="2">2 · Embedding table</button>
+            <button type="button" data-scene="3">3 · Transformer</button>
+            <button type="button" data-scene="4">4 · Language model</button>
+            <button type="button" data-scene="5">5 · Large language model</button>
+            <button type="button" data-scene="6">6 · AI assistant</button>
+            <button type="button" data-scene="7">Does it really think?</button>
+          </nav>
+          <p class="note">Companion short to <a href="../llm-deep-dive/">Deep Dive 03 — Inside a Language Model</a>. Script and storyboard: <code>script.md</code>.</p>
+          <section class="download-panel" aria-label="Download">
+            <button id="download-mp4" type="button">⬇ Download MP4 (1080×1920)</button>
+            <progress id="download-bar" max="1" value="0" hidden></progress>
+            <p id="download-status">Renders the short frame by frame in your browser, then saves an MP4.</p>
+          </section>
+          <p class="note" id="audio-state">Loading narration…</p>
+        </aside>
+      </div>
+    </main>
+    <audio id="narration" preload="auto" src="./audio/film-mix.mp3"></audio>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,7 +1,8 @@
 # Short — Build a machine that thinks like a human (script + 3D storyboard)
 
 Vertical 1080×1920, about **2:05**. Leads to [Deep Dive 03 — Inside a Language Model](../llm-deep-dive/).
-Status: **plan for review.** Next step: narration from Manus, using [`narration-for-manus.md`](./narration-for-manus.md).
+Status: **built** (2:15). Build notes: [README.md](./README.md). The built film plays the close-up demos in a dark set "inside the machine",
+and the day moves from morning to night as the tower grows.
 
 ## Idea
 
@@ -40,7 +41,7 @@ Times are estimates; the final timing follows the audio.
 | 3 | 0:20 | But that number is only a label. It says nothing about what the word means. | Close-up on a stamped ID; a red ring; the block is turned over and its back is blank. |
 | | 0:25 | So you give every token a whole list of numbers, thousands of them, to capture its meaning. | A tall cabinet lands on the tower, one drawer per token. The ID opens its drawer and a long strip of amber dials unrolls into the distance. |
 | | 0:31 | Congratulations. You've just built an embedding table. | **Level 2.** In a small 3D cloud, cat and kitten drift close together while "bank" stays far away. |
-| 4 | 0:34 | But meaning also depends on the words around it. A river bank is not a savings bank. | Two identical "bank" blocks side by side. A river flows behind one, a vault stands behind the other. |
+| 4 | 0:34 | But meaning also depends on the words around it. A river bank is not a savings bank. | A sunny green meadow with a winding river; the word "bank" floats over it and "river" joins it. Then a savings bank drops from the sky and lands right on top of the river bank: water splashes, "river" is knocked away and "savings" takes its place. |
 | | 0:39 | So you let the tokens look at each other, and work out which ones matter. | Glass floor: tokens stand in a row and send beams to the tokens before them; "bank" pulls a thick beam from "river" and changes colour. |
 | | 0:45 | Do that again and again, layer after layer. | The camera rises as more glass floors stack up, each with its own pattern of beams. |
 | | 0:48 | Congratulations. You've just built a transformer. | **Level 3.** Orbit round the glowing glass storeys. |

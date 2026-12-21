@@ -15,6 +15,7 @@ export default defineConfig({
         llmDeepDive: resolve(process.cwd(), 'series/llm-deep-dive/index.html'),
         temperatureSampling: resolve(process.cwd(), 'series/temperature-and-sampling/index.html'),
         nnShortSnake: resolve(process.cwd(), 'series/nn-short-snake/index.html'),
+        llmShort: resolve(process.cwd(), 'series/llm-short/index.html'),
       },
     },
   },
