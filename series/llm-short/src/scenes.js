@@ -214,7 +214,7 @@ export function createScenes(ctx) {
       const rk = pulse(t, T.means - 0.15, 0.15, 0.5, 0.2); ring.position.set(0, 1.9, 0.5); face(ring, rk);
       rb.forEach(({ r, b }, i) => {
         const t0 = [T.every, T.capture - 0.3, T.capture + 0.1][i], k = E(t, i ? t0 : T.list - 0.1, i ? 1.0 : 2.2), a = popIn(t, t0, 0.35);
-        b.visible = t > t0; const x = i === 0 ? lerp(0, X[0], E(t, T.capture - 0.45, 0.5)) : X[i]; b.position.set(x, 0.5, 2.55); face(b, t > t0 ? a : 0);
+        b.visible = t > t0; const x = i === 0 ? lerp(0, X[0], E(t, T.capture - 0.45, 0.5)) : X[i]; b.position.set(x, i ? 0.5 : lerp(1.75, 0.5, E(t, T.every + 0.15, 1.1)), 2.55); face(b, t > t0 ? a : 0);
         r.position.set(x, 0.03, 2.2); r.unroll(t > (i ? t0 : T.list - 0.1) ? k : 0);
       });
       link.position.set(0, 0.85, 2.55); link.grow(E(t, T.capture + 0.75, 0.4));
@@ -299,13 +299,13 @@ export function createScenes(ctx) {
       const settle = E(t, T.real - 0.5, 0.7), wave = i => K(t, T.nudge + 0.1 + Math.floor(i / 7) * 0.18 + (i % 7) * 0.05, 0.5);
       dw.tick(i => goal(i) + (1 - settle) * ((t - T.random) * (3 + hash(i) * 5) * (hash(i * 3) > 0.5 ? 1 : -1)) * (1 - settle) + easeIO(wave(i)) * (0.35 + 0.35 * hash(i * 9)) * (hash(i * 11) > 0.5 ? 1 : -1), i => Math.sin(Math.PI * wave(i)));
       dw.position.y = 4.35; dw.scale.setScalar(0.96);
-      const en = easeOut(K(t, T.real - 0.1, 0.6)); row.visible = t > T.real - 0.1; row.position.x = lerp(6, 0, en);
+      const en = easeOut(K(t, T.real + 0.5, 0.6)); row.visible = t > T.real + 0.5; row.position.x = lerp(6, 0, en);
       const down = K(t, T.hide, 0.25) ** 2, up = easeOut(K(t, T.wrong + 0.1, 0.4)); cup.position.set(x[5], lerp(3, 0, down) + up * 1.0, 0.02); cup.rotation.z = -up * 0.5; cup.visible = t > T.hide && up < 1 || within(t, T.wrong, T.wrong + 0.5); face(cup, t > T.hide ? 1 - K(t, T.wrong + 0.35, 0.25) : 0);
       const gk = t > T.guess + 0.25 ? popIn(t, T.guess + 0.25, 0.35) : 0, bad = t > T.wrong; guess.position.set(0, lerp(3.0, 2.25, easeOut(K(t, T.guess + 0.25, 0.4))) , 0.5); guess.position.x = 0 + (bad ? Math.sin(t * 60) * 0.05 * (1 - K(t, T.wrong, 0.4)) : 0);
       guess.box.material.color.set(bad ? 0xffa8a3 : 0xffffff); face(guess, gk); xm.position.set(1.15, 2.25, 0.75); face(xm, bad ? popIn(t, T.wrong, 0.25) : 0);
       ring.position.set(x[5] * row.scale.x, 1.35, 0.5); face(ring, pulse(t, T.wrong + 0.35, 0.2, 1.0, 0.3)); ring.material.color.set(COL.green);
     });
-    mark('fast', T.random); mark('slide', T.real); mark('stamp', T.hide + 0.25); mark('pop', T.guess + 0.3); mark('buzz', T.wrong); [0, 1, 2, 3].forEach(i => mark('click', T.nudge + 0.3 + i * 0.18)); mark('ratchet', T.nudge + 0.2);
+    mark('fast', T.random); mark('slide', T.real + 0.5); mark('stamp', T.hide + 0.25); mark('pop', T.guess + 0.3); mark('buzz', T.wrong); [0, 1, 2, 3].forEach(i => mark('click', T.nudge + 0.3 + i * 0.18)); mark('ratchet', T.nudge + 0.2);
     icut(INSIDE[5][0], [0.9, 4.6, 6.4], [0, 4.2, 0]); ishot(T.random, 2.0, [-0.5, 4.5, 7.6], [0, 4.2, 0]); ishot(T.real - 0.3, 1.1, [0.5, 3.3, 11.4], [0, 3.05, 0]); ishot(T.wrong, 2.8, [-0.7, 3.5, 11.0], [0, 3.05, 0]);
   }
 
