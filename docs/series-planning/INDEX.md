@@ -9,6 +9,6 @@
 - [Deep Dive 04 — Temperature & sampling: production plan](./04-temperature-and-sampling-plan.md)
 - [Deep Dive 04 — Narration script v3](./temperature-narrator-script.md)
 - [Short — Build an AI that plays Snake: script + 3D storyboard](../../series/nn-short-snake/script.md) · [preview](../../series/nn-short-snake/)
-- [Short — Build a machine that thinks like a human (LLM): script + 3D storyboard](../../series/llm-short/script.md)
+- [Short — Build a machine that thinks like a human (LLM): script + 3D storyboard](../../series/llm-short/script.md) · [preview](../../series/llm-short/)
 
 Part 01 has an approved English narration/design draft, an eight-scene deterministic visual preview, and a generated eight-chapter Charon voice track. The actual chapter timing is stored with the audio assets; full-length playback QA and MP4 export remain pending. The original film preview at the site root remains untouched.

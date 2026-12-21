@@ -1,0 +1,29 @@
+:root{--bg:#05090f;--ink:#eef5f8;--dim:#8fa6b4;--line:#21364a;--teal:#5eead4;--sans:Inter,'Segoe UI',Roboto,Arial,sans-serif;--mono:'JetBrains Mono',Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+.page{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+.page-heading{display:flex;align-items:baseline;gap:18px;flex-wrap:wrap;margin-bottom:14px}
+.page-heading h1{margin:0;font-size:22px;font-weight:700}
+.back-link{color:var(--dim);font-size:14px;text-decoration:none}
+.back-link:hover{color:var(--ink)}
+.series-label{font:700 12px var(--mono);letter-spacing:.14em;color:var(--teal)}
+.layout{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.player-shell{background:#03060a;border:1px solid var(--line);border-radius:14px;overflow:hidden;width:min(100%,calc((100vh - 140px)*9/16),460px)}
+.film{position:relative;width:100%;aspect-ratio:9/16;background:#d9e6ef;overflow:hidden;cursor:pointer}
+#webgl,#stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+.player-controls{display:flex;align-items:center;gap:10px;padding:10px 12px;border-top:1px solid var(--line);background:#081019}
+.player-controls button{background:#11202d;color:var(--ink);border:1px solid #2c4659;border-radius:8px;height:34px;min-width:38px;font-size:15px;cursor:pointer}
+.player-controls input[type=range]{flex:1;min-width:0;accent-color:var(--teal)}
+.time-readout{font:500 13px var(--mono);color:var(--dim);min-width:38px;text-align:center}
+.side{flex:1;min-width:260px}
+.chapter-rail{display:flex;flex-direction:column;gap:6px}
+.chapter-rail button{text-align:left;background:transparent;border:1px solid #223a4c;color:var(--dim);border-radius:8px;padding:8px 10px;font:600 14px var(--sans);cursor:pointer}
+.chapter-rail button.active{background:#103038;color:var(--ink);border-color:var(--teal)}
+.note{font-size:14px;color:var(--dim);line-height:1.5}
+.note a{color:var(--teal)}
+.download-panel{margin-top:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#081019}
+#download-mp4{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--teal);background:#0f3b36;color:var(--ink);font:600 15px var(--sans);cursor:pointer}
+#download-mp4:disabled{opacity:.5;cursor:default}
+#download-bar{width:100%;height:10px;margin-top:10px;accent-color:var(--teal)}
+#download-status{margin:8px 0 0;font-size:14px;color:var(--dim)}
+@media(max-width:700px){.player-shell{width:100%}}
