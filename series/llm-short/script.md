@@ -1,6 +1,6 @@
 # Short — Build a machine that thinks like a human (script + 3D storyboard)
 
-Vertical 1080×1920, about **2:00**. Leads to [Deep Dive 03 — Inside a Language Model](../llm-deep-dive/).
+Vertical 1080×1920, about **2:05**. Leads to [Deep Dive 03 — Inside a Language Model](../llm-deep-dive/).
 Status: **plan for review.** Next step: narration from Manus, using [`narration-for-manus.md`](./narration-for-manus.md).
 
 ## Idea
@@ -54,13 +54,14 @@ Times are estimates; the final timing follows the audio.
 | | 1:16 | Now do that with billions of numbers, across trillions of words… | Time-lapse: a river of text pours through the tower, day and night sweep past, a counter climbs into the trillions. |
 | | 1:20 | and the nonsense slowly turns into language. | The output goes from jumbled, to half right, to "The cat sat on the mat." |
 | | 1:22 | Congratulations. You've just built a large language model. | **Level 5.** The camera pulls far back: the tower is now enormous next to the glass head. |
-| 7 | 1:25 | But ask it a question, and it might just answer with another question. | "What is the capital of France?" goes in; "What is the capital of Spain?" comes out. |
-| | 1:30 | So you add special tokens to mark who is speaking, you or the machine, and train it on example conversations. | Blue "user" and teal "assistant" brackets clip round the messages. Conversations stream through; the output changes to "Paris." (green light). |
-| | 1:37 | And every time you send a message, it reads the whole chat again, from the very top. | The chat is a growing train of blocks. On each new message the whole train loops back to the intake, longer every time. |
-| | 1:43 | Congratulations. You've just built an AI assistant. | **Level 6, the payoff.** Chat bubbles float round the tower; the biggest confetti. |
-| 8 | 1:46 | And underneath it all, it's still just predicting what comes next. | Quick dive down through every storey. One lamp lights up. |
-| | 1:50 | So… does it really think like a human? | The tower and the glass head face each other, both glowing. Hold on the question. |
-| | 1:52 | Tell me what you think. And if you want to look inside, watch the full video. | End card: the Deep Dive 03 thumbnail on an easel with a play button and a red arrow; holds about 4 s. |
+| 7 | 1:25 | But ask it a question, and you might not get an answer. | "What is the capital of France" goes in. The viewer waits; the speaker hesitates. |
+| | 1:30 | It only predicts what comes next. So it might just carry on your question, or even add more questions. | New blocks attach to the end of the question: "…and what is it famous for?", then "What is the capital of Spain?", and more keep coming. No answer (red ring). |
+| | 1:36 | So you add special tokens to mark who is speaking, you or the machine, and train it on example conversations. | Blue "user" and teal "assistant" brackets clip round the messages. Conversations stream through; the output changes to "Paris." (green light). |
+| | 1:43 | And every time you send a message, it reads the whole chat again, from the very top. | The chat is a growing train of blocks. On each new message the whole train loops back to the intake, longer every time. |
+| | 1:49 | Congratulations. You've just built an AI assistant. | **Level 6, the payoff.** Chat bubbles float round the tower; the biggest confetti. |
+| 8 | 1:52 | And underneath it all, it's still just predicting what comes next. | Quick dive down through every storey. One lamp lights up. |
+| | 1:56 | So… does it really think like a human? | The tower and the glass head face each other, both glowing. Hold on the question. |
+| | 1:59 | Tell me what you think. And if you want to look inside, watch the full video. | End card: the Deep Dive 03 thumbnail on an easel with a play button and a red arrow; holds about 4 s. |
 
 ## Accuracy notes (changes from the first outline)
 

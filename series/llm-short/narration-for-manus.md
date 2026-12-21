@@ -1,7 +1,7 @@
 # Narration for Manus (paste the text block below)
 
 **Voice:** the same voice as the "Build an AI that plays Snake" short: a friendly, confident storyteller. Upbeat, not salesy. English.
-**Pace:** about 165–175 words per minute, **total about 1:50–2:05**.
+**Pace:** about 165–175 words per minute, **total about 2:00–2:10**.
 **Pauses:** about 0.3 s between sentences, about 0.6 s at each `//` (a new beat), about 0.8 s at a `…`. Never more than ~1 s.
 **Emphasis:** the words in *italics*. Read only the text inside the block; do not read `//` or the asterisks.
 **Output:** one WAV file, 44.1 or 48 kHz, no music, no effects, about 0.3 s of silence at the start and end.
@@ -35,7 +35,8 @@ Now do that with billions of numbers, across *trillions* of words…
 and the nonsense slowly turns into language.
 Congratulations. You've just built a *large* language model.
 //
-But ask it a question, and it might just answer with *another* question.
+But ask it a question, and you might not get an *answer*.
+It only predicts what comes next. So it might just carry on your question, or even add *more* questions.
 So you add special tokens to mark who is speaking, you or the machine, and train it on example conversations.
 And every time you send a message, it reads the *whole* chat again, from the very top.
 Congratulations. You've just built an *AI assistant*.
