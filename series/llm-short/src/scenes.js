@@ -369,15 +369,18 @@ export function createScenes(ctx) {
     const card = new THREE.Group(); card.add(mesh(new RoundedBoxGeometry(3.72, 2.16, 0.14, 3, 0.06), M.darkMetal, 0, 0, 0));
     const th = new THREE.Mesh(new THREE.PlaneGeometry(3.52, 1.98), new THREE.MeshBasicMaterial({ map: ctx.thumb, toneMapped: false })); th.position.z = 0.08; card.add(th);
     for (const s of [-1, 1]) { const l = mesh(new THREE.CylinderGeometry(0.05, 0.05, 3, 10), M.metal, s * 1.2, -2, -0.08); l.rotation.z = s * 0.1; card.add(l); }
-    const play = new THREE.Group(); play.add(mesh(new RoundedBoxGeometry(0.92, 0.62, 0.12, 4, 0.16), M.red, 0, 0, 0)); const tri = new THREE.Shape(); tri.moveTo(-0.12, -0.17); tri.lineTo(0.19, 0); tri.lineTo(-0.12, 0.17); tri.closePath(); const tm = new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshBasicMaterial({ color: 0xffffff })); tm.position.z = 0.07; play.add(tm); play.position.set(1.42, -0.7, 0.2); card.add(play); g.add(card);
-    const arrow = add(g, arrow3d(1.15));
+    g.add(card);
+    const arrow = add(g, arrow3d(1.1)), full = add(g, textBlock('Full video', { h: 0.52, color: 0xffffff }));
     set(g, T.so - 0.3, 1e9, t => {
       u2.face(t, 'ok', 0, -0.9); u2.position.y = 0.9 + Math.sin(t * 1.8) * 0.02;
       const gone = 1 - E(t, T.want - 0.3, 0.4);
       face(qm, t > T.does ? popIn(t, T.does, 0.45) * gone : 0); qm.position.set(0, 3.95 + Math.sin(t * 2.2) * 0.08, 0.3); qm.rotation.y = Math.sin(t * 1.4) * 0.45;
       [yes, no].forEach((b, i) => { const t0 = T.tell - 0.05 + i * 0.35; face(b, t > t0 ? popIn(t, t0, 0.35) * gone : 0); b.position.set(i ? 1.45 : -1.45, 3.85 + Math.sin(t * 5 + i * Math.PI) * 0.1, 0.5); });
-      const c0 = T.want - 0.1, d = dropY(t, c0, 9, 3.05, 0.5); card.visible = t > c0; card.position.set(0, d.y, 3); card.rotation.y = Math.sin(t * 0.8) * 0.04; play.scale.setScalar(0.72 + 0.06 * Math.max(0, Math.sin(t * 5)));
-      const a0 = T.watch, k = t > a0 ? popIn(t, a0, 0.35) : 0; face(arrow, k); arrow.position.set(0.55 + 0.08 * Math.sin(t * 6), 1.0 + 0.12 * Math.sin(t * 6), 3.6); arrow.rotation.z = -0.42;
+      const c0 = T.want - 0.1, d = dropY(t, c0, 9, 3.05, 0.5); card.visible = t > c0; card.position.set(0, d.y, 3); card.rotation.y = Math.sin(t * 0.8) * 0.04;
+// Shorts has no clickable areas in the picture: the link is the "related video" line at the bottom left, so point there.
+      const a0 = T.watch, k = t > a0 ? popIn(t, a0, 0.35) : 0, dn = E(t, WORDS.at(-1)[2] + 0.55, 0.6), bob = 0.09 * Math.sin(t * 6);
+      face(arrow, k); arrow.rotation.z = Math.PI - 0.22; arrow.position.set(-0.98 - 0.22 * bob, 2.0 - 0.9 * dn - bob, 3.6);
+      face(full, k); full.position.set(0.42, 1.36 - 0.5 * dn, 3.6);
     });
     mark('hum', T.so); mark('chime', T.does); mark('pop', T.tell); mark('pop', T.tell + 0.35); mark('drop', T.want + 0.4); mark('click', T.watch + 0.4); fx.dust.add(T.want + 0.4, DUO, 3, 1.2);
     cut(T.so - 0.3, [DUO - 2.4, 3.0, 11.8], [DUO, 1.95, 0]); shot(T.so - 0.2, 3.6, [DUO + 0.6, 2.5, 11.4], [DUO, 2.0, 0]); shot(T.want - 0.2, 1.1, [DUO, 3.1, 12.6], [DUO, 2.45, 3]); shot(T.want + 1.0, 6.5, [DUO + 0.5, 3.0, 12.0], [DUO, 2.45, 3]);
