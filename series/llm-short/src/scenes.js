@@ -18,7 +18,7 @@ export const T = {
   label: at('But that number'), nothing: at('It says nothing'), means: at('means.'), every: at('So you give every'), list: at('whole list'), thou: at('thousands of them'), capture: at('to capture'), emb: at("Congratulations. You've just built an embedding"),
   around: at('But meaning also'), river: at('A river bank'), savings: at('savings bank'), look: at('So you let the tokens'), matter: at('which ones matter'), again: at('Do that again'), layer: at('layer after'), tra: at("Congratulations. You've just built a transformer"),
   say: at("But it still can't"), last: at('So you add one last'), chance: at('that gives every'), pick: at('Pick one'), addEnd: at('add it to the end'), go: at('go again'), lm: at("Congratulations. You've just built a language"),
-  nonsense: at('But all it speaks'), random: at('because its numbers'), real: at('So you show it'), hide: at('hide the next'), guess: at('make it guess'), wrong: at('Wrong?'), nudge: at('Nudge the'), bil: at('Now do that with'), tril: at('trillions'), slow: at('and the nonsense'), llm: at("Congratulations. You've just built a large"),
+  nonsense: at('But all it speaks'), random: at('because its numbers'), real: at('So you show it'), hide: at('hide the next'), guess: at('make it guess'), wrong: at('Wrong?'), nudge: at('Nudge the'), bil: at('Now do that with'), tril: at('trillions'), slow: at('and the nonsense'), llm: at("Congratulations. You've just built a large"), llmTag: at('large language model') - 0.1,
   ask: at('But ask it'), notGet: at('you might not'), predicts: at('It only predicts'), carry: at('carry on'), more: at('or even add'), sp: at('So you add special'), you: at('you or the machine'), mach: at('the machine, and train'), train: at('train it on'), every2: at('And every time'), whole: at('reads the whole'), top: at('very top'), ai: at("Congratulations. You've just built an AI"),
   under: at('And underneath'), just: at('still just predicting'), next: at('next.', 118), so: at('So... does'), does: at('does it really'), human: at('human?', 120), tell: at('Tell me'), want: at('And if you want'), watch: at('watch the full'),
 };
@@ -70,7 +70,10 @@ export function createScenes(ctx) {
   scene.add(stream);
   const counter = new Label({ w: 7, h: 0.8, font: MONO, color: '#ffd24a', bg: '#10161cee', size: 0.6 }); scene.add(counter.mesh);
   const next = sentence([...SENT, 'mat'], { h: 0.62 }); const nextX = rowX(next, 0.07); next.forEach(b => scene.add(b));
-  const o = new THREE.Object3D();
+  // the whole robot IS the large language model: a dashed green frame around all of it
+  const o = new THREE.Object3D(), BW = 4.6, BH = 13.5, PER = 2 * (BW + BH), ND = 58, frame = new THREE.Group(); scene.add(frame);
+  const dash = new THREE.InstancedMesh(new RoundedBoxGeometry(0.38, 0.13, 0.13, 2, 0.05), new THREE.MeshBasicMaterial({ color: 0x35e07a, toneMapped: false }), ND); dash.frustumCulled = false; frame.add(dash);
+  const llmTag = textBlock('Large language model (LLM)', { h: 0.9, w: 7.7, d: 0.3, color: 0x0b5c2c, ink: '#ffffff', maxSize: 0.62 }); frame.add(llmTag);
 
   ups.push(t => {
     const inside = isInside(t), duo = t >= T.so - 0.3;
@@ -80,6 +83,19 @@ export function createScenes(ctx) {
     head.update(t, duo || h0 || h1, 1);
 
     tower.visible = !inside && !duo;
+    const fk = E(t, T.llm + 1.0, 0.95); frame.visible = within(t, T.llm + 1.0, T.ask) && !inside;
+    if (frame.visible) {
+      frame.position.set(0, 0.12, 0); frame.rotation.y = Math.atan2(ctx.camera.position.x, ctx.camera.position.z);
+      for (let i = 0; i < ND; i++) {
+        const u = (i / ND + t * 0.018) % 1; let s = u * PER; o.rotation.set(0, 0, 0);
+        // clockwise from the bottom left corner
+        if (s < BH) { o.position.set(-BW / 2, s, 1.6); o.rotation.z = Math.PI / 2; } else if ((s -= BH) < BW) o.position.set(-BW / 2 + s, BH, 1.6);
+        else if ((s -= BW) < BH) { o.position.set(BW / 2, BH - s, 1.6); o.rotation.z = Math.PI / 2; } else o.position.set(BW / 2 - (s - BH), 0, 1.6);
+        o.scale.setScalar(u < fk ? 1 : 0.0001); o.updateMatrix(); dash.setMatrixAt(i, o.matrix);
+      }
+      dash.instanceMatrix.needsUpdate = true;
+      const tk = t > T.llmTag ? popIn(t, T.llmTag, 0.4) : 0; llmTag.position.set(0, BH + 0.05, 1.8); face(llmTag, tk * (1 + 0.02 * Math.sin(t * 6)));
+    }
     // ---- word blocks: from the head to the machine
     words0.forEach((b, i) => {
       const k = K(t, T.learn - 0.1 + i * 0.2, 0.95); b.visible = k > 0 && k < 1; if (!b.visible) return;
@@ -106,7 +122,9 @@ export function createScenes(ctx) {
     const hurt = hitT.some(h => within(t, h + 0.3, h + 0.62)), fed = numT.some(h => within(t, h + 0.35, h + 0.9));
     const cel = LEVELS.some((l, i) => i !== 3 && within(t, l + 0.3, l + 2.9)) || within(t, T.lm, T.nonsense - 0.2);
     const talk = within(t, T.say + 0.5, T.last - 0.1) ? 0.8 * (Math.sin(t * 5) > 0 ? 1 : 0) : within(t, T.nonsense + 0.5, T.random) ? 1 : 0;
-    unit.face(t, hurt ? 'bad' : fed || cel ? 'happy' : within(t, T.nonsense, T.random) ? 'bad' : 'ok', talk, t < T.prob ? -0.9 * E(t, 2.4, 0.4) : Math.sin(t * 0.8) * 0.4);
+    const joyful = within(t, T.llm - 0.35, T.ask);
+    if (joyful) { const j = Math.abs(Math.sin((t - T.llm) * 5.2)); unit.position.y += j * 0.34; unit.rotation.z = Math.sin((t - T.llm) * 5.2) * 0.09; unit.scale.y *= 1 - 0.09 * (1 - j); } else unit.rotation.z = 0;
+    unit.face(t, joyful ? 'laugh' : hurt ? 'bad' : fed || cel ? 'happy' : within(t, T.nonsense, T.random) ? 'bad' : 'ok', talk, t < T.prob ? -0.9 * E(t, 2.4, 0.4) : Math.sin(t * 0.8) * 0.4);
     if (hurt) unit.position.x += Math.sin(t * 70) * 0.03;
 
     // ---- words bounce off, numbers go in
@@ -156,7 +174,7 @@ export function createScenes(ctx) {
   mark('drop', T.machine + 0.15); fx.dust.add(T.machine + 0.15, 1.25, 0, 1.1);
   words0.forEach((_, i) => i % 2 || mark('pop', T.learn + i * 0.2)); hitT.forEach(h => mark('buzz', h + 0.3)); numT.forEach(h => mark('chime', h + 0.45));
   TLV.forEach(l => { mark('whoosh', l - 0.2); mark('drop', l + 0.55); fx.dust.add(l + 0.42, 0, 0, 1.6); });
-  mark('sink', T.say + 0.6); for (let i = 0; i < 10; i += 2) mark('pop', T.nonsense + 0.45 + i * 0.2);
+  mark('ratchet', T.llm + 1.0); mark('chime', T.llmTag + 0.1); mark('sink', T.say + 0.6); for (let i = 0; i < 10; i += 2) mark('pop', T.nonsense + 0.45 + i * 0.2);
   mark('fast', T.bil); mark('fast', T.bil + 1.9); mark('hum', T.bil); mark('hum', T.ai + 0.5); mark('dropSmall', T.just + 0.2); mark('chime', T.next + 0.4);
   [T.tok, T.emb, T.tra, T.lm, T.llm, T.ai].forEach((l, i) => { const t0 = l + (i < 3 ? 0.55 : 0.35); mark('win', t0); fx.confetti.add(t0, 0, [2.6, 4, 6.4, 7.5, 8, 8][i], [1, 1, 1, 1, 3, 3][i], [1.2, 1.5, 1.9, 2.2, 3.2, 3.6][i]); });
 
@@ -174,7 +192,7 @@ export function createScenes(ctx) {
   cut(T.lm - 0.3, [-5.8, 5.5, 18.2], [0, 3.35, 0]); shot(T.lm + 0.1, 3.2, [3.6, 5.2, 18.6], [0, 3.3, 0]);
   shot(T.nonsense - 0.2, 0.9, [1.3, 8.2, 8.6], [0, 7.2, 0.4]);
   cut(T.bil - 0.3, [7, 5.0, 19.5], [0, 3.9, 0]); shot(T.bil - 0.25, 4.2, [-6, 8.5, 19], [0, 4.1, 0]);
-  cut(T.llm - 0.35, [2.4, 1.8, 15], [-0.8, 4.0, 0]); shot(T.llm - 0.2, 2.9, [-1.6, 5.4, 27], [-0.7, 4.6, 0]);
+  cut(T.llm - 0.35, [2.6, 2.2, 21.5], [-0.3, 4.5, 0]); shot(T.llm - 0.2, 1.9, [-1.4, 5.8, 27.6], [-0.5, 5.25, 0]); shot(T.llm + 1.7, 2.0, [1.0, 5.8, 27.2], [-0.4, 5.25, 0]);
   cut(T.ai - 0.35, [6.5, 8.6, 25.5], [0, 4.6, 0]); shot(T.ai - 0.2, 3.4, [-4.5, 5.6, 25.5], [0, 4.6, 0]);
   shot(T.under - 0.1, 0.9, [0.6, 11.4, 10], [0, 9.9, 0]);
   shot(T.under + 0.8, 2.2, [0.2, 3.0, 13.2], [0, 1.7, 1]);
