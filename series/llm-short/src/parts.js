@@ -49,17 +49,21 @@ export function faceUnit() {
   // smile / frown and happy eyes are arcs of light
   const bow = (r, x, y, up) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.045, 10, 28, Math.PI), mat); m.position.set(x, y, 0.755); m.rotation.z = up ? 0 : Math.PI; return m; };
   const smile = bow(0.24, 0, 0.5, false), frown = bow(0.2, 0, 0.3, true), joy = [bow(0.15, -0.42, 0.74, true), bow(0.15, 0.42, 0.74, true)];
-  g.add(body, screen, ...eyes, mouth, rod, bulb, smile, frown, ...joy);
+  // laughing: an open half-moon mouth, and rosy cheeks
+  const grinS = new THREE.Shape(); grinS.absarc(0, 0, 0.29, Math.PI, 0, false); grinS.closePath();
+  const grin = new THREE.Mesh(new THREE.ShapeGeometry(grinS, 28), mat); grin.position.set(0, 0.54, 0.757);
+  const cheeks = [-0.68, 0.68].map(x => { const m = new THREE.Mesh(new THREE.CircleGeometry(0.085, 20), new THREE.MeshBasicMaterial({ color: 0xff7eb6, toneMapped: false })); m.position.set(x, 0.55, 0.757); return m; });
+  g.add(body, screen, ...eyes, mouth, rod, bulb, smile, frown, ...joy, grin, ...cheeks);
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-  const C = { ok: new THREE.Color(0x5eead4), bad: new THREE.Color(0xff5a52), happy: new THREE.Color(0x4ade80) };
+  const C = { ok: new THREE.Color(0x5eead4), bad: new THREE.Color(0xff5a52), happy: new THREE.Color(0x4ade80), laugh: new THREE.Color(0x4ade80) };
   /** mood: ok | bad | happy; talk 0..1 opens the mouth; look -1..1 moves the eyes */
   g.face = (t, mood = 'ok', talk = 0, look = 0) => {
     mat.color.copy(C[mood]);
     const b = t % 3.1 < 0.12 ? 0.12 : 1;
     eyes.forEach((e, i) => { e.position.x = (i ? 0.42 : -0.42) + look * 0.14; e.scale.set(mood === 'happy' ? 1.25 : 1, (mood === 'happy' ? 0.5 : mood === 'bad' ? 0.62 : 1.15) * b, 0.35); });
     mouth.scale.set(mood === 'bad' ? 0.6 : mood === 'happy' ? 1.3 : 0.9, 1 + talk * (1.2 + 1.1 * Math.sin(t * 24)), 1);
-    const hap = mood === 'happy', sad = mood === 'bad' && talk < 0.1;
-    smile.visible = joy[0].visible = joy[1].visible = hap; frown.visible = sad; mouth.visible = !hap && !sad; eyes.forEach(e => (e.visible = !hap));
+    const laugh = mood === 'laugh', hap = mood === 'happy' || laugh, sad = mood === 'bad' && talk < 0.1;
+    smile.visible = mood === 'happy'; joy[0].visible = joy[1].visible = hap; grin.visible = cheeks[0].visible = cheeks[1].visible = laugh; grin.scale.set(1, 0.85 + 0.25 * Math.sin(t * 15), 1); joy.forEach(j => (j.position.y = 0.74 + (laugh ? 0.03 * Math.sin(t * 15) : 0))); frown.visible = sad; mouth.visible = !hap && !sad; eyes.forEach(e => (e.visible = !hap));
     bulb.scale.setScalar(1 + 0.15 * Math.sin(t * 5));
   };
   return g;

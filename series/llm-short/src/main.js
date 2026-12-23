@@ -52,7 +52,7 @@ function placeCamera(t) {
   const k = easeIO(clamp((t - s.t) / s.dur));
   camera.position.lerpVectors(s.from.pos, s.pos, k);
   tmpLook.lerpVectors(s.from.look, s.look, k);
-  camera.fov = lerp(s.from.fov, s.fov, k);
+  camera.fov = lerp(s.from.fov, s.fov, k) * 1.06;   // tall phones crop about 3% off each side
   // slow drift so no frame is ever frozen
   camera.position.x += Math.sin(t * 0.31) * 0.12;
   camera.position.y += Math.sin(t * 0.23 + 1) * 0.06;
@@ -79,13 +79,16 @@ function updateIris(t) {
 
 // ---------------------------------------------------------------- captions (burned in, reference style)
 const CAP_Y = 1500;
-const chunks = [];
+// Phones crop the sides and the Shorts buttons cover x > 930, so captions stay inside CAP_MAX around the centre.
+const CAP_MAX = 750, chunks = [];
 {
+  const m = document.createElement('canvas').getContext('2d'); m.font = '900 74px Inter, "Segoe UI", Arial, sans-serif';
+  const wide = ws => { const q = ws.join(' ').toUpperCase(); return m.measureText(q).width + q.length + 13; };
   let curC = null;
-  WORDS.forEach(([w, s, e], i) => {
-    if (!curC || curC.words.length >= 3) { curC = { words: [], s }; chunks.push(curC); }
+  WORDS.forEach(([w, s, e]) => {
+    if (!curC || curC.words.length >= 3 || wide([...curC.words, w]) > CAP_MAX) { curC = { words: [], s }; chunks.push(curC); }
     curC.words.push(w); curC.e = e;
-    if (/[.,?!:;…]$/.test(w) || /\.\.\.$/.test(w)) curC = null;
+    if (/[.,?!:;…]$/.test(w)) curC = null;
   });
   chunks.forEach((c, i) => { c.until = Math.min(chunks[i + 1] ? chunks[i + 1].s : c.e + 0.6, c.e + 0.6); });
 }
@@ -104,7 +107,7 @@ function updateCaptions(t) {
   if (capText.textContent !== str) {
     set(capText, { text: str, 'font-size': 74 });
     const w = capText.getComputedTextLength();
-    if (w > 940) set(capText, { 'font-size': Math.floor(74 * 940 / w) });
+    if (w > CAP_MAX) set(capText, { 'font-size': Math.floor(74 * CAP_MAX / w) });
   }
   const k = clamp((t - c.s + 0.04) / 0.12);
   const sc = 1.12 - 0.12 * easeIO(k);
@@ -215,6 +218,7 @@ dlButton.addEventListener('click', async () => {
 window.renderAt = s => renderFilm(s, true);
 window.filmDuration = FILM_DURATION;
 window.sfxMarks = () => marks.slice().sort((a, b) => a[1] - b[1]);
+window.captionChunks = chunks.map(c => c.words.join(' '));
 window.filmReady = true;
 resize();
 renderFilm(Number(qs.get('t')) || 0, true);

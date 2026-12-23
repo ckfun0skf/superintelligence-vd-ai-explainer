@@ -17,6 +17,12 @@ It shares the world, helpers, captions, sound design and exporter of the [Snake 
 
 All token IDs, scores and percentages on screen are illustrative.
 
+## Phone safe area
+
+Tall phones crop about 3% off each side, and the Shorts buttons cover the right edge below the middle. Captions therefore stay within
+750 px around the centre, and the camera is 6% wider than the scene layout. Nothing in the picture is clickable in Shorts: set Deep Dive 03
+as the "related video" in YouTube Studio; the end-card arrow points to where that link appears.
+
 ## Rebuild
 
 ```bash

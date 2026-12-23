@@ -62,7 +62,7 @@ Times are estimates; the final timing follows the audio.
 | | 1:49 | Congratulations. You've just built an AI assistant. | **Level 6, the payoff.** Chat bubbles float round the tower; the biggest confetti. |
 | 8 | 1:52 | And underneath it all, it's still just predicting what comes next. | Quick dive down through every storey. One lamp lights up. |
 | | 1:56 | So… does it really think like a human? | The tower and the glass head face each other, both glowing. Hold on the question. |
-| | 1:59 | Tell me what you think. And if you want to look inside, watch the full video. | End card: the Deep Dive 03 thumbnail on an easel with a play button and a red arrow; holds about 4 s. |
+| | 1:59 | Tell me what you think. And if you want to look inside, watch the full video. | End card: the Deep Dive 03 thumbnail on an easel. A red arrow points to the bottom left, where Shorts shows the clickable related-video link; holds about 4 s. |
 
 ## Accuracy notes (changes from the first outline)
 
