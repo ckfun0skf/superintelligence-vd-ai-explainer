@@ -19,9 +19,9 @@ SPOKEN = {'5.0': 'five point oh', '3.9': 'three point nine', '3.1': 'three point
           'gpt-oss': 'gpt oss2', 'café': 'caf', "da'an": 'daan', 'top-k': 'top k', 'top-p': 'top p'}
 
 
-def script_words():
+def script_words(secs=None):
     out = []
-    for si, (_, _, paras) in enumerate(sections()):
+    for si, (_, _, paras) in enumerate(secs or sections()):
         for pi, p in enumerate(paras):
             ws = [w for w in p['text'].replace('—', ' — ').split() if re.search(r'[A-Za-z0-9]', w)]
             for k, w in enumerate(ws):
@@ -48,15 +48,15 @@ def tokens(words, spoken=SPOKEN):
     return toks
 
 
-def align(path, spoken=SPOKEN):
-    words = script_words()
+def align(path, spoken=SPOKEN, secs=None, extra=None):
+    words = script_words(secs)
     toks = tokens(words, spoken)
     with tempfile.TemporaryDirectory() as td:
         wav = os.path.join(td, 'a.wav')
         subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-ac', '1', '-ar', '16000', wav], check=True)
         d = Decoder(hmm=os.path.join(MD, 'en-us'), dict=os.path.join(MD, 'cmudict-en-us.dict'), loglevel='FATAL',
                     beam=1e-80, wbeam=1e-60, pbeam=1e-80)
-        for w, p in EXTRA.items():
+        for w, p in {**EXTRA, **(extra or {})}.items():
             d.add_word(w, p, False)
         d.set_align_text(' '.join(t for t, _ in toks))
         wf = wave.open(wav, 'rb')
@@ -68,6 +68,10 @@ def align(path, spoken=SPOKEN):
     for t, ri in toks:
         while j < len(segs) and segs[j][0] != t:
             j += 1
+        if j >= len(segs) and ri == len(words) - 1 and times[ri - 1][1]:
+            # the decoder sometimes drops the very last word: place it straight after the previous one
+            times[ri] = [times[ri - 1][1], times[ri - 1][1] + 0.45]
+            break
         if j >= len(segs):
             raise SystemExit(f'alignment lost at {t!r} (word {ri}: {words[ri]["w"]})')
         if times[ri][0] is None:
