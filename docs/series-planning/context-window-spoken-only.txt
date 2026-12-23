@@ -1,0 +1,161 @@
+=== SECTION 1 ===
+
+You're planning a birthday dinner, and an AI chatbot is helping. The first thing you tell it is this: "It's for my friend Mia. She's allergic to peanuts."
+
+You chat about the guests, the music, the flowers. Ten messages later, you ask: "So what should we have for dessert?" And it says: "Mango pudding. No peanuts, so it should be fine for Mia."
+
+Nice. It remembered.
+
+The next day, you open a new chat, and ask again. "What should we have for dessert at Mia's birthday dinner?" This time, it says: "How about peanut ice cream rolls?"
+
+Same AI. Same Mia. So what happened to the peanut allergy? To solve this, we need to go behind the screen.
+
+
+=== SECTION 2 ===
+
+Picture an expert, sitting at a desk. This expert is brilliant. They've read more than any person ever could. They can cook, translate, write poems, and explain the moon.
+
+But this expert has one strange problem. After every single answer, they forget the whole conversation. Everything they once studied is still there. But you? Your question? Gone.
+
+So how can they help you? There's one rule. When it comes to you, whatever is on the desk, they can read and use. Whatever isn't on the desk doesn't exist for them.
+
+That's surprisingly close to how an AI chatbot works. The expert is the AI model. And the desk has a name. It's called the context window. It means all the text the model can see right now.
+
+There's no little person inside, of course. It's just a picture. But keep that desk in mind, because it's going to explain almost everything.
+
+
+=== SECTION 3 ===
+
+So let's look at what's on it. You'd expect your message to be there. But it isn't alone.
+
+At the top is a page you usually don't see. It comes from the company that made the app. It says things like: be helpful, be polite, and here is today's date.
+
+Next comes your conversation so far. Everything you said, and everything it answered. Then any files you added, or pages it found on the web. And at the bottom, your newest question.
+
+And while the model writes its answer, that goes on the desk too, word by word.
+
+That's it. For you, for Mia, and for this party, that desk is the model's whole world.
+
+
+=== SECTION 4 ===
+
+But wait. If the expert forgets everything after each answer, how did the AI know about Mia, ten messages later?
+
+Here's the trick. Every time you press send, a helper puts the whole conversation back on the desk. The helper is the app, and the computers behind it. And the expert reads it all again, from the very first line.
+
+You send your second message, and the model reads the first one again. You send your third, and it reads the first two again. By your fiftieth message, the model has been given that first line about Mia fifty times.
+
+To you, it feels like one long, flowing conversation. To the model, every message is the first time you've met.
+
+There are clever ways to make all that rereading faster. But the idea stays the same. It isn't remembering. It's rereading.
+
+And none of this changes the expert. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers.
+
+
+=== SECTION 5 ===
+
+Now, every desk has edges. So how much fits?
+
+The space is counted in tokens. A token is just a small piece of text. Often it's a whole word. Sometimes it's only part of one.
+
+In twenty twenty, one of the most famous models had room for just a few pages.
+
+Five years later, there were models small enough for a good home computer, with room for a whole novel.
+
+And some models now have room for about eight novels, all open at the same time.
+
+That sounds like more than anyone could need. But everything has to share it: the hidden page, your files, the whole conversation, and the answer. Add a few long reports, and even a giant desk can fill up.
+
+
+=== SECTION 6 ===
+
+So what happens when there's no more room? That's up to the helper, not the expert. And there are three common choices.
+
+Choice one: stop. The app tells you this chat is too long, and you have to start another.
+
+Choice two: take away the oldest pages, to make room for the new ones. And what was on our oldest page?
+
+Mia's allergy. And here's the sneaky part. You can still scroll up and see it on your screen. But it's no longer on the desk. You can see it. The model can't.
+
+Choice three: summarize. The helper squeezes the old pages into one short note, and puts that on the desk instead. Claude's app, for example, can do this in very long chats.
+
+It's a smart way to save space. But a short note can't hold everything. A good one says: "Planning Mia's dinner. No peanuts!" A careless one says: "Talked about food, music, and flowers."
+
+So if an AI suddenly forgets something in a very long chat, it isn't being rude, and it may not be broken. Just ask yourself: is it still on the desk?
+
+
+=== SECTION 7 ===
+
+So why not give every AI an enormous desk, and put everything on it? There are two problems.
+
+The first is work. Think of Mia's party. Every guest who arrives shakes hands with everyone who's already there. With five guests, that's quick. With fifty, it takes all evening.
+
+When a model reads, something similar happens. Each new word is compared with the words before it. So twice as much text can mean about four times as many handshakes. Engineers have found shortcuts. But more text still usually means more time, and more money.
+
+The second problem is stranger. Let's try something. I'll read you a list for the party. Just listen. Candles. Balloons. Lemons. Napkins. Flowers. Ribbon. Matches. Ice. Cake.
+
+What was the first thing? Candles. The last thing? Cake. And what came right after napkins?
+
+It was flowers. That one's harder, isn't it? AI models can have a similar weakness, though for different reasons. In a well-known study from twenty twenty-three, they often did best when the answer was near the beginning or the end of a long text. In the middle, they missed it more.
+
+Newer models are better at this. But even in a later test of eighteen models, longer texts made the results less reliable. So a bigger desk isn't the same as a better memory. Sometimes, it's just a bigger mess.
+
+
+=== SECTION 8 ===
+
+And now, we can solve our mystery. Why did the new chat suggest peanuts?
+
+Because a new chat is a clean desk. The hidden page is there. Your new question is there. But yesterday's conversation is not.
+
+So the model didn't forget the allergy. On this desk, nobody ever mentioned it.
+
+And a clean desk isn't always bad. If you've finished with the party, and now you need help with a letter to your landlord, you don't want balloons and playlists in the way. New topic? A new chat is often better.
+
+But some things, you'd like it to know every time.
+
+
+=== SECTION 9 ===
+
+That's why many apps now have a feature called memory. Chat G-P-T has one. So does Claude. With memory on, a brand-new chat can already know something about you.
+
+Has the expert finally learned to remember? Not really. The helper got a notebook.
+
+While you chat, the helper writes down things that seem useful. "Mia is allergic to peanuts." The notebook stays on a shelf, next to the desk. Not on it.
+
+The next time you start a chat, the helper looks in the notebook, finds the notes that seem to fit, and puts them on the desk. The expert reads them, and answers as if they'd known you for years.
+
+Peanut ice cream? No. Mango pudding. The expert didn't change. The desk did.
+
+Some apps can also search your old chats for a useful piece, and bring it back in the same way.
+
+But a notebook isn't perfect. A note can be missing, or out of date. And some apps won't save health details, like an allergy, unless you allow it. So have a look at what's written there. In both of those apps, you can read your notes, change them, or turn memory off.
+
+
+=== SECTION 10 ===
+
+There's one more trick, and it's a big one. Say the caterer sends you a catalog. Three hundred pages, with every dish and every ingredient. Which desserts are safe for Mia?
+
+You could drop the whole thing on the desk. But we know the problems now. It's a lot of work, and the one line that matters can get lost.
+
+So the helper does what a good librarian would do. It cuts the catalog into short pieces, and arranges them by meaning. Cakes near cakes. Drinks near drinks. And everything about nuts, close together.
+
+Then you ask about peanuts. The helper goes straight to the right corner. It can even find a page that says "groundnuts", because that means the same thing. It brings back just those few pages, and lays them next to your question.
+
+It has a very long name: retrieval-augmented generation. Or rag, for short. But you already understand it. Find the right page, put it on the desk, and then answer.
+
+It's a great help, but it isn't magic. If the helper brings the wrong page, the expert never sees the right one. And even with the right page, they can still make a mistake. So for a real allergy, always ask the kitchen.
+
+
+=== SECTION 11 ===
+
+So, let's look at that desk one last time.
+
+A chat seems to remember, because everything is put back on the desk each time. When the desk is full, something has to go. A new chat is a clean desk. And a memory feature, or a search, puts the right page back.
+
+And that gives you some simple habits. If something really matters, say it again, right next to your question. If you change the subject, start a new chat. And if a long chat gets confused, ask for a short summary, check that nothing important is missing, and take it with you to a new one.
+
+So the next time an AI forgets something, don't ask, "Why can't it remember?" Ask, "Is it on the desk?"
+
+If this helped, please like the video and subscribe.
+
+But here's something odd. Sometimes, the right page is on the desk. It's right there, under the lamp. And the AI still gives you an answer that sounds completely sure of itself, and is completely wrong. Why would it make something up? That's our next episode.
