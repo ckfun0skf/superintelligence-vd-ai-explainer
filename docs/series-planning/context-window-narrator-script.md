@@ -1,6 +1,6 @@
 # Why AI Forgets: The Context Window and Memory
 
-**Version:** v5 (v4 plus the user's idea of the model as a stateless formula, y = w × x, with the app feeding each answer back in, in sections 7 and 11; self-reviewed as a non-technical viewer and as a technical reviewer; not yet reviewed by Manus).
+**Version:** v6 (v5 with a corrected opening: the allergy is lost because of the new chat, not because a day has passed; section 11 now says so. v5 was v4 plus the user's idea of the model as a stateless formula, y = w × x, with the app feeding each answer back in, in sections 7 and 11; self-reviewed as a non-technical viewer and as a technical reviewer; not yet reviewed by Manus).
 **Episode:** Deep Dive 05. Plan: [05-context-window-and-memory-plan.md](./05-context-window-and-memory-plan.md).
 **Narration language:** English (US). **Voice:** Charon, as in Deep Dives 02 to 04: calm, warm, clear, unhurried.
 **Audience:** viewers with no technical or mathematical background. Standalone: no earlier episode is required.
@@ -27,7 +27,7 @@ You chat about the guests, the music, the flowers. Ten messages later, you ask: 
 
 Nice. It remembered. [Visual: the mango pudding lands on a party plate with a happy wobble; the plate glows green.]
 
-The next day, you open a new chat, and ask again. "What should we have for dessert at Mia's birthday dinner?" This time, it says: "How about peanut ice cream rolls?" [Visual — HOLD ~3 s: the old chat slides away and an empty one slides in; the amber thread searches upward, finds nothing and goes out; a peanut ice cream roll drops onto the plate and the plate turns red.]
+Now you open a brand-new chat, and ask again. "What should we have for dessert at Mia's birthday dinner?" This time, it says: "How about peanut ice cream rolls?" [Visual — HOLD ~3 s: the old chat slides away and an empty one slides in; the amber thread searches upward, finds nothing and goes out; a peanut ice cream roll drops onto the plate and the plate turns red.]
 
 Same AI. Same Mia. So what happened to the peanut allergy? To solve this, we need to go behind the screen. [Visual: the camera pushes through the glass of the chat window and out the other side, into a dark, quiet room with one lamp.]
 
@@ -161,9 +161,11 @@ Newer models are better at this. But even in a later test of eighteen models, lo
 
 And now, we can solve our mystery. Why did the new chat suggest peanuts? [Visual: the red plate with the peanut roll spins back in and freezes in mid-air.]
 
-Because a new chat is a clean desk. The hidden page is there. Your new question is there. But yesterday's conversation is not. [Visual — HOLD ~3 s: a gust of wind sweeps every sheet away; the helper lays down one page, then one small question; they look tiny on all that empty wood.]
+Because a new chat is a clean desk. The hidden page is there. Your new question is there. But the old conversation is not. [Visual — HOLD ~3 s: a gust of wind sweeps every sheet away; the helper lays down one page, then one small question; they look tiny on all that empty wood.]
 
 So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Same W. Different X. Attention had nothing to find, so the odds of "peanut" went up. [Visual: the lamp's beam crosses the desk in a blink, because there is so little to read, and stops on the word "dessert"; the small machine from section 7 flashes past with its W unchanged and a tiny X; the "peanut" bar from section 5 rises again; the figure offers the peanut roll in good faith.]
+
+Notice that this has nothing to do with time. Go back to the old chat tomorrow, or even next month, and ask there. The app has saved that conversation, so it puts it all back on the desk. And as long as it still fits, Mia's allergy is there too. It's not about when you ask. It's about which chat you ask in. [Visual — HOLD ~3 s: two chats side by side, the old one and the new one; calendar pages whirl past behind both; the question drops into the old chat and the sheets fly back onto its desk, amber note glowing; the same question drops into the new chat and its desk stays bare.]
 
 And a clean desk isn't always bad. If you've finished with the party, and now you need help with a letter to your landlord, you don't want balloons and playlists in the way. New topic? A new chat is often better. [Visual: a serious letter lies tangled in streamers and a balloon; the wind sweeps again, and the letter lies alone, crisp and clear, under the lamp.]
 
