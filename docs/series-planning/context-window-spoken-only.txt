@@ -6,7 +6,7 @@ You chat about the guests, the music, the flowers. Ten messages later, you ask: 
 
 Nice. It remembered.
 
-The next day, you open a new chat, and ask again. "What should we have for dessert at Mia's birthday dinner?" This time, it says: "How about peanut ice cream rolls?"
+Now you open a brand-new chat, and ask again. "What should we have for dessert at Mia's birthday dinner?" This time, it says: "How about peanut ice cream rolls?"
 
 Same AI. Same Mia. So what happened to the peanut allergy? To solve this, we need to go behind the screen.
 
@@ -150,9 +150,11 @@ Newer models are better at this. But even in a later test of eighteen models, lo
 
 And now, we can solve our mystery. Why did the new chat suggest peanuts?
 
-Because a new chat is a clean desk. The hidden page is there. Your new question is there. But yesterday's conversation is not.
+Because a new chat is a clean desk. The hidden page is there. Your new question is there. But the old conversation is not.
 
 So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Same W. Different X. Attention had nothing to find, so the odds of "peanut" went up.
+
+Notice that this has nothing to do with time. Go back to the old chat tomorrow, or even next month, and ask there. The app has saved that conversation, so it puts it all back on the desk. And as long as it still fits, Mia's allergy is there too. It's not about when you ask. It's about which chat you ask in.
 
 And a clean desk isn't always bad. If you've finished with the party, and now you need help with a letter to your landlord, you don't want balloons and playlists in the way. New topic? A new chat is often better.
 
