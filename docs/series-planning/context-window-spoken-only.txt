@@ -6,7 +6,7 @@ You chat about the guests, the music, the flowers. Ten messages later, you ask: 
 
 Nice. It remembered.
 
-Now you open a brand-new chat, and ask again. "What should we have for dessert at Mia's birthday dinner?" This time, it says: "How about peanut ice cream rolls?"
+Now you open a brand-new chat, with the app's memory feature switched off, and ask again. "What should we have for dessert at Mia's birthday dinner?" This time, it says: "How about peanut ice cream rolls?"
 
 Same AI. Same Mia. So what happened to the peanut allergy? To solve this, we need to go behind the screen.
 
@@ -41,7 +41,7 @@ The desk is ready. So how does the model write its answer? Not all at once. It w
 
 Those pieces are called tokens. Often, a token is a whole word. Sometimes, it's only part of one. Everything on the desk is cut into tokens. And each token is turned into numbers, because numbers are what a computer works with.
 
-Then all those numbers flow through the model's huge network, layer after layer. One well-known open model has twenty-four of these layers, and bigger ones have more. And at the far end, out comes just one thing: the next token.
+Then all those numbers flow through the model's huge network, layer after layer. One well-known open model has twenty-four of these layers, and bigger ones have more. And at the far end, every possible next token gets a score. Then the software picks one of them. That's the next token.
 
 That token goes on the desk too. Then the model runs again, to find the next one. And again. And again. A long answer can take thousands of these runs.
 
@@ -58,7 +58,7 @@ Let's zoom in on a single one of those runs. The question at the bottom of the d
 
 Remember, every token has been turned into numbers. Not one number, but a long list. In one well-known open model, it's two thousand eight hundred and eighty numbers for every single token. That list is called an embedding. It works like a position on a map of meaning, where words used in similar ways end up near each other.
 
-Now the newest token looks back over the whole desk, and gives every earlier token a score. How useful are you to me, right now? Then the scores are turned into percentages. In our made-up example, "peanuts" gets forty percent, "allergic" gets thirty, and "dessert" gets twenty. Everything else shares the last ten.
+Now the newest token looks back over the whole desk, and gives every earlier token a score. How useful are you to me, right now? Then the scores are turned into percentages. In our made-up example, "peanuts" gets forty percent, "allergic" gets thirty, and "dessert" gets twenty. Everything else shares the last ten. In a real model, many of these patterns run side by side, and they're rarely this neat.
 
 And then it takes in information from each of them, in just those amounts. This step is called attention. It happens again and again, in every layer. And it's the heart of the Transformer, the design behind most of today's chatbots.
 
@@ -86,11 +86,11 @@ Here's that whole idea as one tiny formula. Y equals W times X. X is what goes i
 
 Say W is three. Put in two, and you get six. Put in five, and you get fifteen. Then put in two again, and it's six again. It doesn't know that you were here before. Engineers have a word for that: stateless. It keeps nothing from one use to the next.
 
-A real model has billions of weights, and a far more complicated formula. And its Y is really the odds for the next token. But while you chat, it works the same way. W stays fixed. Only X changes.
+A real model has billions of weights, and a far more complicated formula. And its Y is really a set of scores, one for every possible next token. But while you chat, it works the same way. W stays fixed. Only X changes.
 
 So where does the memory come from? The app. It takes your message, adds the model's answer, adds your next message, and makes all of that the new X. The last answer becomes part of the next X. So the model has no memory. The app builds one around it.
 
-Does it have to work through every old page from zero? Not always. For every token it has read, the model has worked out two things: a label, so that other tokens can find it, and the content it passes on. Engineers call them the key and the value. Save those, and the old pages don't need to be worked out again. That's called a K-V cache. Still, those pages have to be on the desk, and they take up space.
+Does it have to work through every old page from zero? Not always. For every token it has read, each layer has worked out two lists of numbers. One helps other tokens find it. The other carries what it passes on. Engineers call them the key and the value. Keep those for a while, and the same work doesn't have to be done twice. That's called a K-V cache. It saves work. It doesn't change what the model has learned. Still, those pages have to be on the desk, and they take up space.
 
 And W really does stay fixed. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers.
 
@@ -120,7 +120,7 @@ Choice two: take away the oldest pages, to make room for the new ones. And what 
 
 Mia's allergy. And here's the sneaky part. You can still scroll up and see it on your screen. But it's no longer on the desk. You can see it. The model can't.
 
-Choice three: summarize. The helper squeezes the old pages into one short note, and puts that on the desk instead. Claude's app, for example, can do this in very long chats.
+Choice three: summarize. The helper squeezes the old pages into one short note, and puts that on the desk instead. Claude's app, for example, can do this in very long chats, when certain settings are on.
 
 It's a smart way to save space. But a short note can't hold everything. A good one says: "Planning Mia's dinner. No peanuts!" A careless one says: "Talked about food, music, and flowers."
 
@@ -150,7 +150,7 @@ Newer models are better at this. But even in a later test of eighteen models, lo
 
 And now, we can solve our mystery. Why did the new chat suggest peanuts?
 
-Because a new chat is a clean desk. The hidden page is there. Your new question is there. But the old conversation is not.
+Because a new chat starts with a clean desk. The hidden page is there. Your new question is there. But the old conversation is not. And with memory switched off, the helper didn't add anything from it.
 
 So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Same W. Different X. Attention had nothing to find, so the odds of "peanut" went up.
 
@@ -175,7 +175,7 @@ Peanut ice cream? No. Mango pudding. The expert didn't change. The desk did.
 
 Some apps can also search your old chats for a useful piece, and bring it back in the same way.
 
-But a notebook isn't perfect. A note can be missing, or out of date. And some apps won't save health details, like an allergy, unless you allow it. So have a look at what's written there. In both of those apps, you can read your notes, change them, or turn memory off.
+But a notebook isn't perfect. A note can be missing, or out of date. And some apps won't save health details, like an allergy, unless you allow it. So have a look at what's written there. In both of those apps, you can read your notes, change them, or turn memory off. What you get depends on your plan and your settings.
 
 
 === SECTION 13 ===
@@ -186,7 +186,7 @@ You could drop the whole thing on the desk. But we know the problems now. It's a
 
 So the helper does what a good librarian would do. It cuts the catalog into short pieces, and arranges them by meaning. Cakes near cakes. Drinks near drinks. And everything about nuts, close together.
 
-How can a computer sort by meaning? With embeddings again. Each piece becomes a list of numbers. Picture that list as an arrow. If two pieces mean similar things, their arrows point in nearly the same direction. So the computer checks the angle between them. If you remember the cosine from school, this is where it comes in. The same direction scores one. Nothing in common scores close to zero.
+How can a computer sort by meaning? With embeddings again. Each piece becomes a list of numbers. Picture that list as an arrow. If two pieces mean similar things, their arrows point in nearly the same direction. So the computer checks the angle between them. If you remember the cosine from school, this is where it comes in. The same direction scores one. The further apart they point, the lower the score.
 
 Now you ask about peanuts, and your question becomes an arrow too. A page that says "groundnuts" might score nine tenths, even though it's a different word. A page about lemonade might score one tenth. The helper brings back the best few, and lays them next to your question.
 
@@ -199,7 +199,7 @@ It's a great help, but it isn't magic. If the helper brings the wrong page, the 
 
 So, let's look at that desk one last time.
 
-A chat seems to remember, because everything is put back on the desk each time, and attention finds the words that matter. When the desk is full, something has to go. A new chat is a clean desk. And a memory feature, or a search, puts the right page back.
+A chat seems to remember, because everything is put back on the desk each time, and attention finds the words that matter. When the desk is full, something has to go. A new chat starts with a clean desk. And a memory feature, or a search, puts the right page back.
 
 And that gives you some simple habits. If something really matters, say it again, right next to your question. If you change the subject, start a new chat. And if a long chat gets confused, ask for a short summary, check that nothing important is missing, and take it with you to a new one.
 

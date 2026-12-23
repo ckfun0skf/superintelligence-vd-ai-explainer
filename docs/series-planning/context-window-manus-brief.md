@@ -10,7 +10,7 @@ Please turn the attached script into one narration recording for an educational 
 
 **Tone:** calm, warm, clear and unhurried, like a patient teacher talking to one curious friend. The script is a small mystery story, so let there be a little curiosity and a light smile in the voice, but never like an advert or a trailer.
 
-**Pace:** about 140 to 145 words per minute overall, pauses included. The script has about 2,850 words in short sentences, so the finished file should run about 20 to 21 minutes. Our last recording came back too fast (about 162 words per minute) with almost no pauses. If your result is under 18 minutes, please slow the delivery and lengthen the pauses, then render again. Do not time-stretch the finished audio.
+**Pace:** about 140 to 145 words per minute overall, pauses included. The script has about 2,950 words in short sentences, so the finished file should run about 20 to 22 minutes. Our last recording came back too fast (about 162 words per minute) with almost no pauses. If your result is under 19 minutes, please slow the delivery and lengthen the pauses, then render again. Do not time-stretch the finished audio.
 
 **Pauses (real silence):**
 - after every sentence: about 0.8 seconds
