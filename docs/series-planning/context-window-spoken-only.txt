@@ -41,7 +41,7 @@ The desk is ready. So how does the model write its answer? Not all at once. It w
 
 Those pieces are called tokens. Often, a token is a whole word. Sometimes, it's only part of one. Everything on the desk is cut into tokens. And each token is turned into numbers, because numbers are what a computer works with.
 
-Then all those numbers flow through the model's huge network, layer after layer. And at the far end, out comes just one thing: the next token.
+Then all those numbers flow through the model's huge network, layer after layer. One well-known open model has twenty-four of these layers, and bigger ones have more. And at the far end, out comes just one thing: the next token.
 
 That token goes on the desk too. Then the model runs again, to find the next one. And again. And again. A long answer can take thousands of these runs.
 
@@ -49,10 +49,25 @@ Now, some apps show you that the AI is "thinking". What's going on there? Pictur
 
 It's the same process: one token, then the next. But now those notes are on the desk, so the answer can build on them.
 
-Some apps even let you choose how hard it should think: low, medium, high, or even more. That usually isn't a smarter expert. It's the same expert, with more scratch paper. It can really help with a hard problem. But it takes longer, and for an easy question, you may not notice any difference.
+Some apps even let you choose how hard it should think: low, medium, high, or even more. That usually isn't a smarter expert. It's the same expert, with more scratch paper. In one example published by Anthropic, the same question took about fifteen tokens of thinking on the lowest setting, and thousands on the highest. It can really help with a hard problem. But it takes longer, and for an easy question, you may not notice any difference.
 
 
 === SECTION 5 ===
+
+Let's zoom in on a single one of those runs. The question at the bottom of the desk is about dessert. The word that matters, "peanuts", is far above it. How does one reach the other?
+
+Remember, every token has been turned into numbers. Not one number, but a long list. In one well-known open model, it's two thousand eight hundred and eighty numbers for every single token. That list is called an embedding. It works like a position on a map of meaning, where words used in similar ways end up near each other.
+
+Now the newest token looks back over the whole desk, and gives every earlier token a score. How useful are you to me, right now? Then the scores are turned into percentages. In our made-up example, "peanuts" gets forty percent, "allergic" gets thirty, and "dessert" gets twenty. Everything else shares the last ten.
+
+And then it takes in information from each of them, in just those amounts. This step is called attention. It happens again and again, in every layer. And it's the heart of the Transformer, the design behind most of today's chatbots.
+
+So what does that do to the answer? Say the reply has started with "How about some". With the allergy on the desk, "mango" might get a sixty percent chance of coming next, and "peanut" less than one. Now take away that one line about Mia, and change nothing else. And "peanut" might jump to twenty-five. Same model. Same question. One line on the desk changed the odds.
+
+That's why the desk matters so much. Attention can reach across thousands of words. But it can't reach a word that isn't there.
+
+
+=== SECTION 6 ===
 
 But wait. If the expert forgets everything after each answer, how did the AI know about Mia, ten messages later?
 
@@ -60,29 +75,31 @@ Here's the trick. Every time you press send, a helper puts the whole conversatio
 
 You send your second message, and the model reads the first one again. You send your third, and it reads the first two again. By your fiftieth message, the model has been given that first line about Mia fifty times.
 
+And it adds up. Say each message and its answer take two hundred tokens. After fifty rounds, your chat is only ten thousand tokens long. But everything that was put on the desk along the way comes to almost two hundred and fifty thousand.
+
 To you, it feels like one long, flowing conversation. To the model, every message is the first time you've met.
 
-Does it have to work through every old page from zero? Not always. Computers can save some of the work from last time, and use it again. But those pages still have to be on the desk, and they still take up space. So it isn't remembering. It's rereading.
+Does it have to work through every old page from zero? Not always. For every token it has read, the model has worked out two things: a label, so that other tokens can find it, and the content it passes on. Engineers call them the key and the value. Save those, and the old pages don't need to be worked out again. That's called a K-V cache. Still, those pages have to be on the desk, and they take up space. So it isn't remembering. It's rereading.
 
 And none of this changes the expert. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers.
 
 
-=== SECTION 6 ===
+=== SECTION 7 ===
 
 Now, every desk has edges. So how much fits?
 
-The space is counted in those same small pieces: tokens.
+The space is counted in those same small pieces: tokens. In English, a hundred tokens is about seventy-five words.
 
-In twenty twenty, one of the most famous models had room for just a few pages.
+In twenty twenty, one of the most famous models had room for about two thousand tokens. That's just a few pages.
 
-Five years later, there were models small enough for a good home computer, with room for a whole novel.
+Five years later, there were models small enough for a good home computer, with room for about a hundred and thirty thousand. That's a whole novel.
 
-And some models now have room for about eight novels, all open at the same time.
+And some models now have room for about a million. That's around eight novels, all open at the same time.
 
 That sounds like more than anyone could need. But everything has to share it: the hidden page, your files, the whole conversation, the scratch paper, and the answer. Add a few long reports, and even a giant desk can fill up.
 
 
-=== SECTION 7 ===
+=== SECTION 8 ===
 
 So what happens when there's no more room? That's up to the helper, not the expert. And there are three common choices.
 
@@ -99,37 +116,39 @@ It's a smart way to save space. But a short note can't hold everything. A good o
 So if an AI suddenly forgets something in a very long chat, it isn't being rude, and it may not be broken. Just ask yourself: is it still on the desk?
 
 
-=== SECTION 8 ===
+=== SECTION 9 ===
 
 So why not give every AI an enormous desk, and put everything on it? There are two problems.
 
-The first is work. Think of Mia's party. Every guest who arrives shakes hands with everyone who's already there. With five guests, that's quick. With fifty, it takes all evening.
+The first is work. Think of Mia's party. Every guest who arrives shakes hands with everyone who's already there. Five guests make ten handshakes. Ten guests make forty-five. And twenty guests make a hundred and ninety.
 
-When a model reads, something similar happens. Each new word is compared with the words before it. So twice as much text can mean about four times as many handshakes. Engineers have found shortcuts. But more text still usually means more time, and more money.
+That's what attention does. Each token is compared with the tokens before it. So a thousand tokens make almost half a million pairs. In math, we say it grows with the square: twice the text, about four times the pairs. Ten times the text, about a hundred times the pairs.
+
+Engineers have found shortcuts. But more text still usually means more time, and more money.
 
 The second problem is stranger. Let's try something. I'll read you a list for the party. Just listen. Candles. Balloons. Lemons. Napkins. Flowers. Ribbon. Matches. Ice. Cake.
 
 What was the first thing? Candles. The last thing? Cake. And what came right after napkins?
 
-It was flowers. That one's harder, isn't it? AI models can have a similar weakness, though for different reasons. In a well-known study from twenty twenty-three, they often did best when the answer was near the beginning or the end of a long text. In the middle, they missed it more.
+It was flowers. That one's harder, isn't it? AI models can have a similar weakness, though for different reasons. In a well-known study from twenty twenty-three, they often did best when the answer was near the beginning or the end of a long text. In the middle, they missed it more. In some tests, one model did worse with the right page buried in the middle than with no pages at all.
 
 Newer models are better at this. But even in a later test of eighteen models, longer texts made the results less reliable. So a bigger desk isn't the same as a better memory. Sometimes, it's just a bigger mess.
 
 
-=== SECTION 9 ===
+=== SECTION 10 ===
 
 And now, we can solve our mystery. Why did the new chat suggest peanuts?
 
 Because a new chat is a clean desk. The hidden page is there. Your new question is there. But yesterday's conversation is not.
 
-So the model didn't forget the allergy. On this desk, nobody ever mentioned it.
+So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Attention had nothing to find, so the odds of "peanut" went up.
 
 And a clean desk isn't always bad. If you've finished with the party, and now you need help with a letter to your landlord, you don't want balloons and playlists in the way. New topic? A new chat is often better.
 
 But some things, you'd like it to know every time.
 
 
-=== SECTION 10 ===
+=== SECTION 11 ===
 
 That's why many apps now have a feature called memory. Chat G-P-T has one. So does Claude. With memory on, a brand-new chat can already know something about you.
 
@@ -146,7 +165,7 @@ Some apps can also search your old chats for a useful piece, and bring it back i
 But a notebook isn't perfect. A note can be missing, or out of date. And some apps won't save health details, like an allergy, unless you allow it. So have a look at what's written there. In both of those apps, you can read your notes, change them, or turn memory off.
 
 
-=== SECTION 11 ===
+=== SECTION 12 ===
 
 There's one more trick, and it's a big one. Say the caterer sends you a catalog. Three hundred pages, with every dish and every ingredient. Which desserts are safe for Mia?
 
@@ -154,18 +173,20 @@ You could drop the whole thing on the desk. But we know the problems now. It's a
 
 So the helper does what a good librarian would do. It cuts the catalog into short pieces, and arranges them by meaning. Cakes near cakes. Drinks near drinks. And everything about nuts, close together.
 
-Then you ask about peanuts. The helper goes straight to the right corner. It can even find a page that says "groundnuts", because that means the same thing. It brings back just those few pages, and lays them next to your question.
+How can a computer sort by meaning? With embeddings again. Each piece becomes a list of numbers. Picture that list as an arrow. If two pieces mean similar things, their arrows point in nearly the same direction. So the computer checks the angle between them. If you remember the cosine from school, this is where it comes in. The same direction scores one. Nothing in common scores close to zero.
+
+Now you ask about peanuts, and your question becomes an arrow too. A page that says "groundnuts" might score nine tenths, even though it's a different word. A page about lemonade might score one tenth. The helper brings back the best few, and lays them next to your question.
 
 It has a very long name: retrieval-augmented generation. Or rag, for short. But you already understand it. Find the right page, put it on the desk, and then answer.
 
 It's a great help, but it isn't magic. If the helper brings the wrong page, the expert never sees the right one. And even with the right page, they can still make a mistake. So for a real allergy, always ask the kitchen.
 
 
-=== SECTION 12 ===
+=== SECTION 13 ===
 
 So, let's look at that desk one last time.
 
-A chat seems to remember, because everything is put back on the desk each time. When the desk is full, something has to go. A new chat is a clean desk. And a memory feature, or a search, puts the right page back.
+A chat seems to remember, because everything is put back on the desk each time, and attention finds the words that matter. When the desk is full, something has to go. A new chat is a clean desk. And a memory feature, or a search, puts the right page back.
 
 And that gives you some simple habits. If something really matters, say it again, right next to your question. If you change the subject, start a new chat. And if a long chat gets confused, ask for a short summary, check that nothing important is missing, and take it with you to a new one.
 

@@ -1,6 +1,6 @@
 # Why AI Forgets: The Context Window and Memory
 
-**Version:** v3 (v2 plus a new section 4 on how an answer is written, "thinking" and effort levels, and a clearer line on saved work in section 5, from the user's questions; self-reviewed as a non-technical viewer and as a technical reviewer; not yet reviewed by Manus).
+**Version:** v4 (v3 plus more technical depth, at the user's request: attention and odds, embeddings, the KV cache, growth with the square, and cosine similarity; self-reviewed as a non-technical viewer and as a technical reviewer; not yet reviewed by Manus).
 **Episode:** Deep Dive 05. Plan: [05-context-window-and-memory-plan.md](./05-context-window-and-memory-plan.md).
 **Narration language:** English (US). **Voice:** Charon, as in Deep Dives 02 to 04: calm, warm, clear, unhurried.
 **Audience:** viewers with no technical or mathematical background. Standalone: no earlier episode is required.
@@ -12,10 +12,10 @@
 **One picture for everything:** a brilliant expert who forgets everything after each answer, and can only use what is on the desk. Expert = the model. Scratch paper = reasoning ("thinking"). Desk = the context window. Helper = the app and the systems around the model. Notebook = memory features. Library = document search.
 **Refrain:** "Is it on the desk?"
 **The thread:** one amber note, "Mia · no peanuts", is followed through the whole film.
-**Plain-language rule:** only two technical terms are taught (token, context window); retrieval-augmented generation is named once, after the idea is already clear. No formulas.
+**Depth rule:** each main idea has one "closer look" with the real mechanism or a real number. The picture comes first, then the mechanism, then its proper name. A viewer who misses a closer look can still follow the story. One short formula appears on screen (section 9) and is spoken as a sentence.
 
-**Length:** see the plan; about 15 minutes including pauses and holds.
-**Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs a real silence after the sentence so the animation can finish (the audio build turns it into 1.6–2.6 s). Numbers are written as words so that the voice and the alignment tool read the same text. The chats and answers are invented examples.
+**Length:** see the plan; about 19 minutes including pauses and holds.
+**Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs a real silence after the sentence so the animation can finish (the audio build turns it into 1.6–2.6 s). Numbers are written as words so that the voice and the alignment tool read the same text. The chats, answers, attention percentages, odds and similarity scores are invented examples; other numbers have sources.
 
 ---
 
@@ -59,7 +59,7 @@ The desk is ready. So how does the model write its answer? Not all at once. It w
 
 Those pieces are called tokens. Often, a token is a whole word. Sometimes, it's only part of one. Everything on the desk is cut into tokens. And each token is turned into numbers, because numbers are what a computer works with. [Visual: a line of light sweeps the desk and snips every sheet into small coloured tiles; "birthday" stays whole and "unforgettable" snaps into pieces; the tiles flip over one by one and shimmer with tiny digits.]
 
-Then all those numbers flow through the model's huge network, layer after layer. And at the far end, out comes just one thing: the next token. [Visual — HOLD ~4 s: the figure turns to glass and we see the machine inside; the river of tiles rushes up through layer upon layer of lights, the layers flash in turn, and a single bright tile drops out at the top.]
+Then all those numbers flow through the model's huge network, layer after layer. One well-known open model has twenty-four of these layers, and bigger ones have more. And at the far end, out comes just one thing: the next token. [Visual — HOLD ~4 s: the figure turns to glass and we see the machine inside; the river of tiles rushes up through layer upon layer of lights, the layers flash in turn, and a single bright tile drops out at the top.][19]
 
 That token goes on the desk too. Then the model runs again, to find the next one. And again. And again. A long answer can take thousands of these runs. [Visual — HOLD ~3 s: tile, flash, tile, flash; the rhythm speeds up until the layers flicker like a film projector and the answer pours down the sheet.][1]
 
@@ -67,9 +67,23 @@ Now, some apps show you that the AI is "thinking". What's going on there? Pictur
 
 It's the same process: one token, then the next. But now those notes are on the desk, so the answer can build on them. [Visual: threads of light run from the scribbles into the answer sheet, and the answer grows along them.][18]
 
-Some apps even let you choose how hard it should think: low, medium, high, or even more. That usually isn't a smarter expert. It's the same expert, with more scratch paper. It can really help with a hard problem. But it takes longer, and for an easy question, you may not notice any difference. [Visual — HOLD ~3 s: a dial clicks upward one step at a time; the figure and its bookshelves stay the same, while the pile of scratch paper beside it jumps from one sheet to a small tower.][17][18]
+Some apps even let you choose how hard it should think: low, medium, high, or even more. That usually isn't a smarter expert. It's the same expert, with more scratch paper. In one example published by Anthropic, the same question took about fifteen tokens of thinking on the lowest setting, and thousands on the highest. It can really help with a hard problem. But it takes longer, and for an easy question, you may not notice any difference. [Visual — HOLD ~3 s: a dial clicks upward one step at a time; the figure and its bookshelves stay the same, while the pile of scratch paper beside it jumps from one sheet to a small tower.][17][18][20]
 
-## 5. The trick behind the memory
+## 5. How one word finds another
+
+Let's zoom in on a single one of those runs. The question at the bottom of the desk is about dessert. The word that matters, "peanuts", is far above it. How does one reach the other? [Visual: the camera dives into the glass machine and time slows almost to a stop; the question glows at the bottom, the amber note glows far above, and between them is a long, dark column of tiles.]
+
+Remember, every token has been turned into numbers. Not one number, but a long list. In one well-known open model, it's two thousand eight hundred and eighty numbers for every single token. That list is called an embedding. It works like a position on a map of meaning, where words used in similar ways end up near each other. [Visual — HOLD ~3 s: the tile "peanuts" opens and a barcode of 2,880 thin lines streams out of it; the barcode folds into one point of light on a starry map; "almonds" lands beside it, "candles" far away.][19]
+
+Now the newest token looks back over the whole desk, and gives every earlier token a score. How useful are you to me, right now? Then the scores are turned into percentages. In our made-up example, "peanuts" gets forty percent, "allergic" gets thirty, and "dessert" gets twenty. Everything else shares the last ten. [Visual — HOLD ~4 s: threads shoot upward from the newest tile to every tile above; most stay hair-thin, three swell into bright cables of matching thickness; the figures 40, 30, 20 and 10 count up beside them.][11]
+
+And then it takes in information from each of them, in just those amounts. This step is called attention. It happens again and again, in every layer. And it's the heart of the Transformer, the design behind most of today's chatbots. [Visual: colour flows down the cables like liquid, more through the thick ones, and the newest tile fills up mostly with amber; the camera rises, and the same thing is happening on every layer of the tower.][11]
+
+So what does that do to the answer? Say the reply has started with "How about some". With the allergy on the desk, "mango" might get a sixty percent chance of coming next, and "peanut" less than one. Now take away that one line about Mia, and change nothing else. And "peanut" might jump to twenty-five. Same model. Same question. One line on the desk changed the odds. [Visual — HOLD ~4 s: two bars, "mango" tall and "peanut" almost flat; the amber note is lifted off the desk, its cables snap one by one, and the bars slide to their new heights as the "peanut" bar shoots up.]
+
+That's why the desk matters so much. Attention can reach across thousands of words. But it can't reach a word that isn't there. [Visual: a thread stretches over a vast field of tiles and lights one up on the horizon; then another thread shoots past the edge of the desk into the dark, finds nothing, and fades.]
+
+## 6. The trick behind the memory
 
 But wait. If the expert forgets everything after each answer, how did the AI know about Mia, ten messages later? [Visual: the dessert question lands on an empty desk; the figure looks at it, then up at us.]
 
@@ -77,27 +91,29 @@ Here's the trick. Every time you press send, a helper puts the whole conversatio
 
 You send your second message, and the model reads the first one again. You send your third, and it reads the first two again. By your fiftieth message, the model has been given that first line about Mia fifty times. [Visual — HOLD ~4 s: every turn leaves a stack of paper behind it, each taller than the last; the stacks become a giant staircase climbing into the distance, and in every single step the same amber line glows at the bottom.]
 
+And it adds up. Say each message and its answer take two hundred tokens. After fifty rounds, your chat is only ten thousand tokens long. But everything that was put on the desk along the way comes to almost two hundred and fifty thousand. [Visual — HOLD ~4 s: the camera races up the staircase; one counter stops at 10,000 while the other keeps spinning to 247,500; the finished chat is one thin column beside a mountain of paper.]
+
 To you, it feels like one long, flowing conversation. To the model, every message is the first time you've met. [Visual: split view; on the left, a smooth chat on a phone; on the right, the figure blinks awake, reads, answers, goes blank, blinks awake, reads.]
 
-Does it have to work through every old page from zero? Not always. Computers can save some of the work from last time, and use it again. But those pages still have to be on the desk, and they still take up space. So it isn't remembering. It's rereading. [Visual — HOLD ~2 s: the lower steps of the staircase freeze like ice and flash by in an instant, only the newest one takes time; the height stays the same; then the amber line lights in every step at once.][4]
+Does it have to work through every old page from zero? Not always. For every token it has read, the model has worked out two things: a label, so that other tokens can find it, and the content it passes on. Engineers call them the key and the value. Save those, and the old pages don't need to be worked out again. That's called a KV cache. Still, those pages have to be on the desk, and they take up space. So it isn't remembering. It's rereading. [Visual — HOLD ~2 s: every old tile gets a small tag and a small sealed box, which click into a wall of drawers; the lower steps of the staircase freeze like ice and flash by in an instant, only the newest one takes time; the height stays the same; then the amber line lights in every step at once.][4][21]
 
 And none of this changes the expert. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers. [Visual: the towering bookshelves stay perfectly still while sheets fly on and off the desk; far away, through a window, another building is slowly under construction.][5]
 
-## 6. How big is the desk?
+## 7. How big is the desk?
 
 Now, every desk has edges. So how much fits? [Visual: the glowing frame around the desk pulses; a sheet slides to the edge and tips, half over the side.]
 
-The space is counted in those same small pieces: tokens. [Visual: coloured tiles jump off the answer sheet and click down along the edge of the desk like marks on a ruler.]
+The space is counted in those same small pieces: tokens. In English, a hundred tokens is about seventy-five words. [Visual: coloured tiles jump off the answer sheet and click down along the edge of the desk like marks on a ruler.][6]
 
-In twenty twenty, one of the most famous models had room for just a few pages. [Visual: the desk shrinks to the size of a school desk; three sheets cover it completely.][6][7]
+In twenty twenty, one of the most famous models had room for about two thousand tokens. That's just a few pages. [Visual: the desk shrinks to the size of a school desk; three sheets cover it completely.][6][7]
 
-Five years later, there were models small enough for a good home computer, with room for a whole novel. [Visual: with a deep wooden creak, the desk stretches; hundreds of pages riffle in and bind themselves into one thick book.][6][8]
+Five years later, there were models small enough for a good home computer, with room for about a hundred and thirty thousand. That's a whole novel. [Visual: with a deep wooden creak, the desk stretches; hundreds of pages riffle in and bind themselves into one thick book.][6][8]
 
-And some models now have room for about eight novels, all open at the same time. [Visual — HOLD ~4 s: the desk grows like a runway, past both sides of the screen; the camera has to fly backward to keep up; eight giant books slam down in a row, and the first three sheets are a speck in the corner.][9]
+And some models now have room for about a million. That's around eight novels, all open at the same time. [Visual — HOLD ~4 s: the desk grows like a runway, past both sides of the screen; the camera has to fly backward to keep up; eight giant books slam down in a row, and the first three sheets are a speck in the corner.][9]
 
 That sounds like more than anyone could need. But everything has to share it: the hidden page, your files, the whole conversation, the scratch paper, and the answer. Add a few long reports, and even a giant desk can fill up. [Visual: reports rain down and pile up; the free space closes in from all sides until one last bright gap is left, and a sheet covers it.]
 
-## 7. When the desk is full
+## 8. When the desk is full
 
 So what happens when there's no more room? That's up to the helper, not the expert. And there are three common choices. [Visual: the helper's hands hover over the crowded desk, holding one new sheet with nowhere to put it.]
 
@@ -113,35 +129,37 @@ It's a smart way to save space. But a short note can't hold everything. A good o
 
 So if an AI suddenly forgets something in a very long chat, it isn't being rude, and it may not be broken. Just ask yourself: is it still on the desk? [Visual: the dessert question lands again; the lamp's beam sweeps the desk, crosses the bare patch, and keeps going without slowing down.]
 
-## 8. Why not a giant desk?
+## 9. Why not a giant desk?
 
 So why not give every AI an enormous desk, and put everything on it? There are two problems. [Visual: the desk swells greedily; the helper shovels on books, letters, menus, maps; the legs begin to bend.]
 
-The first is work. Think of Mia's party. Every guest who arrives shakes hands with everyone who's already there. With five guests, that's quick. With fifty, it takes all evening. [Visual — HOLD ~4 s: five dots of light meet and each handshake leaves a thread; then guests stream in, and the threads multiply into a dazzling web that fills the whole room.]
+The first is work. Think of Mia's party. Every guest who arrives shakes hands with everyone who's already there. Five guests make ten handshakes. Ten guests make forty-five. And twenty guests make a hundred and ninety. [Visual — HOLD ~4 s: five dots of light meet and each handshake leaves a thread; ten dots, then twenty, and the threads multiply into a dazzling web that fills the room; a counter ticks 10, 45, 190.]
 
-When a model reads, something similar happens. Each new word is compared with the words before it. So twice as much text can mean about four times as many handshakes. Engineers have found shortcuts. But more text still usually means more time, and more money. [Visual: the guests turn into words on a page and the threads stay; the page doubles in length and the web bursts to four times its size; a clock hand spins and coins trickle off the desk.][11]
+That's what attention does. Each token is compared with the tokens before it. So a thousand tokens make almost half a million pairs. In math, we say it grows with the square: twice the text, about four times the pairs. Ten times the text, about a hundred times the pairs. [Visual — HOLD ~4 s: tiles line up along two sides of a square and the pairs fill it as points of light; the side doubles and four squares fit inside; the side grows ten times and the camera rushes back from a grid of a hundred; "pairs ≈ n² ÷ 2" is written by the last thread.][11]
+
+Engineers have found shortcuts. But more text still usually means more time, and more money. [Visual: the grid folds along bright creases and shrinks, but keeps glowing hot; a clock hand spins and coins trickle off the desk.]
 
 The second problem is stranger. Let's try something. I'll read you a list for the party. Just listen. Candles. Balloons. Lemons. Napkins. Flowers. Ribbon. Matches. Ice. Cake. [Visual: each object pops up out of the dark as it is named, spins once, and vanishes before the next one; nothing stays on screen.]
 
 What was the first thing? Candles. The last thing? Cake. And what came right after napkins? [Visual — HOLD ~3 s: a candle pops back at once; a cake pops back at once; then a grey question mark turns slowly in the middle, with blurry shapes drifting past behind it.]
 
-It was flowers. That one's harder, isn't it? AI models can have a similar weakness, though for different reasons. In a well-known study from twenty twenty-three, they often did best when the answer was near the beginning or the end of a long text. In the middle, they missed it more. [Visual: the flowers bloom out of the blur; then a long row of pages; the amber note is slipped in at the start and lights brightly, at the end and lights brightly, in the middle and only glimmers.][12]
+It was flowers. That one's harder, isn't it? AI models can have a similar weakness, though for different reasons. In a well-known study from twenty twenty-three, they often did best when the answer was near the beginning or the end of a long text. In the middle, they missed it more. In some tests, one model did worse with the right page buried in the middle than with no pages at all. [Visual: the flowers bloom out of the blur; then a long row of pages; the amber note is slipped in at the start and lights brightly, at the end and lights brightly, in the middle and only glimmers.][12]
 
 Newer models are better at this. But even in a later test of eighteen models, longer texts made the results less reliable. So a bigger desk isn't the same as a better memory. Sometimes, it's just a bigger mess. [Visual — HOLD ~3 s: paper pours down in a blizzard and becomes a mountain; deep inside there's a faint amber glow; the camera tunnels toward it and only just reaches it.][13]
 
-## 9. A clean desk
+## 10. A clean desk
 
 And now, we can solve our mystery. Why did the new chat suggest peanuts? [Visual: the red plate with the peanut roll spins back in and freezes in mid-air.]
 
 Because a new chat is a clean desk. The hidden page is there. Your new question is there. But yesterday's conversation is not. [Visual — HOLD ~3 s: a gust of wind sweeps every sheet away; the helper lays down one page, then one small question; they look tiny on all that empty wood.]
 
-So the model didn't forget the allergy. On this desk, nobody ever mentioned it. [Visual: the lamp's beam crosses the desk in a blink, because there is so little to read, and stops on the word "dessert"; the figure offers the peanut roll in good faith.]
+So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Attention had nothing to find, so the odds of "peanut" went up. [Visual: the lamp's beam crosses the desk in a blink, because there is so little to read, and stops on the word "dessert"; the "peanut" bar from section 5 rises again; the figure offers the peanut roll in good faith.]
 
 And a clean desk isn't always bad. If you've finished with the party, and now you need help with a letter to your landlord, you don't want balloons and playlists in the way. New topic? A new chat is often better. [Visual: a serious letter lies tangled in streamers and a balloon; the wind sweeps again, and the letter lies alone, crisp and clear, under the lamp.]
 
 But some things, you'd like it to know every time. [Visual: outside the circle of lamplight, the amber note floats in the dark and taps gently at the edge of the desk.]
 
-## 10. The notebook
+## 11. The notebook
 
 That's why many apps now have a feature called memory. ChatGPT has one. So does Claude. With memory on, a brand-new chat can already know something about you. [Visual: a new chat opens, and this time a warm amber light is already glowing behind the glass.][14][15]
 
@@ -157,7 +175,7 @@ Some apps can also search your old chats for a useful piece, and bring it back i
 
 But a notebook isn't perfect. A note can be missing, or out of date. And some apps won't save health details, like an allergy, unless you allow it. So have a look at what's written there. In both of those apps, you can read your notes, change them, or turn memory off. [Visual: the notebook turns to face us; a cursor rubs out an old line and writes a new one; then a switch flips and the glow at the edge of the pages goes out.][14][15]
 
-## 11. The library
+## 12. The library
 
 There's one more trick, and it's a big one. Say the caterer sends you a catalog. Three hundred pages, with every dish and every ingredient. Which desserts are safe for Mia? [Visual: a catalog as thick as a brick crashes onto the party table and makes the plates jump; its pages fan up into a wall.]
 
@@ -165,17 +183,19 @@ You could drop the whole thing on the desk. But we know the problems now. It's a
 
 So the helper does what a good librarian would do. It cuts the catalog into short pieces, and arranges them by meaning. Cakes near cakes. Drinks near drinks. And everything about nuts, close together. [Visual — HOLD ~4 s: the wall bursts into hundreds of slips; they swirl through the dark like starlings and settle into glowing islands, each with its own colour.][16]
 
-Then you ask about peanuts. The helper goes straight to the right corner. It can even find a page that says "groundnuts", because that means the same thing. It brings back just those few pages, and lays them next to your question. [Visual — HOLD ~4 s: the question flies out like a spark over the islands, circles, and dives into one; three slips light up; the word "groundnuts" on one of them glows the same amber as "peanuts"; they fly back to the desk.]
+How can a computer sort by meaning? With embeddings again. Each piece becomes a list of numbers. Picture that list as an arrow. If two pieces mean similar things, their arrows point in nearly the same direction. So the computer checks the angle between them. If you remember the cosine from school, this is where it comes in. The same direction scores one. Nothing in common scores close to zero. [Visual — HOLD ~4 s: a slip turns into a barcode and the barcode into an arrow; arrows spring from one centre like a dandelion; two swing almost together and the gap between them closes to a sliver; a third stands at a right angle.][22]
+
+Now you ask about peanuts, and your question becomes an arrow too. A page that says "groundnuts" might score nine tenths, even though it's a different word. A page about lemonade might score one tenth. The helper brings back the best few, and lays them next to your question. [Visual — HOLD ~4 s: the question becomes a bright arrow and sweeps across the islands like a compass needle; it settles on one; three slips light up; the word "groundnuts" on one of them glows the same amber as "peanuts"; they fly back to the desk.]
 
 It has a very long name: retrieval-augmented generation. Or RAG, for short. But you already understand it. Find the right page, put it on the desk, and then answer. [Visual: three quick moves, one per phrase: a slip is plucked from an island, it lands on the desk, and an answer grows out of it.][16]
 
 It's a great help, but it isn't magic. If the helper brings the wrong page, the expert never sees the right one. And even with the right page, they can still make a mistake. So for a real allergy, always ask the kitchen. [Visual — HOLD ~3 s: the spark dives into the wrong island and brings back a drinks slip; the right one waits in the dark, glowing; then a cook's hand slides the real ingredient label across the table.]
 
-## 12. Is it on the desk?
+## 13. Is it on the desk?
 
 So, let's look at that desk one last time. [Visual: the dark room again, the single lamp, the figure at the desk, exactly as we first saw it.]
 
-A chat seems to remember, because everything is put back on the desk each time. When the desk is full, something has to go. A new chat is a clean desk. And a memory feature, or a search, puts the right page back. [Visual — HOLD ~4 s: one unbroken camera flight: along the paper staircase, over the desk's edge, through the gust of wind, past the notebook and the glowing islands; the amber note leaps from each scene to the next and lands under the lamp.]
+A chat seems to remember, because everything is put back on the desk each time, and attention finds the words that matter. When the desk is full, something has to go. A new chat is a clean desk. And a memory feature, or a search, puts the right page back. [Visual — HOLD ~4 s: one unbroken camera flight: along the paper staircase, over the desk's edge, through the gust of wind, past the notebook and the glowing islands; the amber note leaps from each scene to the next and lands under the lamp.]
 
 And that gives you some simple habits. If something really matters, say it again, right next to your question. If you change the subject, start a new chat. And if a long chat gets confused, ask for a short summary, check that nothing important is missing, and take it with you to a new one. [Visual: three quick actions: the amber note is moved down beside the question; the wind clears the desk; a stack folds into a card, a missing amber line is written in by hand, and the card lands on a clean desk.]
 
@@ -195,6 +215,9 @@ But here's something odd. Sometimes, the right page is on the desk. It's right t
 | ChatGPT | "Chat G-P-T" |
 | Claude | "clawd" (rhymes with "fraud") |
 | token | "TOH-kuhn" |
+| KV | "K-V" (spell it) |
+| cosine | "KOH-sine" |
+| embedding | "em-BED-ing" |
 | RAG | "rag", one word, like the cloth |
 | retrieval-augmented | "ri-TREE-vuhl awg-MEN-tid" |
 | twenty twenty / twenty twenty-three | years, said as written |
@@ -205,16 +228,21 @@ But here's something odd. Sometimes, the right page is on the desk. It's right t
 - **Amber is reserved** for the "Mia · no peanuts" note and its light. Use other colours for everything else.
 - **No text that repeats the voice.** Words appear only as chat messages, writing on sheets or cards, tiles, and the carved label CONTEXT WINDOW.
 - **The figure is not a person.** No face, age or gender; it is a shape of soft light. Section 2 shows once that it is a machine.
-- **Section 4, one run per token:** the network gives scores for the next token and one is picked (Deep Dive 04); the narration shortens this to "out comes the next token". Within one answer, saved work means that old tokens are not recomputed from zero; section 5 covers that. Do not name embeddings or Transformers on screen.
-- **Section 4, scratch paper:** old scratch paper is kept for later turns by some models and removed by others, so do not show it in the section 5 staircase. The effort levels and their names differ between products. The dial must not look like the temperature dial from Deep Dive 04.
-- **Section 5, who puts the pages back:** depending on the product, the app or the provider's servers hold the history, so the narration says "the app, and the computers behind it". Do not show the user's phone uploading everything as the only case.
-- **Section 5 staircase:** stack heights grow by the same amount each turn (a message and its reply). "Fifty times" assumes nothing has been cut yet; section 7 then shows what happens when it is.
-- **Section 6 scale:** about 2,000 → about 131,000 → about 1,000,000 tokens. Desk areas should be to scale (about 1 : 64 : 488), so the first sheets end up as a speck. Counters are optional and stay small.
-- **Section 7:** common choices, not a full list; products combine them.
-- **Section 8 handshakes:** pairs, *n*(*n* − 1)/2, so 5 guests make 10 threads and 50 make 1,225. "About four times" holds for the standard attention design as texts get long. Never show the formula.
-- **Section 8 list test:** objects must vanish before the next one appears, or the test does not work. Order: candles, balloons, lemons, napkins, flowers, ribbon, matches, ice, cake.
-- **Section 10:** products differ. Some place notes on the desk at the start; others let the model ask for a search. Both end as text in the window. Names are spoken only: no logos or copied interfaces. An allergy is health information, which Claude, for example, does not save by default,[15] so the demo is a generic app.
-- **Section 11 islands:** a picture of an embedding space, which has far more than two or three dimensions. Many real systems combine it with ordinary keyword search.
+- **Section 4, one run per token:** the network gives scores for the next token and one is picked (Deep Dive 04); the narration shortens this to "out comes the next token". Within one answer, saved work means that old tokens are not recomputed from zero; section 6 covers that.
+- **Section 5 numbers (illustrative):** attention 40 + 30 + 20 + 10 = 100. Odds with the note: mango 60%, peanut under 1%; without it: peanut 25%, and mango may fall to about 40%. A real model has many attention heads per layer, each with its own pattern, and they are rarely this tidy. A word can be more than one token; the film treats these words as one. The 2,880 numbers and 24 layers are from gpt-oss-20b.
+- **Section 5 map:** later layers change each token's numbers according to its context, so the embedding is the starting point.
+- **Section 4, scratch paper:** old scratch paper is kept for later turns by some models and removed by others, so do not show it in the section 6 staircase. The effort levels and their names differ between products. The dial must not look like the temperature dial from Deep Dive 04.
+- **Section 6, who puts the pages back:** depending on the product, the app or the provider's servers hold the history, so the narration says "the app, and the computers behind it". Do not show the user's phone uploading everything as the only case.
+- **Section 6, KV cache:** keys and values exist for each layer. The token being computed also has a query, which is the "how useful are you to me?" of section 5; it is not named.
+- **Section 6 staircase:** a round is 200 tokens (message 50, reply 150), so round *n* is given 200(*n* − 1) + 50 tokens, and 50 rounds add up to 247,500. Hidden pages are left out. "Fifty times" assumes nothing has been cut yet; section 8 then shows what happens when it is.
+- **Section 7 scale:** about 2,000 → about 131,000 → about 1,000,000 tokens. Desk areas should be to scale (about 1 : 64 : 488), so the first sheets end up as a speck. Counters are optional and stay small.
+- **Section 8:** common choices, not a full list; products combine them.
+- **Section 9 handshakes:** pairs, *n*(*n* − 1)/2, so 5, 10, 20 and 1,000 give 10, 45, 190 and 499,500. "Four times" and "a hundred times" hold for the standard attention design as texts get long. With a KV cache, the pairs are still compared, but the old keys and values are not computed again. The on-screen formula is the approximation n² ÷ 2.
+- **Section 9 list test:** objects must vanish before the next one appears, or the test does not work. Order: candles, balloons, lemons, napkins, flowers, ribbon, matches, ice, cake.
+- **Section 11:** products differ. Some place notes on the desk at the start; others let the model ask for a search. Both end as text in the window. Names are spoken only: no logos or copied interfaces. An allergy is health information, which Claude, for example, does not save by default,[15] so the demo is a generic app.
+- **Section 9 study:** "worse than with no pages at all" is GPT-3.5-Turbo with 20 or 30 documents, against 56.1% without documents.[12]
+- **Section 12 arrows:** similarity scores 0.9 and 0.1 are illustrative; real scores depend on the embedding model and often sit closer together. Cosine similarity is a common choice, not the only one.
+- **Section 12 islands:** a picture of an embedding space, which has far more than two or three dimensions. Many real systems combine it with ordinary keyword search.
 - **Ending:** no episode number on screen.
 - **Re-check before recording:** that chat apps still offer a choice of thinking levels; that ChatGPT and Claude both still offer memory and past-chat search, and ways to view, change and switch off memory; that Claude's app still summarizes long chats (it needs code execution turned on); and that room for about a million tokens is still a fair top example.
 
@@ -240,3 +268,7 @@ Checked on 2026-12-23. [1], [4] and [15] were opened directly; the others were c
 [16]: https://arxiv.org/abs/2005.11401 "Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks (2020): retrieving passages from a dense vector index and generating from them"
 [17]: https://platform.claude.com/docs/en/build-with-claude/effort "Anthropic, Effort: levels from low to max on the same model; a guide to how much work it does, not a strict budget"
 [18]: https://developers.openai.com/api/docs/guides/reasoning "OpenAI, Reasoning models: reasoning tokens come before the answer, take up space in the context window, and are shown only as summaries; effort setting"
+[19]: https://huggingface.co/openai/gpt-oss-20b/raw/main/config.json "gpt-oss-20b configuration (hidden size 2,880; 24 layers), as cited in Deep Dive 03"
+[20]: https://platform.claude.com/docs/en/build-with-claude/thinking/examples/comparing-effort-levels "Anthropic, Comparing effort levels: one prompt, about 14 to 16 thinking tokens at low and about 2,958 to 6,427 at max"
+[21]: https://www.nvidia.com/en-eu/glossary/kv-cache/ "NVIDIA, What is KV cache: stored key and value vectors are reused instead of being recalculated"
+[22]: https://developers.openai.com/api/docs/guides/embeddings "OpenAI, Vector embeddings: similar texts have nearby embeddings; cosine similarity recommended"

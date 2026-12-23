@@ -1,6 +1,6 @@
 # Deep Dive 05 — The Context Window and Memory: production plan
 
-**Status:** plan and script v3 ready; waiting for the user's confirmation of the open choices and for the narration audio. No animation or audio work has started.
+**Status:** plan and script v4 ready; waiting for the user's confirmation of the open choices and for the narration audio. No animation or audio work has started.
 **Files:** [narration script](./context-window-narrator-script.md) · [spoken-only text for the voice](./context-window-spoken-only.txt) · [Manus voice brief](./context-window-manus-brief.md)
 **Promised by:** the end of Deep Dive 04: *"If the model only reads the text in front of it, how can it use what you said ten messages ago, and why does a new chat often start from scratch?"*
 
@@ -14,7 +14,7 @@ Alternatives:
 
 ## The angle
 
-A small mystery: an AI knows on Monday that Mia can't eat peanuts, and on Tuesday suggests peanut ice cream. The film goes behind the screen to find out where the allergy went, solves it in section 9, and puts it right in section 10.
+A small mystery: an AI knows on Monday that Mia can't eat peanuts, and on Tuesday suggests peanut ice cream. The film goes behind the screen to find out where the allergy went, solves it in section 10, and puts it right in section 11.
 
 One picture explains every idea: **a brilliant expert who forgets everything after each answer, and can only use what is on the desk.**
 
@@ -41,13 +41,21 @@ After watching, a viewer with no technical background should be able to say, in 
 2. In a chat, it doesn't remember; the whole conversation is read again each time.
 3. A new chat starts empty, and "memory" means that the app keeps notes and puts them back.
 
-## Plain-language rules
+## Depth without difficulty
 
-- Teach only two terms: *token* and *context window*. Name *retrieval-augmented generation* once, after the idea is clear.
-- Cover briefly, inside the story and without extra terms: text becomes tokens and numbers, one run of the network per token, saved work (caching), "thinking", and effort levels.
-- No formulas, and no arithmetic to follow. Sizes are given as pages and novels, repetition as "fifty times", and cost as handshakes at a party.
+The picture comes first, then the mechanism, then its proper name. Each closer look is short, uses the party, and can be missed without losing the story.
+
+| Section | Closer look | Real mechanism or number |
+|---|---|---|
+| 4 | How an answer is written | One run of the network per token; 24 layers in one open model; thinking tokens at low and high effort |
+| 5 | How "dessert" finds "peanuts" | Embeddings (2,880 numbers), attention percentages, and how one line changes the odds |
+| 6 | The cost of rereading | 10,000 tokens of chat, about 250,000 given; keys, values and the KV cache |
+| 9 | Why a giant desk is hard | Pairs grow with the square; one model did worse with the page in the middle than with no page |
+| 12 | How a computer sorts by meaning | Embeddings as arrows, the angle between them, cosine similarity |
+
+- One formula on screen at most (section 9), always spoken as a sentence.
 - One new idea per section, always shown with the desk before it is named.
-- One viewer activity (a list to remember, section 8), so that people feel the "lost in the middle" effect themselves.
+- One viewer activity (a list to remember, section 9), so that people feel the "lost in the middle" effect themselves.
 
 ## Running example
 
@@ -55,27 +63,28 @@ Planning a birthday dinner for Mia, who is allergic to peanuts. It is easy to gr
 
 ## Sections and timings
 
-About 2,040 spoken words. Expected length: **about 14 to 15 and a half minutes** with pauses and holds (Deep Dive 04: 14:59). The table assumes 143 words per minute overall; the final timings come from the recorded audio.
+About 2,610 spoken words. Expected length: **about 18 to 20 minutes** with pauses and holds (Deep Dive 03: 23:27; Deep Dive 04: 14:59). The table assumes 143 words per minute overall; the final timings come from the recorded audio.
 
 | # | Section | Starts | ~Length | The one idea | Key visual |
 |---|---|---|---|---|---|
 | 1 | The peanut mystery | 0:00 | 0:51 | Same AI, but the allergy is gone | The amber thread searches an empty chat and goes out; the plate turns red |
 | 2 | The expert at the desk | 0:51 | 1:05 | The model can only use what is on the desk | One lamp in a dark room; bookshelves rise out of sight |
 | 3 | What's on the desk? | 1:56 | 0:43 | Hidden page, chat, files and question share it | Sheets land in rhythm, seen from above; pull back to a tiny island of light |
-| 4 | One small piece at a time | 2:39 | 1:47 | An answer is written one token at a time; "thinking" is scratch paper | A river of tiles rushes up through the glass figure; the scratch paper becomes a tower |
-| 5 | The trick behind the memory | 4:25 | 1:32 | It isn't remembering, it's rereading | Every turn leaves a taller stack: a giant paper staircase |
-| 6 | How big is the desk? | 5:58 | 0:48 | The space is limited, but has grown a lot | The desk grows from three sheets to a runway with eight giant books |
-| 7 | When the desk is full | 6:46 | 1:22 | Stop, drop, or summarize | The amber note is pushed to the edge, step by step, and falls |
-| 8 | Why not a giant desk? | 8:08 | 1:37 | More text costs more, and details get lost | A web of handshakes fills the room; the list test; a paper mountain |
-| 9 | A clean desk | 9:45 | 0:44 | A new chat never saw the old one | Wind sweeps the desk clean; the mystery is solved |
-| 10 | The notebook | 10:30 | 1:24 | Memory is notes that are put back | A page glides from the notebook to the desk; the dessert changes |
-| 11 | The library | 11:54 | 1:30 | Find the right page first | The catalog bursts into slips that flock into glowing islands |
-| 12 | Is it on the desk? | 13:24 | 1:19 | Recap, habits, teaser | One unbroken camera flight through every scene |
+| 4 | One small piece at a time | 2:39 | 2:03 | An answer is written one token at a time; "thinking" is scratch paper | A river of tiles rushes up through the glass figure; the scratch paper becomes a tower |
+| 5 | How one word finds another | 4:41 | 2:01 | Attention finds the words that matter; one line changes the odds | Glowing cables of different thickness; the note is lifted away and the "peanut" bar shoots up |
+| 6 | The trick behind the memory | 6:42 | 2:08 | It isn't remembering, it's rereading | Every turn leaves a taller stack: a giant paper staircase |
+| 7 | How big is the desk? | 8:50 | 0:59 | The space is limited, but has grown a lot | The desk grows from three sheets to a runway with eight giant books |
+| 8 | When the desk is full | 9:49 | 1:22 | Stop, drop, or summarize | The amber note is pushed to the edge, step by step, and falls |
+| 9 | Why not a giant desk? | 11:11 | 1:58 | More text costs more, and details get lost | A web of handshakes fills the room; the list test; a paper mountain |
+| 10 | A clean desk | 13:09 | 0:49 | A new chat never saw the old one | Wind sweeps the desk clean; the mystery is solved |
+| 11 | The notebook | 13:58 | 1:24 | Memory is notes that are put back | A page glides from the notebook to the desk; the dessert changes |
+| 12 | The library | 15:23 | 2:04 | Find the right page first | The catalog bursts into slips that flock into glowing islands |
+| 13 | Is it on the desk? | 17:26 | 1:22 | Recap, habits, teaser | One unbroken camera flight through every scene |
 
 ## Visual approach
 
 - One physical, cinematic room instead of a set of diagrams, in the series' dark style and palette. Three.js suits the desk, the staircase and the islands; the chat windows can reuse the generic one from Deep Dive 04 (`kit4.js`).
-- Growing, dramatic moments are spread through the film: bookshelves (2), river of tiles (4), staircase (5), desk (6), handshake web (8), flock of slips (11).
+- Growing, dramatic moments are spread through the film: bookshelves (2), river of tiles (4), attention cables (5), staircase (6), desk (7), handshake web (9), flock of slips (12).
 - Sound ideas: paper landing in time with the music, the creak of the growing desk, a low soft note whenever the amber note leaves the desk and a warm one when it returns.
 - No text boxes that repeat the narration, and no episode number at the end.
 
@@ -85,20 +94,21 @@ About 2,040 spoken words. Expected length: **about 14 to 15 and a half minutes**
 - "Forgets everything after each answer" is about the conversation, not about training. The bookshelves never change on screen.
 - General facts and product behaviour are kept apart. Products are named only for summarizing (Claude) and memory (ChatGPT, Claude); each has a source and a re-check before recording.
 - Who resends the conversation differs between products, so the script says "the app, and the computers behind it".
-- "Fifty times" is true while nothing has been cut; section 7 covers what happens after that.
+- "Fifty times" is true while nothing has been cut; section 8 covers what happens after that.
 - "About four times" holds for the standard attention design; shortcuts and caching are mentioned.
+- Attention percentages, odds and similarity scores are invented; the script says "made-up example" and "might".
 - The list test is a parallel to human memory. The script says that the reasons are different.
 - An allergy is health information that some apps do not save by default; the script says so.
 
 ## Sources
 
-Eighteen, listed at the end of the [script](./context-window-narrator-script.md) with what each supports. They include provider documentation (Anthropic, OpenAI, Google), the GPT-3, gpt-oss, attention and RAG papers, and two studies of long texts (*Lost in the Middle*, 2023; *Context Rot*, 2025).
+Twenty-two, listed at the end of the [script](./context-window-narrator-script.md) with what each supports. They include provider documentation (Anthropic, OpenAI, Google), the GPT-3, gpt-oss, attention and RAG papers, and two studies of long texts (*Lost in the Middle*, 2023; *Context Rot*, 2025).
 
 ## Open choices for the user
 
-1. **Next episode's teaser.** The script promises "why AI makes things up" (hallucination), which follows from section 11. To promise tools and agents instead, replace the last paragraph of section 12 with: *"But so far, our expert only reads and writes. Today, AI can also search the web, book a table, and work through a task step by step. How does something that only writes text actually do things? That's our next episode."*
-2. **Naming ChatGPT and Claude** in sections 7 and 10. They make the film concrete but may date sooner; "some popular apps" would also work.
-3. **Length.** To save about a minute, shorten section 6 or drop the list test in section 8. Recommendation: keep both.
+1. **Next episode's teaser.** The script promises "why AI makes things up" (hallucination), which follows from section 12. To promise tools and agents instead, replace the last paragraph of section 13 with: *"But so far, our expert only reads and writes. Today, AI can also search the web, book a table, and work through a task step by step. How does something that only writes text actually do things? That's our next episode."*
+2. **Naming ChatGPT and Claude** in sections 8 and 11. They make the film concrete but may date sooner; "some popular apps" would also work.
+3. **Length.** To save about a minute, drop the list test in section 9 or the paragraph on searching old chats in section 11. Recommendation: keep both.
 
 ## Later episode: how AI "thinks"
 

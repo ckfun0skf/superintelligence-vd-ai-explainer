@@ -9,7 +9,7 @@
 - [Deep Dive 04 — Temperature & sampling: production plan](./04-temperature-and-sampling-plan.md)
 - [Deep Dive 04 — Narration script v3](./temperature-narrator-script.md)
 - [Deep Dive 05 — Context window & memory: production plan](./05-context-window-and-memory-plan.md)
-- [Deep Dive 05 — Narration script v3](./context-window-narrator-script.md) · [spoken-only text](./context-window-spoken-only.txt) · [Manus voice brief](./context-window-manus-brief.md)
+- [Deep Dive 05 — Narration script v4](./context-window-narrator-script.md) · [spoken-only text](./context-window-spoken-only.txt) · [Manus voice brief](./context-window-manus-brief.md)
 - [Short — Build an AI that plays Snake: script + 3D storyboard](../../series/nn-short-snake/script.md) · [preview](../../series/nn-short-snake/)
 - [Short — Build a machine that thinks like a human (LLM): script + 3D storyboard](../../series/llm-short/script.md) · [preview](../../series/llm-short/)
 

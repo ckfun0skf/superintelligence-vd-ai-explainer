@@ -11,7 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, 'docs/series-planning/context-window-narrator-script.md')
 SPOKEN_FILE = os.path.join(ROOT, 'docs/series-planning/context-window-spoken-only.txt')
 # written form -> how the voice should read it (spoken-only file)
-SAY = {'ChatGPT': 'Chat G-P-T', 'RAG': 'rag'}
+SAY = {'ChatGPT': 'Chat G-P-T', 'RAG': 'rag', 'KV cache': 'K-V cache'}
 
 
 def sections():
