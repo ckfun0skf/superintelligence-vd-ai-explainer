@@ -21,7 +21,7 @@ The existing film, *From Prompt to Action*, is the broad introduction. These are
 | 01 | **How Transformers Work: Self-Attention, Q/K/V & Context** | How can a model connect relevant tokens across a prompt and build contextual representations? | [Standalone preview with narration](../../series/transformer-attention/); about 7:00.5; [English script + visual design](./01-transformer-and-attention-script.md) |
 | 02 | **How LLMs Are Trained: Neural Networks, Prediction & Fine-Tuning** | How do a network's parameters get learned and then shaped into an assistant? | Initial outline in [Part 02](./02-neural-networks-and-llm-training.md) |
 | 03 | **AI Temperature Explained: Why Answers Can Vary** | How does temperature change next-token selection, and what does it not control? | Planned as **Deep Dive 04**: [production plan](./04-temperature-and-sampling-plan.md) (original outline in [Part 03](./03-temperature-and-sampling.md)) |
-| 04 | **Why AI Forgets: The Context Window and Memory** | How can a chat use what was said ten messages ago, and why does a new chat start fresh? | Planned as **Deep Dive 05**: [production plan](./05-context-window-and-memory-plan.md) and [script](./context-window-narrator-script.md); waiting for the narration audio |
+| 04 | **Why AI Forgets: The Context Window and Memory** | How can a chat use what was said ten messages ago, and why does a new chat start fresh? | Planned as **Deep Dive 05**: [production plan](./05-context-window-and-memory-plan.md) and [script](./context-window-narrator-script.md); [film page](../../series/context-window/) |
 
 ## Editorial map: avoid repeating the first film
 

@@ -14,6 +14,7 @@ export default defineConfig({
         neuralNetworks: resolve(process.cwd(), 'series/neural-networks/index.html'),
         llmDeepDive: resolve(process.cwd(), 'series/llm-deep-dive/index.html'),
         temperatureSampling: resolve(process.cwd(), 'series/temperature-and-sampling/index.html'),
+        contextWindow: resolve(process.cwd(), 'series/context-window/index.html'),
         nnShortSnake: resolve(process.cwd(), 'series/nn-short-snake/index.html'),
         llmShort: resolve(process.cwd(), 'series/llm-short/index.html'),
       },

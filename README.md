@@ -8,6 +8,8 @@ Published preview: https://ckfun0skf.github.io/superintelligence-vd-ai-explainer
 
 Standalone deep-dive preview — **How Transformers Work: Self-Attention, Q/K/V & Context**: https://ckfun0skf.github.io/superintelligence-vd-ai-explainer/series/transformer-attention/ (eight-scene visual prototype with Charon narration; actual audio is about 7:00.5, with full playback QA and MP4 export pending).
 
+Deep Dive 05 (1920×1080, 21:26) — **Why AI Forgets: The Context Window and Memory**: https://ckfun0skf.github.io/superintelligence-vd-ai-explainer/series/context-window/ (one 3D room from start to finish; build notes in `series/context-window/README.md`).
+
 Vertical short (1080×1920, 2:26) — **Build an AI that plays Snake**: https://ckfun0skf.github.io/superintelligence-vd-ai-explainer/series/nn-short-snake/ (3D companion to Deep Dive 02; script and storyboard in `series/nn-short-snake/script.md`).
 
 Vertical short (1080×1920, 2:15) — **Build a machine that thinks like a human**: https://ckfun0skf.github.io/superintelligence-vd-ai-explainer/series/llm-short/ (how an LLM is built; 3D companion to Deep Dive 03).
