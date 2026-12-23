@@ -77,14 +77,25 @@ You send your second message, and the model reads the first one again. You send 
 
 And it adds up. Say each message and its answer take two hundred tokens. After fifty rounds, your chat is only ten thousand tokens long. But everything that was put on the desk along the way comes to almost two hundred and fifty thousand.
 
-To you, it feels like one long, flowing conversation. To the model, every message is the first time you've met.
-
-Does it have to work through every old page from zero? Not always. For every token it has read, the model has worked out two things: a label, so that other tokens can find it, and the content it passes on. Engineers call them the key and the value. Save those, and the old pages don't need to be worked out again. That's called a K-V cache. Still, those pages have to be on the desk, and they take up space. So it isn't remembering. It's rereading.
-
-And none of this changes the expert. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers.
+To you, it feels like one long, flowing conversation. To the model, every message is the first time you've met. It isn't remembering. It's rereading.
 
 
 === SECTION 7 ===
+
+Here's that whole idea as one tiny formula. Y equals W times X. X is what goes in: everything on the desk. Y is what comes out. And W stands for the weights: the numbers the model learned in training.
+
+Say W is three. Put in two, and you get six. Put in five, and you get fifteen. Then put in two again, and it's six again. It doesn't know that you were here before. Engineers have a word for that: stateless. It keeps nothing from one use to the next.
+
+A real model has billions of weights, and a far more complicated formula. And its Y is really the odds for the next token. But while you chat, it works the same way. W stays fixed. Only X changes.
+
+So where does the memory come from? The app. It takes your message, adds the model's answer, adds your next message, and makes all of that the new X. The last answer becomes part of the next X. So the model has no memory. The app builds one around it.
+
+Does it have to work through every old page from zero? Not always. For every token it has read, the model has worked out two things: a label, so that other tokens can find it, and the content it passes on. Engineers call them the key and the value. Save those, and the old pages don't need to be worked out again. That's called a K-V cache. Still, those pages have to be on the desk, and they take up space.
+
+And W really does stay fixed. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers.
+
+
+=== SECTION 8 ===
 
 Now, every desk has edges. So how much fits?
 
@@ -99,7 +110,7 @@ And some models now have room for about a million. That's around eight novels, a
 That sounds like more than anyone could need. But everything has to share it: the hidden page, your files, the whole conversation, the scratch paper, and the answer. Add a few long reports, and even a giant desk can fill up.
 
 
-=== SECTION 8 ===
+=== SECTION 9 ===
 
 So what happens when there's no more room? That's up to the helper, not the expert. And there are three common choices.
 
@@ -116,7 +127,7 @@ It's a smart way to save space. But a short note can't hold everything. A good o
 So if an AI suddenly forgets something in a very long chat, it isn't being rude, and it may not be broken. Just ask yourself: is it still on the desk?
 
 
-=== SECTION 9 ===
+=== SECTION 10 ===
 
 So why not give every AI an enormous desk, and put everything on it? There are two problems.
 
@@ -135,20 +146,20 @@ It was flowers. That one's harder, isn't it? AI models can have a similar weakne
 Newer models are better at this. But even in a later test of eighteen models, longer texts made the results less reliable. So a bigger desk isn't the same as a better memory. Sometimes, it's just a bigger mess.
 
 
-=== SECTION 10 ===
+=== SECTION 11 ===
 
 And now, we can solve our mystery. Why did the new chat suggest peanuts?
 
 Because a new chat is a clean desk. The hidden page is there. Your new question is there. But yesterday's conversation is not.
 
-So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Attention had nothing to find, so the odds of "peanut" went up.
+So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Same W. Different X. Attention had nothing to find, so the odds of "peanut" went up.
 
 And a clean desk isn't always bad. If you've finished with the party, and now you need help with a letter to your landlord, you don't want balloons and playlists in the way. New topic? A new chat is often better.
 
 But some things, you'd like it to know every time.
 
 
-=== SECTION 11 ===
+=== SECTION 12 ===
 
 That's why many apps now have a feature called memory. Chat G-P-T has one. So does Claude. With memory on, a brand-new chat can already know something about you.
 
@@ -165,7 +176,7 @@ Some apps can also search your old chats for a useful piece, and bring it back i
 But a notebook isn't perfect. A note can be missing, or out of date. And some apps won't save health details, like an allergy, unless you allow it. So have a look at what's written there. In both of those apps, you can read your notes, change them, or turn memory off.
 
 
-=== SECTION 12 ===
+=== SECTION 13 ===
 
 There's one more trick, and it's a big one. Say the caterer sends you a catalog. Three hundred pages, with every dish and every ingredient. Which desserts are safe for Mia?
 
@@ -182,7 +193,7 @@ It has a very long name: retrieval-augmented generation. Or rag, for short. But 
 It's a great help, but it isn't magic. If the helper brings the wrong page, the expert never sees the right one. And even with the right page, they can still make a mistake. So for a real allergy, always ask the kitchen.
 
 
-=== SECTION 13 ===
+=== SECTION 14 ===
 
 So, let's look at that desk one last time.
 

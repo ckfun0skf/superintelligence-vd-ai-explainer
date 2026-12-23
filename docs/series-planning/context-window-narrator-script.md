@@ -1,6 +1,6 @@
 # Why AI Forgets: The Context Window and Memory
 
-**Version:** v4 (v3 plus more technical depth, at the user's request: attention and odds, embeddings, the KV cache, growth with the square, and cosine similarity; self-reviewed as a non-technical viewer and as a technical reviewer; not yet reviewed by Manus).
+**Version:** v5 (v4 plus the user's idea of the model as a stateless formula, y = w × x, with the app feeding each answer back in, in sections 7 and 11; self-reviewed as a non-technical viewer and as a technical reviewer; not yet reviewed by Manus).
 **Episode:** Deep Dive 05. Plan: [05-context-window-and-memory-plan.md](./05-context-window-and-memory-plan.md).
 **Narration language:** English (US). **Voice:** Charon, as in Deep Dives 02 to 04: calm, warm, clear, unhurried.
 **Audience:** viewers with no technical or mathematical background. Standalone: no earlier episode is required.
@@ -12,9 +12,9 @@
 **One picture for everything:** a brilliant expert who forgets everything after each answer, and can only use what is on the desk. Expert = the model. Scratch paper = reasoning ("thinking"). Desk = the context window. Helper = the app and the systems around the model. Notebook = memory features. Library = document search.
 **Refrain:** "Is it on the desk?"
 **The thread:** one amber note, "Mia · no peanuts", is followed through the whole film.
-**Depth rule:** each main idea has one "closer look" with the real mechanism or a real number. The picture comes first, then the mechanism, then its proper name. A viewer who misses a closer look can still follow the story. One short formula appears on screen (section 9) and is spoken as a sentence.
+**Depth rule:** each main idea has one "closer look" with the real mechanism or a real number. The picture comes first, then the mechanism, then its proper name. A viewer who misses a closer look can still follow the story. Two short formulas appear on screen (sections 7 and 10), both spoken in plain words.
 
-**Length:** see the plan; about 19 minutes including pauses and holds.
+**Length:** see the plan; about 20 minutes including pauses and holds.
 **Conventions:** `[Visual: …]` cues and `[n]` citations are not spoken. A cue marked `HOLD ~N s` needs a real silence after the sentence so the animation can finish (the audio build turns it into 1.6–2.6 s). Numbers are written as words so that the voice and the alignment tool read the same text. The chats, answers, attention percentages, odds and similarity scores are invented examples; other numbers have sources.
 
 ---
@@ -93,13 +93,23 @@ You send your second message, and the model reads the first one again. You send 
 
 And it adds up. Say each message and its answer take two hundred tokens. After fifty rounds, your chat is only ten thousand tokens long. But everything that was put on the desk along the way comes to almost two hundred and fifty thousand. [Visual — HOLD ~4 s: the camera races up the staircase; one counter stops at 10,000 while the other keeps spinning to 247,500; the finished chat is one thin column beside a mountain of paper.]
 
-To you, it feels like one long, flowing conversation. To the model, every message is the first time you've met. [Visual: split view; on the left, a smooth chat on a phone; on the right, the figure blinks awake, reads, answers, goes blank, blinks awake, reads.]
+To you, it feels like one long, flowing conversation. To the model, every message is the first time you've met. It isn't remembering. It's rereading. [Visual: split view; on the left, a smooth chat on a phone; on the right, the figure blinks awake, reads, answers, goes blank, blinks awake, reads.]
 
-Does it have to work through every old page from zero? Not always. For every token it has read, the model has worked out two things: a label, so that other tokens can find it, and the content it passes on. Engineers call them the key and the value. Save those, and the old pages don't need to be worked out again. That's called a KV cache. Still, those pages have to be on the desk, and they take up space. So it isn't remembering. It's rereading. [Visual — HOLD ~2 s: every old tile gets a small tag and a small sealed box, which click into a wall of drawers; the lower steps of the staircase freeze like ice and flash by in an instant, only the newest one takes time; the height stays the same; then the amber line lights in every step at once.][4][21]
+## 7. The formula with no memory
 
-And none of this changes the expert. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers. [Visual: the towering bookshelves stay perfectly still while sheets fly on and off the desk; far away, through a window, another building is slowly under construction.][5]
+Here's that whole idea as one tiny formula. Y equals W times X. X is what goes in: everything on the desk. Y is what comes out. And W stands for the weights: the numbers the model learned in training. [Visual — HOLD ~3 s: the desk folds down into a glowing X, the bookshelves fold into a solid W, and a Y lights up on the far side; "y = w × x" hangs in the dark like a small machine.]
 
-## 7. How big is the desk?
+Say W is three. Put in two, and you get six. Put in five, and you get fifteen. Then put in two again, and it's six again. It doesn't know that you were here before. Engineers have a word for that: stateless. It keeps nothing from one use to the next. [Visual: number balls drop into the machine and results roll out: 2 gives 6, 5 gives 15, 2 gives 6; after each one, the machine goes dark and its inside is empty; the 3 on its side never moves.]
+
+A real model has billions of weights, and a far more complicated formula. And its Y is really the odds for the next token. But while you chat, it works the same way. W stays fixed. Only X changes. [Visual: the camera pulls back and the little machine turns out to be one cell in a vast wall of them; every W is locked, while light of changing colours streams through.]
+
+So where does the memory come from? The app. It takes your message, adds the model's answer, adds your next message, and makes all of that the new X. The last answer becomes part of the next X. So the model has no memory. The app builds one around it. [Visual — HOLD ~4 s: a Y rolls out, swings around the outside of the machine on a curved track, joins the old X and a new small tile, and drops back in as a bigger X; the loop runs again and again, and the X grows while the machine stays the same size.][3]
+
+Does it have to work through every old page from zero? Not always. For every token it has read, the model has worked out two things: a label, so that other tokens can find it, and the content it passes on. Engineers call them the key and the value. Save those, and the old pages don't need to be worked out again. That's called a KV cache. Still, those pages have to be on the desk, and they take up space. [Visual — HOLD ~2 s: every old tile gets a small tag and a small sealed box, which click into a wall of drawers; the lower steps of the staircase freeze like ice and flash by in an instant, only the newest one takes time; the height stays the same; then the amber line lights in every step at once.][4][21]
+
+And W really does stay fixed. Your chat doesn't rewrite what the model has learned. A company might use some chats to train a future model, depending on your settings. But that happens later, somewhere else. It isn't how this chat remembers. [Visual: the towering bookshelves stay perfectly still while sheets fly on and off the desk; far away, through a window, another building is slowly under construction.][5]
+
+## 8. How big is the desk?
 
 Now, every desk has edges. So how much fits? [Visual: the glowing frame around the desk pulses; a sheet slides to the edge and tips, half over the side.]
 
@@ -113,7 +123,7 @@ And some models now have room for about a million. That's around eight novels, a
 
 That sounds like more than anyone could need. But everything has to share it: the hidden page, your files, the whole conversation, the scratch paper, and the answer. Add a few long reports, and even a giant desk can fill up. [Visual: reports rain down and pile up; the free space closes in from all sides until one last bright gap is left, and a sheet covers it.]
 
-## 8. When the desk is full
+## 9. When the desk is full
 
 So what happens when there's no more room? That's up to the helper, not the expert. And there are three common choices. [Visual: the helper's hands hover over the crowded desk, holding one new sheet with nowhere to put it.]
 
@@ -129,7 +139,7 @@ It's a smart way to save space. But a short note can't hold everything. A good o
 
 So if an AI suddenly forgets something in a very long chat, it isn't being rude, and it may not be broken. Just ask yourself: is it still on the desk? [Visual: the dessert question lands again; the lamp's beam sweeps the desk, crosses the bare patch, and keeps going without slowing down.]
 
-## 9. Why not a giant desk?
+## 10. Why not a giant desk?
 
 So why not give every AI an enormous desk, and put everything on it? There are two problems. [Visual: the desk swells greedily; the helper shovels on books, letters, menus, maps; the legs begin to bend.]
 
@@ -147,19 +157,19 @@ It was flowers. That one's harder, isn't it? AI models can have a similar weakne
 
 Newer models are better at this. But even in a later test of eighteen models, longer texts made the results less reliable. So a bigger desk isn't the same as a better memory. Sometimes, it's just a bigger mess. [Visual — HOLD ~3 s: paper pours down in a blizzard and becomes a mountain; deep inside there's a faint amber glow; the camera tunnels toward it and only just reaches it.][13]
 
-## 10. A clean desk
+## 11. A clean desk
 
 And now, we can solve our mystery. Why did the new chat suggest peanuts? [Visual: the red plate with the peanut roll spins back in and freezes in mid-air.]
 
 Because a new chat is a clean desk. The hidden page is there. Your new question is there. But yesterday's conversation is not. [Visual — HOLD ~3 s: a gust of wind sweeps every sheet away; the helper lays down one page, then one small question; they look tiny on all that empty wood.]
 
-So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Attention had nothing to find, so the odds of "peanut" went up. [Visual: the lamp's beam crosses the desk in a blink, because there is so little to read, and stops on the word "dessert"; the "peanut" bar from section 5 rises again; the figure offers the peanut roll in good faith.]
+So the model didn't forget the allergy. On this desk, nobody ever mentioned it. Same W. Different X. Attention had nothing to find, so the odds of "peanut" went up. [Visual: the lamp's beam crosses the desk in a blink, because there is so little to read, and stops on the word "dessert"; the small machine from section 7 flashes past with its W unchanged and a tiny X; the "peanut" bar from section 5 rises again; the figure offers the peanut roll in good faith.]
 
 And a clean desk isn't always bad. If you've finished with the party, and now you need help with a letter to your landlord, you don't want balloons and playlists in the way. New topic? A new chat is often better. [Visual: a serious letter lies tangled in streamers and a balloon; the wind sweeps again, and the letter lies alone, crisp and clear, under the lamp.]
 
 But some things, you'd like it to know every time. [Visual: outside the circle of lamplight, the amber note floats in the dark and taps gently at the edge of the desk.]
 
-## 11. The notebook
+## 12. The notebook
 
 That's why many apps now have a feature called memory. ChatGPT has one. So does Claude. With memory on, a brand-new chat can already know something about you. [Visual: a new chat opens, and this time a warm amber light is already glowing behind the glass.][14][15]
 
@@ -175,7 +185,7 @@ Some apps can also search your old chats for a useful piece, and bring it back i
 
 But a notebook isn't perfect. A note can be missing, or out of date. And some apps won't save health details, like an allergy, unless you allow it. So have a look at what's written there. In both of those apps, you can read your notes, change them, or turn memory off. [Visual: the notebook turns to face us; a cursor rubs out an old line and writes a new one; then a switch flips and the glow at the edge of the pages goes out.][14][15]
 
-## 12. The library
+## 13. The library
 
 There's one more trick, and it's a big one. Say the caterer sends you a catalog. Three hundred pages, with every dish and every ingredient. Which desserts are safe for Mia? [Visual: a catalog as thick as a brick crashes onto the party table and makes the plates jump; its pages fan up into a wall.]
 
@@ -191,7 +201,7 @@ It has a very long name: retrieval-augmented generation. Or RAG, for short. But 
 
 It's a great help, but it isn't magic. If the helper brings the wrong page, the expert never sees the right one. And even with the right page, they can still make a mistake. So for a real allergy, always ask the kitchen. [Visual — HOLD ~3 s: the spark dives into the wrong island and brings back a drinks slip; the right one waits in the dark, glowing; then a cook's hand slides the real ingredient label across the table.]
 
-## 13. Is it on the desk?
+## 14. Is it on the desk?
 
 So, let's look at that desk one last time. [Visual: the dark room again, the single lamp, the figure at the desk, exactly as we first saw it.]
 
@@ -215,6 +225,7 @@ But here's something odd. Sometimes, the right page is on the desk. It's right t
 | ChatGPT | "Chat G-P-T" |
 | Claude | "clawd" (rhymes with "fraud") |
 | token | "TOH-kuhn" |
+| W, X, Y | the letters: "double-u", "ex", "why" |
 | KV | "K-V" (spell it) |
 | cosine | "KOH-sine" |
 | embedding | "em-BED-ing" |
@@ -228,21 +239,23 @@ But here's something odd. Sometimes, the right page is on the desk. It's right t
 - **Amber is reserved** for the "Mia · no peanuts" note and its light. Use other colours for everything else.
 - **No text that repeats the voice.** Words appear only as chat messages, writing on sheets or cards, tiles, and the carved label CONTEXT WINDOW.
 - **The figure is not a person.** No face, age or gender; it is a shape of soft light. Section 2 shows once that it is a machine.
-- **Section 4, one run per token:** the network gives scores for the next token and one is picked (Deep Dive 04); the narration shortens this to "out comes the next token". Within one answer, saved work means that old tokens are not recomputed from zero; section 6 covers that.
+- **Section 4, one run per token:** the network gives scores for the next token and one is picked (Deep Dive 04); the narration shortens this to "out comes the next token". Within one answer, saved work means that old tokens are not recomputed from zero; section 7 covers that.
 - **Section 5 numbers (illustrative):** attention 40 + 30 + 20 + 10 = 100. Odds with the note: mango 60%, peanut under 1%; without it: peanut 25%, and mango may fall to about 40%. A real model has many attention heads per layer, each with its own pattern, and they are rarely this tidy. A word can be more than one token; the film treats these words as one. The 2,880 numbers and 24 layers are from gpt-oss-20b.
 - **Section 5 map:** later layers change each token's numbers according to its context, so the embedding is the starting point.
 - **Section 4, scratch paper:** old scratch paper is kept for later turns by some models and removed by others, so do not show it in the section 6 staircase. The effort levels and their names differ between products. The dial must not look like the temperature dial from Deep Dive 04.
 - **Section 6, who puts the pages back:** depending on the product, the app or the provider's servers hold the history, so the narration says "the app, and the computers behind it". Do not show the user's phone uploading everything as the only case.
-- **Section 6, KV cache:** keys and values exist for each layer. The token being computed also has a query, which is the "how useful are you to me?" of section 5; it is not named.
-- **Section 6 staircase:** a round is 200 tokens (message 50, reply 150), so round *n* is given 200(*n* − 1) + 50 tokens, and 50 rounds add up to 247,500. Hidden pages are left out. "Fifty times" assumes nothing has been cut yet; section 8 then shows what happens when it is.
-- **Section 7 scale:** about 2,000 → about 131,000 → about 1,000,000 tokens. Desk areas should be to scale (about 1 : 64 : 488), so the first sheets end up as a speck. Counters are optional and stay small.
-- **Section 8:** common choices, not a full list; products combine them.
-- **Section 9 handshakes:** pairs, *n*(*n* − 1)/2, so 5, 10, 20 and 1,000 give 10, 45, 190 and 499,500. "Four times" and "a hundred times" hold for the standard attention design as texts get long. With a KV cache, the pairs are still compared, but the old keys and values are not computed again. The on-screen formula is the approximation n² ÷ 2.
-- **Section 9 list test:** objects must vanish before the next one appears, or the test does not work. Order: candles, balloons, lemons, napkins, flowers, ribbon, matches, ice, cake.
-- **Section 11:** products differ. Some place notes on the desk at the start; others let the model ask for a search. Both end as text in the window. Names are spoken only: no logos or copied interfaces. An allergy is health information, which Claude, for example, does not save by default,[15] so the demo is a generic app.
-- **Section 9 study:** "worse than with no pages at all" is GPT-3.5-Turbo with 20 or 30 documents, against 56.1% without documents.[12]
-- **Section 12 arrows:** similarity scores 0.9 and 0.1 are illustrative; real scores depend on the embedding model and often sit closer together. Cosine similarity is a common choice, not the only one.
-- **Section 12 islands:** a picture of an embedding space, which has far more than two or three dimensions. Many real systems combine it with ordinary keyword search.
+- **Section 7, y = w × x:** a picture, not the real equation. A real model is a long chain of such multiplications with non-linear steps between them. Its output is a set of scores for the next token; one is then picked, which is why the same X can still give a different answer (Deep Dive 04). The feedback loop runs on two levels: inside an answer, each new token joins X; between turns, the app or its servers add the answer and the next message. W is used instead of a because it stands for weights and is clear when read aloud.
+- **Section 7, stateless:** this describes the model. Some provider services do store the conversation, and a KV cache stores finished work; neither changes W, and the text still goes in as X.
+- **Section 7, KV cache:** keys and values exist for each layer. The token being computed also has a query, which is the "how useful are you to me?" of section 5; it is not named.
+- **Section 6 staircase:** a round is 200 tokens (message 50, reply 150), so round *n* is given 200(*n* − 1) + 50 tokens, and 50 rounds add up to 247,500. Hidden pages are left out. "Fifty times" assumes nothing has been cut yet; section 9 then shows what happens when it is.
+- **Section 8 scale:** about 2,000 → about 131,000 → about 1,000,000 tokens. Desk areas should be to scale (about 1 : 64 : 488), so the first sheets end up as a speck. Counters are optional and stay small.
+- **Section 9:** common choices, not a full list; products combine them.
+- **Section 10 handshakes:** pairs, *n*(*n* − 1)/2, so 5, 10, 20 and 1,000 give 10, 45, 190 and 499,500. "Four times" and "a hundred times" hold for the standard attention design as texts get long. With a KV cache, the pairs are still compared, but the old keys and values are not computed again. The on-screen formula is the approximation n² ÷ 2.
+- **Section 10 list test:** objects must vanish before the next one appears, or the test does not work. Order: candles, balloons, lemons, napkins, flowers, ribbon, matches, ice, cake.
+- **Section 12:** products differ. Some place notes on the desk at the start; others let the model ask for a search. Both end as text in the window. Names are spoken only: no logos or copied interfaces. An allergy is health information, which Claude, for example, does not save by default,[15] so the demo is a generic app.
+- **Section 10 study:** "worse than with no pages at all" is GPT-3.5-Turbo with 20 or 30 documents, against 56.1% without documents.[12]
+- **Section 13 arrows:** similarity scores 0.9 and 0.1 are illustrative; real scores depend on the embedding model and often sit closer together. Cosine similarity is a common choice, not the only one.
+- **Section 13 islands:** a picture of an embedding space, which has far more than two or three dimensions. Many real systems combine it with ordinary keyword search.
 - **Ending:** no episode number on screen.
 - **Re-check before recording:** that chat apps still offer a choice of thinking levels; that ChatGPT and Claude both still offer memory and past-chat search, and ways to view, change and switch off memory; that Claude's app still summarizes long chats (it needs code execution turned on); and that room for about a million tokens is still a fair top example.
 
