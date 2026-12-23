@@ -1,6 +1,6 @@
 # Deep Dive 05 — The Context Window and Memory: production plan
 
-**Status:** plan and script v7 ready (after one Manus review); waiting for the user's confirmation of the open choices and for the narration audio. No animation or audio work has started.
+**Status:** produced. Script v7, narration recorded, film built (21:26): see [`series/context-window/`](../../series/context-window/). The section times below are the planning estimate; the final ones are in that README.
 **Files:** [narration script](./context-window-narrator-script.md) · [spoken-only text for the voice](./context-window-spoken-only.txt) · [Manus voice brief](./context-window-manus-brief.md)
 **Promised by:** the end of Deep Dive 04: *"If the model only reads the text in front of it, how can it use what you said ten messages ago, and why does a new chat often start from scratch?"*
 
